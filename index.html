@@ -250,17 +250,17 @@
       color: var(--text-muted);
     }
 
-    /* Stacked Pure Color Blocks (Option 2 + HEX code only) */
+    /* 2-Column Pure Color Swatch Grid */
     .color-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
     }
 
     .color-block-row {
       width: 100%;
-      height: 56px;
-      padding: 0 14px;
+      height: 54px;
+      padding: 0 12px;
       display: flex;
       align-items: center;
       justify-content: flex-end;
@@ -1241,17 +1241,17 @@
         let startX = 0;
         let startY = 0;
 
-        function swapAtY(clientY) {
+        function swapAtPoint(clientX, clientY) {
           const siblings = Array.from(stack.children);
           for (const sib of siblings) {
             if (sib === row) continue;
             const rect = sib.getBoundingClientRect();
-            const mid = rect.top + rect.height / 2;
-            if (clientY < mid && (row.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_PRECEDING)) {
-              stack.insertBefore(row, sib);
-              break;
-            } else if (clientY > mid && (row.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_FOLLOWING)) {
-              stack.insertBefore(sib, row);
+            if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) {
+              if (row.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_PRECEDING) {
+                stack.insertBefore(row, sib);
+              } else {
+                stack.insertBefore(sib, row);
+              }
               break;
             }
           }
@@ -1302,7 +1302,7 @@
             return;
           }
           e.preventDefault();
-          swapAtY(t.clientY);
+          swapAtPoint(t.clientX, t.clientY);
         }, { passive: false });
 
         function endTouch(isCancel) {
