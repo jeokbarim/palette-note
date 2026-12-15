@@ -1969,6 +1969,20 @@
     window.__pnGetAllItems = getAllItems;
   </script>
 
+  <!-- Logout Confirm Modal -->
+  <div class="backdrop" id="logoutModalBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head" style="margin-bottom:18px;">
+        <h2>로그아웃 하시겠습니까?</h2>
+        <button class="icon-btn" id="closeLogoutModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-cancel" id="cancelLogoutBtn" style="border-radius:0;">취소</button>
+        <button type="button" class="btn-save" id="confirmLogoutBtn" style="border-radius:0;">로그아웃</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
@@ -2101,9 +2115,25 @@
       });
     });
 
-    syncBtn.addEventListener('click', async () => {
+    const logoutBackdrop = document.getElementById('logoutModalBackdrop');
+    function closeLogoutModal() {
+      logoutBackdrop.classList.remove('open');
+      logoutBackdrop.setAttribute('aria-hidden', 'true');
+    }
+    document.getElementById('closeLogoutModalBtn').addEventListener('click', closeLogoutModal);
+    document.getElementById('cancelLogoutBtn').addEventListener('click', closeLogoutModal);
+    logoutBackdrop.addEventListener('click', e => {
+      if (e.target === logoutBackdrop) closeLogoutModal();
+    });
+    document.getElementById('confirmLogoutBtn').addEventListener('click', async () => {
+      closeLogoutModal();
+      await signOut(auth);
+    });
+
+    syncBtn.addEventListener('click', () => {
       if (currentUser) {
-        await signOut(auth);
+        logoutBackdrop.classList.add('open');
+        logoutBackdrop.setAttribute('aria-hidden', 'false');
         return;
       }
       loginErrMsg.textContent = '';
