@@ -1288,19 +1288,21 @@
         }
 
         let touchedHex = false;
+        let touchStartTime = 0;
 
         row.addEventListener('touchstart', e => {
-          if (e.target.closest('.color-block-hex')) {
-            touchedHex = true;
-            return;
-          }
-          touchedHex = false;
           const t = e.touches[0];
           if (!t) return;
           startX = t.clientX;
           startY = t.clientY;
           moved = false;
           dragging = false;
+          touchStartTime = Date.now();
+          if (e.target.closest('.color-block-hex')) {
+            touchedHex = true;
+            return;
+          }
+          touchedHex = false;
           clearTimeout(pressTimer);
           pressTimer = setTimeout(() => {
             dragging = true;
@@ -1309,9 +1311,12 @@
         }, { passive: true });
 
         row.addEventListener('touchmove', e => {
-          if (touchedHex) return;
           const t = e.touches[0];
           if (!t) return;
+          if (touchedHex) {
+            if (Math.hypot(t.clientX - startX, t.clientY - startY) > 8) moved = true;
+            return;
+          }
           if (!dragging) {
             if (Math.hypot(t.clientX - startX, t.clientY - startY) > 8) {
               moved = true;
@@ -1326,7 +1331,12 @@
         function endTouch(isCancel) {
           clearTimeout(pressTimer);
           if (touchedHex) {
+            const wasQuickTap = !isCancel && !moved && (Date.now() - touchStartTime < 280);
+            const selText = window.getSelection ? window.getSelection().toString() : '';
             touchedHex = false;
+            if (wasQuickTap && !selText) {
+              openColorModal(c);
+            }
             return;
           }
           if (dragging) {
@@ -1641,17 +1651,33 @@
 
     document.getElementById('colorForm').addEventListener('submit', e => {
       e.preventDefault();
+      const all = getAllColors();
       const id = document.getElementById('cEditId').value || ('c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5));
-      const existing = getAllColors().find(x => x.id === id);
+      const existing = all.find(x => x.id === id);
       const hex = normalizeHex(cHex.value) || cPicker.value.toLowerCase();
       const memo = document.getElementById('cMemo').value.trim();
+
+      let sortOrder;
+      if (existing) {
+        sortOrder = typeof existing.sortOrder === 'number' ? existing.sortOrder : all.findIndex(x => x.id === id);
+      } else {
+        all.forEach((item, idx) => {
+          if (typeof item.sortOrder !== 'number') {
+            item.sortOrder = idx;
+            saveColor(item);
+          }
+        });
+        sortOrder = all.reduce((mx, x) => Math.max(mx, typeof x.sortOrder === 'number' ? x.sortOrder : -1), -1) + 1;
+      }
+
       saveColor({
         id,
         name: memo,
         memo,
         hex,
         starred: modalStarred,
-        updatedAt: existing ? existing.updatedAt : Math.floor(Date.now() / 1000)
+        updatedAt: existing ? existing.updatedAt : Math.floor(Date.now() / 1000),
+        sortOrder
       });
       closeColorModal();
       render();
