@@ -1351,11 +1351,9 @@
         }
 
         row.addEventListener('touchend', e => {
-          if (touchedHex || e.target.closest('.color-block-hex')) {
-            touchedHex = false;
-            return;
+          if (!touchedHex) {
+            e.preventDefault();
           }
-          e.preventDefault();
           endTouch(false);
         });
         row.addEventListener('touchcancel', () => endTouch(true));
