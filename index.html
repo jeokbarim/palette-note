@@ -77,6 +77,18 @@
       margin-bottom: 28px;
     }
 
+    .header-tribar {
+      display: flex;
+      width: 78px;
+      height: 3px;
+      margin: 0 auto 12px;
+    }
+
+    .header-tribar span {
+      flex: 1;
+      height: 100%;
+    }
+
     h1 {
       margin: 0;
       padding: 4px 0;
@@ -820,6 +832,11 @@
 <body>
   <div class="wrap">
     <header>
+      <div class="header-tribar" aria-hidden="true">
+        <span style="background:#7a227a"></span>
+        <span style="background:#fffabc"></span>
+        <span style="background:#0c3d4b"></span>
+      </div>
       <h1>린의 팔레트 노트</h1>
     </header>
 
