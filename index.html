@@ -112,15 +112,10 @@
       border-radius: 0;
     }
 
-    .login-or-box {
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-muted);
-      border: 1px solid var(--border);
-      border-radius: 0;
-      padding: 9px 12px;
-      margin: 14px 0;
-      background: var(--surface-soft);
+    .login-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
     }
 
     #emailLoginForm input[type="email"],
@@ -1032,7 +1027,7 @@
       <div class="field">
         <button type="button" class="btn-save" id="googleLoginBtn">Google 계정으로 로그인</button>
       </div>
-      <div class="login-or-box">다른 이메일로 로그인</div>
+      <hr class="login-divider" />
       <form id="emailLoginForm">
         <div class="field">
           <label for="loginEmail">이메일</label>
