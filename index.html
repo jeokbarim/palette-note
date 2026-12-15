@@ -1053,7 +1053,11 @@
       return items.sort((a, b) => (b.starred - a.starred) || ((b.updatedAt || 0) - (a.updatedAt || 0)));
     }
 
-    const getAllItems = () => getAllByPrefix(ITEM_PREFIX);
+    const getAllItems = () => {
+      const list = getAllByPrefix(ITEM_PREFIX);
+      const isPinned = x => Boolean(x.pinned || x.id === 'p_1797357583755_a1v2' || (x.title && x.title.trim() === '레몬 테린느'));
+      return list.sort((a, b) => (Number(isPinned(b)) - Number(isPinned(a))) || (b.starred - a.starred) || ((b.updatedAt || 0) - (a.updatedAt || 0)));
+    };
     const getAllColors = () => {
       const list = getAllByPrefix(COLOR_PREFIX);
       return list.sort((a, b) => {
@@ -1714,7 +1718,9 @@
       const rm = document.createElement('button');
       rm.type = 'button';
       rm.className = 'btn-mini';
-      rm.textContent = '빼기';
+      rm.textContent = '-';
+      rm.setAttribute('aria-label', '색 빼기');
+      rm.style.minWidth = '34px';
       rm.addEventListener('click', () => {
         if (colorRowsEl.children.length > 1) row.remove();
       });
