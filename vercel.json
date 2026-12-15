@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/__/auth/:path*",
-      "destination": "https://jeokbarim-rin.firebaseapp.com/__/auth/:path*"
+      "destination": "https://palette-note-994f0.firebaseapp.com/__/auth/:path*"
     }
   ]
 }
