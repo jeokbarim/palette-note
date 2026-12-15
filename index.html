@@ -90,6 +90,21 @@
       height: 100%;
     }
 
+    .sync-footer {
+      margin-top: 28px;
+      text-align: center;
+    }
+
+    .sync-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
     h1 {
       margin: 0;
       padding: 4px 0;
@@ -870,6 +885,9 @@
     </div>
 
     <div id="contentArea"></div>
+    <div class="sync-footer">
+      <button type="button" class="sync-btn" id="syncBtn">로그인</button>
+    </div>
   </div>
 
   <!-- Single Color Modal -->
@@ -1068,20 +1086,24 @@
       });
     };
 
-    function saveItem(item) {
+    function saveItem(item, fromSync = false) {
       localStorage.setItem(ITEM_PREFIX + item.id, JSON.stringify(item));
+      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_p_' + item.id, 'palette_combo', item, false);
     }
 
-    function deleteItem(id) {
+    function deleteItem(id, fromSync = false) {
       localStorage.removeItem(ITEM_PREFIX + id);
+      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_p_' + id, 'palette_combo', null, true);
     }
 
-    function saveColor(c) {
+    function saveColor(c, fromSync = false) {
       localStorage.setItem(COLOR_PREFIX + c.id, JSON.stringify(c));
+      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_c_' + c.id, 'palette_color', c, false);
     }
 
-    function deleteColor(id) {
+    function deleteColor(id, fromSync = false) {
       localStorage.removeItem(COLOR_PREFIX + id);
+      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_c_' + id, 'palette_color', null, true);
     }
 
     function ensureSeed() {
@@ -1842,6 +1864,147 @@
 
     ensureSeed();
     render();
+    window.__pnRender = render;
+    window.__pnGetAllColors = getAllColors;
+    window.__pnGetAllItems = getAllItems;
+  </script>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+    import { getFirestore, collection, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+
+    const FB_CONFIG = {
+      apiKey: "AIzaSyBs-92_0u2q3SxsCZMgR7ofWT9jqMPjiwg",
+      authDomain: "jeokbarim-rin.firebaseapp.com",
+      projectId: "jeokbarim-rin",
+      storageBucket: "jeokbarim-rin.firebasestorage.app",
+      messagingSenderId: "207229382230",
+      appId: "1:207229382230:web:d36970e4ed97afe48815f7"
+    };
+
+    const app = initializeApp(FB_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    const syncBtn = document.getElementById('syncBtn');
+    let currentUser = null;
+    let unsub = null;
+    let initialSynced = false;
+
+    function setSyncUi(on, text) {
+      syncBtn.textContent = text;
+    }
+
+    window.__pnPushDoc = async (docId, kind, payload, isDelete) => {
+      if (!currentUser) return;
+      try {
+        const ref = doc(db, 'users', currentUser.uid, 'items', docId);
+        await setDoc(ref, {
+          k: kind,
+          d: payload ? JSON.stringify(payload) : '',
+          t: Date.now(),
+          x: Boolean(isDelete)
+        }, { merge: true });
+      } catch (err) {
+        console.warn('pnPushDoc failed:', err);
+      }
+    };
+
+    getRedirectResult(auth).catch(() => {});
+
+    onAuthStateChanged(auth, user => {
+      currentUser = user || null;
+      if (unsub) { unsub(); unsub = null; }
+      initialSynced = false;
+
+      if (!currentUser) {
+        setSyncUi(false, '로그인');
+        return;
+      }
+
+      setSyncUi(true, '로그아웃');
+      const colRef = collection(db, 'users', currentUser.uid, 'items');
+      unsub = onSnapshot(colRef, snap => {
+        const remoteIds = new Set();
+        let changed = false;
+
+        snap.forEach(d => {
+          const data = d.data();
+          if (!data || (data.k !== 'palette_color' && data.k !== 'palette_combo')) return;
+          remoteIds.add(d.id);
+
+          if (data.k === 'palette_color') {
+            const rawId = d.id.replace(/^pn_c_/, '');
+            const lsKey = 'color_item_' + rawId;
+            if (data.x) {
+              if (localStorage.getItem(lsKey) !== null) {
+                localStorage.removeItem(lsKey);
+                changed = true;
+              }
+            } else if (data.d) {
+              if (localStorage.getItem(lsKey) !== data.d) {
+                localStorage.setItem(lsKey, data.d);
+                changed = true;
+              }
+            }
+          } else if (data.k === 'palette_combo') {
+            const rawId = d.id.replace(/^pn_p_/, '');
+            const lsKey = 'palette_item_' + rawId;
+            if (data.x) {
+              if (localStorage.getItem(lsKey) !== null) {
+                localStorage.removeItem(lsKey);
+                changed = true;
+              }
+            } else if (data.d) {
+              if (localStorage.getItem(lsKey) !== data.d) {
+                localStorage.setItem(lsKey, data.d);
+                changed = true;
+              }
+            }
+          }
+        });
+
+        // Push local items that do not exist remotely yet on initial connect
+        if (!initialSynced) {
+          initialSynced = true;
+          (window.__pnGetAllColors ? window.__pnGetAllColors() : []).forEach(c => {
+            if (!remoteIds.has('pn_c_' + c.id)) {
+              window.__pnPushDoc('pn_c_' + c.id, 'palette_color', c, false);
+            }
+          });
+          (window.__pnGetAllItems ? window.__pnGetAllItems() : []).forEach(it => {
+            if (!remoteIds.has('pn_p_' + it.id)) {
+              window.__pnPushDoc('pn_p_' + it.id, 'palette_combo', it, false);
+            }
+          });
+        }
+
+        if (changed && window.__pnRender) {
+          window.__pnRender();
+        }
+      }, err => {
+        console.warn('onSnapshot error:', err);
+        setSyncUi(false, '연결 오류');
+      });
+    });
+
+    syncBtn.addEventListener('click', async () => {
+      if (currentUser) {
+        await signOut(auth);
+        return;
+      }
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e) {
+        try {
+          await signInWithRedirect(auth, provider);
+        } catch (err2) {
+          console.warn('Google sign-in failed:', err2);
+        }
+      }
+    });
   </script>
 </body>
 </html>
