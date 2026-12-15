@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>린의 팔레트 노트</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="린의 팔레트 노트" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="색과 조합을 모아 두는 린의 팔레트 노트" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" />
+  <style>
+    @font-face {
+      font-family: 'ChosunIlboMyungjo';
+      src: url('fonts/Chosunilbo_myungjo.woff') format('woff');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #FFFFFF;
+      --surface: #FFFFFF;
+      --surface-soft: #F7F7F8;
+      --border: #DFDFE3;
+      --text: #161618;
+      --text-muted: #76767D;
+      --accent: #7A227A;
+      --danger: #C83E4D;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111113;
+        --surface: #18181B;
+        --surface-soft: #222226;
+        --border: #2E2E34;
+        --text: #F4F4F6;
+        --text-muted: #9A9AA3;
+        --accent: #D68AD6;
+        --danger: #EE6B78;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'ChosunIlboMyungjo', 'Pretendard', serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      margin-top: 8px;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0;
+      padding: 4px 0;
+      text-align: center;
+      font-family: 'ChosunIlboMyungjo', serif;
+      font-size: 21px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+
+    .btn-add {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #4A4A50;
+      font-family: inherit;
+      font-weight: 400;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .btn-add {
+        color: #B8B8C0;
+      }
+    }
+
+    /* Minimal Tabs */
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .main-tab {
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 6px;
+      cursor: pointer;
+    }
+
+    .main-tab.active {
+      color: var(--text);
+      border-bottom-color: var(--text);
+    }
+
+    /* Search & Filter */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      min-width: 0;
+      margin-bottom: 14px;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-box input[type="text"] {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px 0 33px;
+      border-radius: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'JetBrains Mono', 'ChosunIlboMyungjo', monospace, serif;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    .search-box input[type="text"]:focus {
+      border-color: var(--text);
+    }
+
+    .btn-star-filter {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .btn-star-filter.active {
+      border-color: var(--text);
+      color: var(--bg);
+      background: var(--text);
+    }
+
+    /* HEX live preview bar */
+    .hex-preview-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .hex-preview-bar.show {
+      display: flex;
+    }
+
+    .hex-preview-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .hex-preview-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .hex-preview-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .hex-preview-rgb {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Stacked Pure Color Blocks (Option 2 + HEX code only) */
+    .color-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .color-block-row {
+      width: 100%;
+      height: 56px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      cursor: pointer;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 0;
+      text-align: right;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .color-block-row.dragging {
+      position: relative;
+      z-index: 20;
+      transform: scale(1.02);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+      outline: 2px solid #FFFFFF;
+      opacity: 0.95;
+    }
+
+    .color-block-row:active {
+      opacity: 0.9;
+    }
+
+    .color-block-hex {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      padding: 10px 4px 10px 10px;
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
+    }
+
+    /* Modal Color Picker */
+    .picker-top {
+      display: grid;
+      grid-template-columns: 36% 64%;
+      height: 116px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .solid-pane {
+      height: 100%;
+      width: 100%;
+    }
+
+    .sv-pane {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      user-select: none;
+    }
+
+    .sv-white {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, #fff, rgba(255, 255, 255, 0));
+    }
+
+    .sv-black {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, #000, rgba(0, 0, 0, 0));
+    }
+
+    .sv-thumb {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .hue-wrap {
+      padding: 5px 4px 4px;
+    }
+
+    .hue-bar {
+      position: relative;
+      height: 4px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+    }
+
+    .hue-thumb {
+      position: absolute;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .hex-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      background: var(--surface);
+      gap: 6px;
+    }
+
+    .hex-box-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .hex-input-inline {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14.5px;
+      font-weight: 500;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .hex-box-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .color-memo-inline {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 110px;
+      flex-shrink: 1;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px;
+      border-radius: 4px;
+      cursor: pointer;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .icon-btn.starred {
+      color: var(--text);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    /* Palette Grid (조합 Tab) */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .swatch-strip {
+      display: flex;
+      height: 76px;
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .swatch-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 6px 4px;
+    }
+
+    .hex-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 400;
+      padding: 2px 5px;
+      border-radius: 0;
+      background: rgba(255, 255, 255, 0.88);
+      color: #161618;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .card-body {
+      padding: 13px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      word-break: keep-all;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .card-photo {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--surface-soft);
+      border-radius: 6px;
+      padding: 9px 11px;
+      font-size: 13px;
+    }
+
+    .meta-row {
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+
+    .meta-label {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      min-width: 56px;
+    }
+
+    .meta-val {
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .memo-text {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+    }
+
+    .delete-confirm {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+      background: rgba(200, 62, 77, 0.08);
+      font-size: 12.5px;
+      color: var(--danger);
+    }
+
+    .delete-confirm button {
+      border: none;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-del-yes {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-del-no {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border) !important;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      font-size: 13.5px;
+    }
+
+    /* Sheet / Modal */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px 0 0;
+    }
+
+    .backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 680px) {
+      .backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 14px 14px 0 0;
+      padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    @media (min-width: 680px) {
+      .sheet {
+        border-radius: 10px;
+        padding: 20px;
+      }
+    }
+
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .sheet-head h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .field input[type="text"],
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 64px;
+    }
+
+    .color-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .color-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-row input[type="color"] {
+      width: 38px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .color-row input[type="text"] {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn-mini {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .photo-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .photo-preview-wrap img {
+      width: 60px;
+      height: 60px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .saved-color-picks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .saved-pick-chip {
+      width: 32px;
+      height: 26px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 0;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .saved-pick-chip:active {
+      transform: scale(0.92);
+    }
+
+    .sheet-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .sheet-footer button {
+      flex: 1;
+      padding: 11px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-cancel {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border) !important;
+    }
+
+    .btn-save {
+      background: var(--text);
+      color: var(--bg);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>린의 팔레트 노트</h1>
+    </header>
+
+    <div class="main-tabs" id="mainTabs">
+      <button class="main-tab active" data-tab="colors">색상 · 코드</button>
+      <button class="main-tab" data-tab="combos">조합</button>
+    </div>
+
+    <div class="search-row">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input type="text" id="searchInput" placeholder="" />
+      </div>
+      <button class="btn-star-filter" id="starFilterBtn">★</button>
+      <button class="btn-add" id="openAddBtn" aria-label="새 색 추가">+</button>
+    </div>
+
+    <div class="hex-preview-bar" id="hexPreviewBar">
+      <div class="hex-preview-left">
+        <div class="hex-preview-swatch" id="hexPreviewSwatch"></div>
+        <div>
+          <div class="hex-preview-code" id="hexPreviewCode">#7a227a</div>
+          <div class="hex-preview-rgb" id="hexPreviewRgb">RGB(122, 34, 122)</div>
+        </div>
+      </div>
+      <button type="button" class="btn-add" id="useHexBtn" style="padding:7px 11px; font-size:12.5px;">+ 저장</button>
+    </div>
+
+    <div id="contentArea"></div>
+  </div>
+
+  <!-- Single Color Modal -->
+  <div class="backdrop" id="colorModalBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h2 id="colorModalTitle">새 색 추가</h2>
+        <button class="icon-btn" id="closeColorModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <form id="colorForm">
+        <input type="hidden" id="cEditId" />
+        <div class="field">
+          <div class="picker-top" style="height: 116px; margin-bottom: 10px;">
+            <div class="solid-pane" id="mSolidPane" style="background:#7a227a;"></div>
+            <div class="sv-pane" id="mSvPane" style="background:hsl(300,100%,50%); touch-action:none; cursor:crosshair;">
+              <div class="sv-white"></div>
+              <div class="sv-black"></div>
+              <div class="sv-thumb" id="mSvThumb" style="left:72%; top:52%; background:#7a227a;"></div>
+            </div>
+          </div>
+          <div class="hue-wrap" style="padding: 6px 4px 10px;">
+            <div class="hue-bar" id="mHueBar" style="height: 10px; touch-action:none; cursor:pointer;">
+              <div class="hue-thumb" id="mHueThumb" style="left:83%; background:hsl(300,100%,50%); width:20px; height:20px;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label>HEX 코드</label>
+          <div class="color-row">
+            <input type="color" id="cPicker" value="#7a227a" />
+            <input type="text" id="cHex" value="#7a227a" maxlength="7" placeholder="#7a227a" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="cMemo">메모</label>
+          <input type="text" id="cMemo" placeholder="예: 보라, 레몬, 겨울 뜨개용" />
+        </div>
+        <div class="sheet-footer">
+          <button type="button" class="btn-cancel" id="cancelColorModalBtn">취소</button>
+          <button type="button" class="btn-cancel" id="cModalStarBtn" style="flex:0 0 auto; padding:11px 14px;">☆</button>
+          <button type="button" class="btn-cancel" id="cModalDelBtn" style="flex:0 0 auto; padding:11px 14px; color:var(--danger); display:none;">삭제</button>
+          <button type="submit" class="btn-save">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Palette Combination Modal -->
+  <div class="backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h2 id="modalTitle">새 조합</h2>
+        <button class="icon-btn" id="closeModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <form id="paletteForm">
+        <input type="hidden" id="editId" />
+        <div class="field">
+          <label for="fTitle">조합 이름</label>
+          <input type="text" id="fTitle" placeholder="예: 라벤더 레몬 선물 포장" required />
+        </div>
+        <div class="field">
+          <label>색상 조합</label>
+          <div class="color-editor">
+            <div class="color-rows" id="colorRows"></div>
+            <div>
+              <button type="button" class="btn-mini" id="addColorBtn">+ 색 추가</button>
+            </div>
+            <div class="saved-color-picks" id="savedColorPicks"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="fBase">포장지 / 실 / 바탕</label>
+          <input type="text" id="fBase" placeholder="예: 무광 트레이싱지, 라나가또 크림" />
+        </div>
+        <div class="field">
+          <label for="fAccent">리본 · 스티커 · 부자재</label>
+          <input type="text" id="fAccent" placeholder="예: 연보라 공단 리본 + 레몬 씰링왁스" />
+        </div>
+        <div class="field">
+          <label for="fMemo">메모</label>
+          <textarea id="fMemo" placeholder="어울리는 상황, 실 호수 등"></textarea>
+        </div>
+        <div class="field">
+          <label for="fPhoto">사진</label>
+          <input type="file" id="fPhoto" accept="image/*" />
+          <div class="photo-preview-wrap" id="photoPreviewWrap" style="display:none;">
+            <img id="photoPreviewImg" alt="첨부 사진 미리보기" />
+            <button type="button" class="btn-mini" id="removePhotoBtn">사진 빼기</button>
+          </div>
+        </div>
+        <div class="sheet-footer">
+          <button type="button" class="btn-cancel" id="cancelModalBtn">취소</button>
+          <button type="submit" class="btn-save">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const ITEM_PREFIX = 'palette_item_';
+    const COLOR_PREFIX = 'color_item_';
+    const SEED_KEY = 'palette_seeded_v1';
+    const COLOR_SEED_KEY = 'color_seeded_v1';
+
+    // 첫 접속(localStorage가 비어 있을 때) 자동으로 채워 넣는 기본 값.
+    // 미니앱에 저장돼 있던 최신 15개 값(색 9개 + 조합 4개)과 같습니다.
+    const DEFAULT_COLORS = [
+      { id: 'c_plum', name: '보라', memo: '보라', hex: '#7a227a', starred: true, updatedAt: 1797356512, sortOrder: 0 },
+      { id: 'c_grape', name: '보라', memo: '보라', hex: '#7d3b96', starred: true, updatedAt: 1797356264, sortOrder: 1 },
+      { id: 'c_1797356289378_9o0', name: '보라', memo: '보라', hex: '#7b497b', starred: false, updatedAt: 1797356289, sortOrder: 2 },
+      { id: 'c_1797357477495_x4w', name: '보라', memo: '보라', hex: '#dcadff', starred: false, updatedAt: 1797357477, sortOrder: 3 },
+      { id: 'c_lavender', name: '보라', memo: '보라', hex: '#ebd8f2', starred: true, updatedAt: 1797356508, sortOrder: 4 },
+      { id: 'c_lemon', name: '레몬', hex: '#FFFABC', starred: true, updatedAt: 1765800005, sortOrder: 5 },
+      { id: 'c_1797356494586_m1y', name: '레몬', memo: '레몬', hex: '#feff72', starred: false, updatedAt: 1797356500, sortOrder: 6 },
+      { id: 'c_teal', name: '청록', memo: '청록', hex: '#123d40', starred: true, updatedAt: 1797356270 },
+      { id: 'c_1797357685061_0g8', name: '민트, 파랑, 하늘, 설리반', memo: '민트, 파랑, 하늘, 설리반', hex: '#15c4d9', starred: false, updatedAt: 1797357685 }
+    ];
+
+    const DEFAULT_PALETTES = [
+      {
+        id: 'seed_book_wrap',
+        title: '서점 책 포장 + 엽서 띠지',
+        category: '책·사진',
+        colors: ['#FAF8F2', '#E2CFE9', '#FFFABC', '#7E6A58'],
+        base: '반투명 트레이싱지 + 얇은 마끈',
+        accent: '레몬색 띠지 라벨 + 말린 꽃 스티커',
+        memo: '적바림 감성처럼 정갈하고 여백이 살아 있는 책 선물 포장',
+        starred: false,
+        photo: '',
+        updatedAt: 1765800001
+      },
+      {
+        id: 'seed_winter_knit',
+        title: '겨울 크림 & 그레이프 뜨개 배색',
+        category: '뜨개',
+        colors: ['#F5EFE4', '#D7B9E2', '#622B78', '#B6C4AE'],
+        base: '크림색 메리노 울 (메인)',
+        accent: '그레이프·세이지 배색 스트라이프',
+        memo: '소매 끝이나 목선에만 살짝 배색 넣기 좋은 차분한 조합',
+        starred: false,
+        photo: '',
+        updatedAt: 1765800002
+      },
+      {
+        id: 'seed_lavender_lemon',
+        title: '라벤더 레몬 선물 포장',
+        category: '포장',
+        colors: ['#EBD8F2', '#FFFABC', '#7D3B96', '#FAF6EE'],
+        base: '무광 연보라 속지 + 미색 크라프트지',
+        accent: '레몬빛(#FFFABC) 쉬폰 리본, 진보라 씰링 왁스',
+        memo: '청색 기 없이 포근한 포도빛 보라에 레몬색 포인트. 작은 책이나 뜨개 소품 포장할 때!',
+        starred: true,
+        photo: '',
+        updatedAt: 1765800003
+      },
+      {
+        id: 'p_1797357583755_a1v2',
+        title: '레몬 테린느',
+        category: '조합',
+        colors: ['#fffabc', '#7a227a', '#123d40'],
+        base: '',
+        accent: '',
+        memo: '',
+        photo: '',
+        starred: true,
+        updatedAt: 1797358123
+      }
+    ];
+
+    function getAllByPrefix(prefix) {
+      const items = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(prefix)) {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(k));
+            if (parsed && parsed.id) items.push(parsed);
+          } catch (_) {}
+        }
+      }
+      return items.sort((a, b) => (b.starred - a.starred) || ((b.updatedAt || 0) - (a.updatedAt || 0)));
+    }
+
+    const getAllItems = () => getAllByPrefix(ITEM_PREFIX);
+    const getAllColors = () => {
+      const list = getAllByPrefix(COLOR_PREFIX);
+      return list.sort((a, b) => {
+        const ao = typeof a.sortOrder === 'number' ? a.sortOrder : Number.MAX_SAFE_INTEGER;
+        const bo = typeof b.sortOrder === 'number' ? b.sortOrder : Number.MAX_SAFE_INTEGER;
+        if (ao !== bo) return ao - bo;
+        return (b.starred - a.starred) || ((b.updatedAt || 0) - (a.updatedAt || 0));
+      });
+    };
+
+    function saveItem(item) {
+      localStorage.setItem(ITEM_PREFIX + item.id, JSON.stringify(item));
+    }
+
+    function deleteItem(id) {
+      localStorage.removeItem(ITEM_PREFIX + id);
+    }
+
+    function saveColor(c) {
+      localStorage.setItem(COLOR_PREFIX + c.id, JSON.stringify(c));
+    }
+
+    function deleteColor(id) {
+      localStorage.removeItem(COLOR_PREFIX + id);
+    }
+
+    function ensureSeed() {
+      if (!localStorage.getItem(SEED_KEY)) {
+        if (getAllItems().length === 0) DEFAULT_PALETTES.forEach(saveItem);
+        localStorage.setItem(SEED_KEY, '1');
+      }
+      if (!localStorage.getItem(COLOR_SEED_KEY)) {
+        if (getAllColors().length === 0) DEFAULT_COLORS.forEach(saveColor);
+        localStorage.setItem(COLOR_SEED_KEY, '1');
+      }
+    }
+
+    // Color math: HEX <-> HSV
+    function normalizeHex(val) {
+      const s = String(val || '').trim();
+      const m = s.match(/^#?([0-9a-fA-F]{6})$/);
+      return m ? '#' + m[1].toLowerCase() : null;
+    }
+
+    function hexToRgb(hex) {
+      const n = normalizeHex(hex) || '#7a227a';
+      return {
+        r: parseInt(n.slice(1, 3), 16),
+        g: parseInt(n.slice(3, 5), 16),
+        b: parseInt(n.slice(5, 7), 16)
+      };
+    }
+
+    function rgbToHsv(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const d = max - min;
+      let h = 0;
+      const s = max === 0 ? 0 : d / max;
+      const v = max;
+      if (d !== 0) {
+        if (max === r) h = ((g - b) / d) + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+      }
+      return { h, s, v };
+    }
+
+    function hsvToHex(h, s, v) {
+      const c = v * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = v - c;
+      let r1 = 0, g1 = 0, b1 = 0;
+      if (h < 60) [r1, g1, b1] = [c, x, 0];
+      else if (h < 120) [r1, g1, b1] = [x, c, 0];
+      else if (h < 180) [r1, g1, b1] = [0, c, x];
+      else if (h < 240) [r1, g1, b1] = [0, x, c];
+      else if (h < 300) [r1, g1, b1] = [x, 0, c];
+      else [r1, g1, b1] = [c, 0, x];
+      const toHex = n => Math.round((n + m) * 255).toString(16).padStart(2, '0');
+      return '#' + toHex(r1) + toHex(g1) + toHex(b1);
+    }
+
+    const SVG_STAR_EMPTY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.7 12 17.6 6.2 20.7 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>`;
+    const SVG_STAR_FULL = `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.7 12 17.6 6.2 20.7 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>`;
+    const SVG_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+    const SVG_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>`;
+
+    let activeTab = 'colors';
+    let starOnly = false;
+    let searchQuery = '';
+    let pendingDeleteId = null;
+    let currentPhotoData = '';
+
+    const contentArea = document.getElementById('contentArea');
+    const openAddBtn = document.getElementById('openAddBtn');
+    const hexPreviewBar = document.getElementById('hexPreviewBar');
+    const hexPreviewSwatch = document.getElementById('hexPreviewSwatch');
+    const hexPreviewCode = document.getElementById('hexPreviewCode');
+    const hexPreviewRgb = document.getElementById('hexPreviewRgb');
+    const useHexBtn = document.getElementById('useHexBtn');
+    let previewedHex = '';
+
+    function updateHexPreview(raw) {
+      const norm = normalizeHex(raw);
+      if (!norm) {
+        hexPreviewBar.classList.remove('show');
+        previewedHex = '';
+        return;
+      }
+      previewedHex = norm;
+      const { r, g, b } = hexToRgb(norm);
+      hexPreviewSwatch.style.background = norm;
+      hexPreviewCode.textContent = norm;
+      hexPreviewRgb.textContent = `RGB(${r}, ${g}, ${b})`;
+      useHexBtn.textContent = activeTab === 'colors' ? '+ 저장' : '+ 조합에 넣기';
+      hexPreviewBar.classList.add('show');
+    }
+
+    useHexBtn.addEventListener('click', () => {
+      if (!previewedHex) return;
+      if (activeTab === 'colors') {
+        openColorModal({ id: '', hex: previewedHex });
+      } else {
+        openModal({
+          title: '',
+          colors: [previewedHex, '#faf6ee', '#7a227a'],
+          base: '',
+          accent: '',
+          memo: '',
+          photo: ''
+        });
+        document.getElementById('editId').value = '';
+        document.getElementById('modalTitle').textContent = '새 조합';
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      const q = searchQuery.trim().toLowerCase();
+      const qNoHash = q.replace(/^#/, '');
+      updateHexPreview(searchQuery);
+
+      if (activeTab === 'colors') {
+        openAddBtn.textContent = '+';
+        openAddBtn.setAttribute('aria-label', '새 색 추가');
+        renderColorsTab(q, qNoHash);
+      } else {
+        openAddBtn.textContent = '+';
+        openAddBtn.setAttribute('aria-label', '새 조합 추가');
+        renderPaletteTab(q, qNoHash);
+      }
+    }
+
+    function contrastTextColor(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      return lum > 0.62 ? '#161618' : '#FFFFFF';
+    }
+
+    function renderColorsTab(q, qNoHash) {
+      const colors = getAllColors().filter(c => {
+        if (starOnly && !c.starred) return false;
+        if (q) {
+          const hay = `${c.name || ''} ${c.memo || ''} ${c.hex}`.toLowerCase();
+          if (!hay.includes(q) && (!qNoHash || !hay.includes(qNoHash))) return false;
+        }
+        return true;
+      });
+
+      if (colors.length === 0) {
+        contentArea.innerHTML = `<div class="empty">저장된 색이 없어요.<br/>검색창에 <strong>#7a227a</strong>처럼 코드를 치거나 <strong>+ 색 추가</strong>를 눌러 보세요.</div>`;
+        return;
+      }
+
+      const stack = document.createElement('div');
+      stack.className = 'color-stack';
+
+      colors.forEach(c => {
+        const row = document.createElement('div');
+        row.className = 'color-block-row';
+        row.dataset.id = c.id;
+        row.style.background = c.hex;
+        row.style.color = contrastTextColor(c.hex);
+
+        const hexEl = document.createElement('span');
+        hexEl.className = 'color-block-hex';
+        hexEl.textContent = c.hex.toLowerCase();
+
+        row.appendChild(hexEl);
+
+        let pressTimer = null;
+        let dragging = false;
+        let moved = false;
+        let startX = 0;
+        let startY = 0;
+
+        function swapAtY(clientY) {
+          const siblings = Array.from(stack.children);
+          for (const sib of siblings) {
+            if (sib === row) continue;
+            const rect = sib.getBoundingClientRect();
+            const mid = rect.top + rect.height / 2;
+            if (clientY < mid && (row.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_PRECEDING)) {
+              stack.insertBefore(row, sib);
+              break;
+            } else if (clientY > mid && (row.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+              stack.insertBefore(sib, row);
+              break;
+            }
+          }
+        }
+
+        function saveOrderFromDom() {
+          const orderedIds = Array.from(stack.children).map(el => el.dataset.id);
+          const allMap = new Map(getAllColors().map(x => [x.id, x]));
+          orderedIds.forEach((id, idx) => {
+            const item = allMap.get(id);
+            if (item) {
+              item.sortOrder = idx;
+              saveColor(item);
+            }
+          });
+        }
+
+        let touchedHex = false;
+
+        row.addEventListener('touchstart', e => {
+          if (e.target.closest('.color-block-hex')) {
+            touchedHex = true;
+            return;
+          }
+          touchedHex = false;
+          const t = e.touches[0];
+          if (!t) return;
+          startX = t.clientX;
+          startY = t.clientY;
+          moved = false;
+          dragging = false;
+          clearTimeout(pressTimer);
+          pressTimer = setTimeout(() => {
+            dragging = true;
+            row.classList.add('dragging');
+          }, 220);
+        }, { passive: true });
+
+        row.addEventListener('touchmove', e => {
+          if (touchedHex) return;
+          const t = e.touches[0];
+          if (!t) return;
+          if (!dragging) {
+            if (Math.hypot(t.clientX - startX, t.clientY - startY) > 8) {
+              moved = true;
+              clearTimeout(pressTimer);
+            }
+            return;
+          }
+          e.preventDefault();
+          swapAtY(t.clientY);
+        }, { passive: false });
+
+        function endTouch(isCancel) {
+          clearTimeout(pressTimer);
+          if (touchedHex) {
+            touchedHex = false;
+            return;
+          }
+          if (dragging) {
+            dragging = false;
+            row.classList.remove('dragging');
+            saveOrderFromDom();
+            return;
+          }
+          if (!isCancel && !moved) {
+            openColorModal(c);
+          }
+        }
+
+        row.addEventListener('touchend', e => {
+          if (touchedHex || e.target.closest('.color-block-hex')) {
+            touchedHex = false;
+            return;
+          }
+          e.preventDefault();
+          endTouch(false);
+        });
+        row.addEventListener('touchcancel', () => endTouch(true));
+
+        // Desktop mouse fallback
+        row.addEventListener('click', e => {
+          if (e.target.closest('.color-block-hex')) return;
+          if ('ontouchstart' in window) return;
+          openColorModal(c);
+        });
+
+        stack.appendChild(row);
+      });
+
+      contentArea.innerHTML = '';
+      contentArea.appendChild(stack);
+    }
+
+    function renderPaletteTab(q, qNoHash) {
+      const items = getAllItems().filter(item => {
+        if (starOnly && !item.starred) return false;
+        if (q) {
+          const hay = [
+            item.title,
+            item.category,
+            item.base,
+            item.accent,
+            item.memo,
+            ...(item.colors || [])
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q) && (!qNoHash || !hay.includes(qNoHash))) return false;
+        }
+        return true;
+      });
+
+      const grid = document.createElement('div');
+      grid.className = 'grid';
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="empty">아직 저장된 조합이 없어요.<br/>오른쪽 위 <strong>+ 조합 추가</strong>로 첫 조합을 기록해 보세요.</div>`;
+        contentArea.innerHTML = '';
+        contentArea.appendChild(grid);
+        return;
+      }
+
+      items.forEach(item => {
+        const card = document.createElement('article');
+        card.className = 'card';
+
+        const strip = document.createElement('div');
+        strip.className = 'swatch-strip';
+        (item.colors || ['#ebd8f2', '#fffabc']).forEach(hex => {
+          const col = document.createElement('div');
+          col.className = 'swatch-col';
+          col.style.background = hex;
+
+          const pill = document.createElement('span');
+          pill.className = 'hex-pill';
+          pill.textContent = hex.toLowerCase();
+          col.appendChild(pill);
+          strip.appendChild(col);
+        });
+        card.appendChild(strip);
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+
+        const top = document.createElement('div');
+        top.className = 'card-top';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.innerHTML = `<h2 class="card-title">${escapeHtml(item.title)}</h2>`;
+
+        const actions = document.createElement('div');
+        actions.className = 'card-actions';
+
+        const starBtn = document.createElement('button');
+        starBtn.className = 'icon-btn' + (item.starred ? ' starred' : '');
+        starBtn.innerHTML = item.starred ? SVG_STAR_FULL : SVG_STAR_EMPTY;
+        starBtn.title = '즐겨찾기';
+        starBtn.addEventListener('click', () => {
+          item.starred = !item.starred;
+          saveItem(item);
+          render();
+        });
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'icon-btn';
+        editBtn.innerHTML = SVG_EDIT;
+        editBtn.title = '수정';
+        editBtn.addEventListener('click', () => openModal(item));
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'icon-btn';
+        delBtn.innerHTML = SVG_TRASH;
+        delBtn.title = '삭제';
+        delBtn.addEventListener('click', () => {
+          pendingDeleteId = (pendingDeleteId === item.id) ? null : item.id;
+          render();
+        });
+
+        actions.append(starBtn, editBtn, delBtn);
+        top.append(titleWrap, actions);
+        body.appendChild(top);
+
+        if (item.photo) {
+          const img = document.createElement('img');
+          img.className = 'card-photo';
+          img.src = item.photo;
+          img.alt = item.title;
+          body.appendChild(img);
+        }
+
+        if (item.base || item.accent) {
+          const meta = document.createElement('div');
+          meta.className = 'meta-list';
+          if (item.base) {
+            meta.innerHTML += `<div class="meta-row"><span class="meta-label">바탕·실</span><span class="meta-val">${escapeHtml(item.base)}</span></div>`;
+          }
+          if (item.accent) {
+            meta.innerHTML += `<div class="meta-row"><span class="meta-label">포인트</span><span class="meta-val">${escapeHtml(item.accent)}</span></div>`;
+          }
+          body.appendChild(meta);
+        }
+
+        if (item.memo) {
+          const p = document.createElement('p');
+          p.className = 'memo-text';
+          p.textContent = item.memo;
+          body.appendChild(p);
+        }
+
+        if (pendingDeleteId === item.id) {
+          const confirmBox = document.createElement('div');
+          confirmBox.className = 'delete-confirm';
+          confirmBox.innerHTML = `<span>이 조합을 지울까요?</span>`;
+          const btns = document.createElement('div');
+          btns.style.display = 'flex';
+          btns.style.gap = '6px';
+          const yesBtn = document.createElement('button');
+          yesBtn.className = 'btn-del-yes';
+          yesBtn.textContent = '삭제';
+          yesBtn.addEventListener('click', () => {
+            deleteItem(item.id);
+            pendingDeleteId = null;
+            render();
+          });
+          const noBtn = document.createElement('button');
+          noBtn.className = 'btn-del-no';
+          noBtn.textContent = '취소';
+          noBtn.addEventListener('click', () => {
+            pendingDeleteId = null;
+            render();
+          });
+          btns.append(noBtn, yesBtn);
+          confirmBox.appendChild(btns);
+          body.appendChild(confirmBox);
+        }
+
+        card.appendChild(body);
+        grid.appendChild(card);
+      });
+
+      contentArea.innerHTML = '';
+      contentArea.appendChild(grid);
+    }
+
+    // Tab switching
+    document.getElementById('mainTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.main-tab');
+      if (!btn) return;
+      activeTab = btn.dataset.tab;
+      pendingDeleteId = null;
+      document.querySelectorAll('.main-tab').forEach(t => t.classList.toggle('active', t === btn));
+      render();
+    });
+
+    document.getElementById('starFilterBtn').addEventListener('click', e => {
+      starOnly = !starOnly;
+      e.currentTarget.classList.toggle('active', starOnly);
+      render();
+    });
+
+    const searchInputEl = document.getElementById('searchInput');
+
+    searchInputEl.addEventListener('input', e => {
+      searchQuery = e.target.value;
+      render();
+    });
+
+    // Single Color Modal
+    const colorBackdrop = document.getElementById('colorModalBackdrop');
+    const cPicker = document.getElementById('cPicker');
+    const cHex = document.getElementById('cHex');
+    const mSolidPane = document.getElementById('mSolidPane');
+    const mSvPane = document.getElementById('mSvPane');
+    const mSvThumb = document.getElementById('mSvThumb');
+    const mHueBar = document.getElementById('mHueBar');
+    const mHueThumb = document.getElementById('mHueThumb');
+    let modalHsv = { h: 300, s: 0.72, v: 0.48 };
+
+    function syncModalColorFromHsv(skipTextInput = false) {
+      const hex = hsvToHex(modalHsv.h, modalHsv.s, modalHsv.v);
+      mSolidPane.style.background = hex;
+      mSvPane.style.background = `hsl(${modalHsv.h}, 100%, 50%)`;
+      mSvThumb.style.left = `${modalHsv.s * 100}%`;
+      mSvThumb.style.top = `${(1 - modalHsv.v) * 100}%`;
+      mSvThumb.style.background = hex;
+      mHueThumb.style.left = `${(modalHsv.h / 360) * 100}%`;
+      mHueThumb.style.background = `hsl(${modalHsv.h}, 100%, 50%)`;
+      cPicker.value = hex;
+      if (!skipTextInput) cHex.value = hex;
+    }
+
+    function setModalColorFromHex(hex, skipTextInput = false) {
+      const norm = normalizeHex(hex) || '#ffffff';
+      const rgb = hexToRgb(norm);
+      modalHsv = rgbToHsv(rgb.r, rgb.g, rgb.b);
+      syncModalColorFromHsv(skipTextInput);
+    }
+
+    function handleModalSv(e) {
+      const rect = mSvPane.getBoundingClientRect();
+      modalHsv.s = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      modalHsv.v = 1 - Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      syncModalColorFromHsv();
+    }
+    mSvPane.addEventListener('pointerdown', e => { mSvPane.setPointerCapture(e.pointerId); handleModalSv(e); });
+    mSvPane.addEventListener('pointermove', e => { if (e.buttons || mSvPane.hasPointerCapture(e.pointerId)) handleModalSv(e); });
+
+    function handleModalHue(e) {
+      const rect = mHueBar.getBoundingClientRect();
+      modalHsv.h = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * 360;
+      syncModalColorFromHsv();
+    }
+    mHueBar.addEventListener('pointerdown', e => { mHueBar.setPointerCapture(e.pointerId); handleModalHue(e); });
+    mHueBar.addEventListener('pointermove', e => { if (e.buttons || mHueBar.hasPointerCapture(e.pointerId)) handleModalHue(e); });
+
+    cPicker.addEventListener('input', () => {
+      setModalColorFromHex(cPicker.value);
+    });
+    cHex.addEventListener('input', () => {
+      const norm = normalizeHex(cHex.value);
+      setModalColorFromHex(norm || '#ffffff', true);
+    });
+
+    const cModalStarBtn = document.getElementById('cModalStarBtn');
+    const cModalDelBtn = document.getElementById('cModalDelBtn');
+    let modalStarred = false;
+
+    function syncModalStarBtn() {
+      cModalStarBtn.textContent = modalStarred ? '★' : '☆';
+      cModalStarBtn.style.color = modalStarred ? 'var(--text)' : 'var(--text-muted)';
+    }
+
+    cModalStarBtn.addEventListener('click', () => {
+      modalStarred = !modalStarred;
+      syncModalStarBtn();
+    });
+
+    cModalDelBtn.addEventListener('click', () => {
+      const id = document.getElementById('cEditId').value;
+      if (!id) return;
+      deleteColor(id);
+      closeColorModal();
+      render();
+    });
+
+    function openColorModal(c = null) {
+      const isEdit = Boolean(c && c.id);
+      document.getElementById('colorModalTitle').textContent = isEdit ? '색 수정' : '새 색 추가';
+      document.getElementById('cEditId').value = isEdit ? c.id : '';
+      document.getElementById('cMemo').value = (c && (c.memo || c.name)) ? (c.memo || c.name) : '';
+      modalStarred = Boolean(c && c.starred);
+      syncModalStarBtn();
+      cModalDelBtn.style.display = isEdit ? 'inline-block' : 'none';
+      const hex = (c && normalizeHex(c.hex)) || '#7a227a';
+      setModalColorFromHex(hex);
+      colorBackdrop.classList.add('open');
+      colorBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeColorModal() {
+      colorBackdrop.classList.remove('open');
+      colorBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('closeColorModalBtn').addEventListener('click', closeColorModal);
+    document.getElementById('cancelColorModalBtn').addEventListener('click', closeColorModal);
+    colorBackdrop.addEventListener('click', e => {
+      if (e.target === colorBackdrop) closeColorModal();
+    });
+
+    document.getElementById('colorForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('cEditId').value || ('c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5));
+      const existing = getAllColors().find(x => x.id === id);
+      const hex = normalizeHex(cHex.value) || cPicker.value.toLowerCase();
+      const memo = document.getElementById('cMemo').value.trim();
+      saveColor({
+        id,
+        name: memo,
+        memo,
+        hex,
+        starred: modalStarred,
+        updatedAt: existing ? existing.updatedAt : Math.floor(Date.now() / 1000)
+      });
+      closeColorModal();
+      render();
+    });
+
+    // Palette Modal
+    const backdrop = document.getElementById('modalBackdrop');
+    const colorRowsEl = document.getElementById('colorRows');
+    const fPhoto = document.getElementById('fPhoto');
+    const photoPreviewWrap = document.getElementById('photoPreviewWrap');
+    const photoPreviewImg = document.getElementById('photoPreviewImg');
+
+    function addColorRow(hex = '#ebd8f2') {
+      if (colorRowsEl.children.length >= 6) return;
+      const row = document.createElement('div');
+      row.className = 'color-row';
+
+      const picker = document.createElement('input');
+      picker.type = 'color';
+      picker.value = normalizeHex(hex) || '#ebd8f2';
+
+      const text = document.createElement('input');
+      text.type = 'text';
+      text.value = picker.value.toLowerCase();
+      text.maxLength = 7;
+
+      picker.addEventListener('input', () => {
+        text.value = picker.value.toLowerCase();
+      });
+
+      text.addEventListener('input', () => {
+        const norm = normalizeHex(text.value);
+        if (norm) picker.value = norm;
+      });
+
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'btn-mini';
+      rm.textContent = '빼기';
+      rm.addEventListener('click', () => {
+        if (colorRowsEl.children.length > 1) row.remove();
+      });
+
+      row.append(picker, text, rm);
+      colorRowsEl.appendChild(row);
+    }
+
+    function renderSavedColorPicks() {
+      const picksEl = document.getElementById('savedColorPicks');
+      picksEl.innerHTML = '';
+      getAllColors().forEach(c => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'saved-pick-chip';
+        chip.style.background = c.hex;
+        chip.title = (c.memo || c.name || c.hex);
+        chip.addEventListener('click', () => addColorRow(c.hex));
+        picksEl.appendChild(chip);
+      });
+    }
+
+    function openModal(item = null) {
+      document.getElementById('modalTitle').textContent = (item && item.id) ? '조합 수정' : '새 조합';
+      document.getElementById('editId').value = (item && item.id) ? item.id : '';
+      document.getElementById('fTitle').value = (item && item.title) ? item.title : '';
+      document.getElementById('fBase').value = (item && item.base) ? item.base : '';
+      document.getElementById('fAccent').value = (item && item.accent) ? item.accent : '';
+      document.getElementById('fMemo').value = (item && item.memo) ? item.memo : '';
+
+      colorRowsEl.innerHTML = '';
+      const cols = (item && item.colors && item.colors.length) ? item.colors : ['#7a227a', '#fffabc', '#123d40'];
+      cols.forEach(c => addColorRow(c));
+      renderSavedColorPicks();
+
+      currentPhotoData = (item && item.photo) ? item.photo : '';
+      fPhoto.value = '';
+      if (currentPhotoData) {
+        photoPreviewImg.src = currentPhotoData;
+        photoPreviewWrap.style.display = 'flex';
+      } else {
+        photoPreviewWrap.style.display = 'none';
+      }
+
+      backdrop.classList.add('open');
+      backdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeModal() {
+      backdrop.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    openAddBtn.addEventListener('click', () => {
+      if (activeTab === 'colors') openColorModal(null);
+      else openModal(null);
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeModal);
+    backdrop.addEventListener('click', e => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    document.getElementById('addColorBtn').addEventListener('click', () => addColorRow('#faf6ee'));
+
+    fPhoto.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 560;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          currentPhotoData = canvas.toDataURL('image/jpeg', 0.72);
+          photoPreviewImg.src = currentPhotoData;
+          photoPreviewWrap.style.display = 'flex';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('removePhotoBtn').addEventListener('click', () => {
+      currentPhotoData = '';
+      fPhoto.value = '';
+      photoPreviewWrap.style.display = 'none';
+    });
+
+    document.getElementById('paletteForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('editId').value || ('p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+      const existing = getAllItems().find(x => x.id === id);
+      const colors = Array.from(colorRowsEl.querySelectorAll('.color-row input[type="color"]')).map(el => el.value.toLowerCase());
+
+      const item = {
+        id,
+        title: document.getElementById('fTitle').value.trim(),
+        category: existing ? (existing.category || '조합') : '조합',
+        colors,
+        base: document.getElementById('fBase').value.trim(),
+        accent: document.getElementById('fAccent').value.trim(),
+        memo: document.getElementById('fMemo').value.trim(),
+        photo: currentPhotoData,
+        starred: existing ? existing.starred : false,
+        updatedAt: Math.floor(Date.now() / 1000)
+      };
+
+      saveItem(item);
+      closeModal();
+      render();
+    });
+
+    ensureSeed();
+    render();
+  </script>
+</body>
+</html>
