@@ -1045,6 +1045,7 @@
         <div id="loginErrMsg" style="font-size:12px; color:#FF3B30; min-height:18px; margin-bottom:8px;"></div>
         <div class="sheet-footer">
           <button type="button" class="btn-cancel" id="cancelLoginModalBtn">취소</button>
+          <button type="button" class="btn-cancel" id="signupBtn">새로 가입</button>
           <button type="submit" class="btn-save">로그인</button>
         </div>
       </form>
@@ -1936,12 +1937,12 @@
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
     import { getFirestore, collection, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
     const FB_CONFIG = {
       apiKey: "AIzaSyBs-92_0u2q3SxsCZMgR7ofWT9jqMPjiwg",
-      authDomain: "jeokbarim-rin.firebaseapp.com",
+      authDomain: window.location.host || "palette-note.vercel.app",
       projectId: "jeokbarim-rin",
       storageBucket: "jeokbarim-rin.firebasestorage.app",
       messagingSenderId: "207229382230",
@@ -2078,9 +2079,24 @@
 
     document.getElementById('googleLoginBtn').addEventListener('click', () => {
       loginErrMsg.textContent = '';
-      signInWithPopup(auth, provider).catch(err => {
-        loginErrMsg.textContent = 'Google 팝업이 막혔다면 아래 이메일로 로그인해 주세요. (' + (err.code || '') + ')';
+      signInWithPopup(auth, provider).catch(() => {
+        loginErrMsg.textContent = '이메일로 로그인하거나 새로 가입해 주세요.';
       });
+    });
+
+    document.getElementById('signupBtn').addEventListener('click', async () => {
+      loginErrMsg.textContent = '';
+      const em = document.getElementById('loginEmail').value.trim();
+      const pw = document.getElementById('loginPw').value;
+      if (!em || pw.length < 6) {
+        loginErrMsg.textContent = '이메일과 6자 이상의 비밀번호를 입력해 주세요.';
+        return;
+      }
+      try {
+        await createUserWithEmailAndPassword(auth, em, pw);
+      } catch (err) {
+        loginErrMsg.textContent = '가입에 실패했어요. (' + (err.code || '') + ')';
+      }
     });
 
     document.getElementById('emailLoginForm').addEventListener('submit', async e => {
