@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>린의 팔레트 노트</title>
+  <title>팔레트 노트</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="린의 팔레트 노트" />
+  <meta name="apple-mobile-web-app-title" content="팔레트 노트" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="description" content="색과 조합을 모아 두는 린의 팔레트 노트" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -990,6 +990,188 @@
       background: var(--text);
       color: var(--bg);
     }
+
+    /* Note settings modal */
+    .settings-email {
+      margin: 10px 0 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .settings-section {
+      padding: 14px 0;
+    }
+
+    .settings-divider {
+      border: none;
+      border-top: 1px solid #ececef;
+      margin: 0;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .settings-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .settings-inline {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .settings-inline input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      height: 38px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn-ghost {
+      flex: 0 0 auto;
+      padding: 0 12px;
+      min-height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:active {
+      background: var(--border);
+    }
+
+    .tribar-edit {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .tribar-edit-cell {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tribar-edit-swatch {
+      width: 100%;
+      height: 38px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .tribar-edit-hex {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .settings-accordion {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0;
+      border: none;
+      background: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .settings-accordion .acc-arrow {
+      color: var(--text-muted);
+      transition: transform 0.15s;
+    }
+
+    .settings-accordion[aria-expanded="true"] .acc-arrow {
+      transform: rotate(90deg);
+    }
+
+    .backup-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .backup-actions .btn-ghost {
+      flex: 1;
+    }
+
+    .backup-status {
+      display: none;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .nickname-preview {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border: 1px solid #ececef;
+      background: var(--surface-soft);
+    }
+
+    .nickname-preview-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .nickname-preview-title {
+      font-family: 'ChosunIlboMyungjo', serif;
+      font-size: 17px;
+    }
+
+    .delete-color-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0 20px;
+    }
+
+    .delete-color-swatch {
+      width: 34px;
+      height: 30px;
+      display: inline-block;
+      border: 1px solid var(--border);
+    }
+
+    .delete-color-hex {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    #tribarPickerBackdrop,
+    #deleteColorBackdrop,
+    #nicknameModalBackdrop {
+      z-index: 70;
+    }
   </style>
 </head>
 <body>
@@ -1000,7 +1182,7 @@
         <span style="background:#fffabc"></span>
         <span style="background:#0c3d4b"></span>
       </div>
-      <h1>린의 팔레트 노트</h1>
+      <h1>팔레트 노트</h1>
       <button type="button" class="sync-btn" id="syncBtn">로그인</button>
     </header>
 
@@ -1203,6 +1385,116 @@
           <button type="submit" class="btn-save">로그인</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Note Settings Modal -->
+  <div class="backdrop" id="settingsModalBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head" style="margin-bottom:0;">
+        <h2>노트 설정</h2>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="settings-email" id="settingsEmail">example@gmail.com</div>
+
+      <div class="settings-section">
+        <div class="settings-label">닉네임</div>
+        <div class="settings-inline">
+          <input type="text" id="settingsNickname" maxlength="12" placeholder="예: 린, 지수" />
+          <button type="button" class="btn-ghost" id="saveNicknameBtn2">저장</button>
+        </div>
+      </div>
+
+      <hr class="settings-divider" />
+
+      <div class="settings-section">
+        <div class="settings-row">
+          <span class="settings-label">상단 3색 띠</span>
+          <button type="button" class="btn-ghost" id="resetTribarBtn">기본색</button>
+        </div>
+        <div class="tribar-edit" id="tribarEdit"></div>
+      </div>
+
+      <hr class="settings-divider" />
+
+      <div class="settings-section">
+        <button type="button" class="settings-accordion" id="backupToggleBtn" aria-expanded="false">
+          <span>백업</span><span class="acc-arrow">›</span>
+        </button>
+        <div class="backup-actions" id="backupActions" hidden>
+          <button type="button" class="btn-ghost" id="exportBackupBtn">내보내기</button>
+          <button type="button" class="btn-ghost" id="importBackupBtn">가져오기</button>
+          <input type="file" id="importBackupInput" accept="application/json,.json" hidden />
+        </div>
+        <div class="backup-status" id="backupStatus"></div>
+      </div>
+
+      <hr class="settings-divider" />
+
+      <div class="sheet-footer">
+        <button type="button" class="btn-cancel" id="closeSettingsFooterBtn">닫기</button>
+        <button type="button" class="btn-save" id="settingsLogoutBtn">로그아웃</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nickname Modal (first login) -->
+  <div class="backdrop" id="nicknameModalBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h2>닉네임을 정해 주세요</h2>
+        <button class="icon-btn" id="closeNicknameModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <input type="text" id="nicknamePromptInput" maxlength="12" placeholder="예: 린, 지수" style="height:42px;" />
+      </div>
+      <div class="nickname-preview">
+        <div class="nickname-preview-label">미리보기</div>
+        <div class="nickname-preview-title" id="nicknamePreviewTitle">팔레트 노트</div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-cancel" id="skipNicknameBtn">건너뛰기</button>
+        <button type="button" class="btn-save" id="saveNicknameBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tribar Color Picker -->
+  <div class="backdrop" id="tribarPickerBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h2 id="tribarPickerTitle">상단 3색 띠</h2>
+        <button class="icon-btn" id="closeTribarPickerBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="settings-inline" style="margin-top:0;">
+        <input type="color" id="tribarColorInput" value="#7a227a" style="width:46px; height:40px; padding:0; border:1px solid var(--border); border-radius:0; background:none; flex:0 0 auto; cursor:pointer;" />
+        <input type="text" id="tribarHexInput" maxlength="7" value="#7a227a" spellcheck="false" aria-label="HEX 코드" />
+      </div>
+      <div class="field" style="margin:14px 0 0;">
+        <label>내 색에서 고르기</label>
+        <div class="saved-color-picks" id="tribarSavedColors"></div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-cancel" id="doneTribarPickerBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Color Delete Confirm Modal -->
+  <div class="backdrop" id="deleteColorBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h2>이 색을 삭제하시겠습니까?</h2>
+        <button class="icon-btn" id="closeDeleteColorBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="delete-color-preview">
+        <span class="delete-color-swatch" id="deleteColorSwatch"></span>
+        <span class="delete-color-hex" id="deleteColorHex">#7a227a</span>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-cancel" id="cancelDeleteColorBtn">취소</button>
+        <button type="button" class="btn-save" id="confirmDeleteColorBtn">삭제</button>
+      </div>
     </div>
   </div>
 
@@ -1899,12 +2191,44 @@
       syncModalStarBtn();
     });
 
+    const deleteColorBackdrop = document.getElementById('deleteColorBackdrop');
+    let pendingColorDeleteId = null;
+
+    function openDeleteColorModal(color) {
+      pendingColorDeleteId = color.id;
+      const hex = (normalizeHex(color.hex) || '#7a227a').toLowerCase();
+      document.getElementById('deleteColorSwatch').style.background = hex;
+      document.getElementById('deleteColorHex').textContent = hex;
+      deleteColorBackdrop.classList.add('open');
+      deleteColorBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDeleteColorModal() {
+      pendingColorDeleteId = null;
+      deleteColorBackdrop.classList.remove('open');
+      deleteColorBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('closeDeleteColorBtn').addEventListener('click', closeDeleteColorModal);
+    document.getElementById('cancelDeleteColorBtn').addEventListener('click', closeDeleteColorModal);
+    deleteColorBackdrop.addEventListener('click', e => {
+      if (e.target === deleteColorBackdrop) closeDeleteColorModal();
+    });
+    document.getElementById('confirmDeleteColorBtn').addEventListener('click', () => {
+      const id = pendingColorDeleteId;
+      if (!id) return;
+      deleteColor(id);
+      closeDeleteColorModal();
+      closeColorModal();
+      render();
+    });
+
     cModalDelBtn.addEventListener('click', () => {
       const id = document.getElementById('cEditId').value;
       if (!id) return;
-      deleteColor(id);
-      closeColorModal();
-      render();
+      const color = getAllColors().find(x => x.id === id);
+      if (!color) return;
+      openDeleteColorModal(color);
     });
 
     function openColorModal(c = null) {
@@ -2313,27 +2637,326 @@
       render();
     });
 
+    // --- 노트 설정 · 닉네임 · 상단 3색 띠 · 백업 ---
+    const DEFAULT_TRIBAR = ['#7a227a', '#fffabc', '#0c3d4b'];
+    const TRIBAR_CACHE_KEY = 'palette_tribar_v1';
+    const settingsBackdrop = document.getElementById('settingsModalBackdrop');
+    const nicknameBackdrop = document.getElementById('nicknameModalBackdrop');
+    const tribarPickerBackdrop = document.getElementById('tribarPickerBackdrop');
+    const tribarColorInput = document.getElementById('tribarColorInput');
+    const tribarHexInput = document.getElementById('tribarHexInput');
+    let currentNickname = '';
+    let currentTribar = DEFAULT_TRIBAR.slice();
+    let tribarEditIndex = 0;
+
+    function noteTitle(nickname) {
+      return nickname ? `${nickname}의 팔레트 노트` : '팔레트 노트';
+    }
+
+    function applyNickname(nickname) {
+      currentNickname = String(nickname || '').trim();
+      const title = noteTitle(currentNickname);
+      const h1 = document.querySelector('h1');
+      if (h1) h1.textContent = title;
+      document.title = title;
+      const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+      if (appleTitle) appleTitle.setAttribute('content', title);
+    }
+
+    function normalizeTribar(list) {
+      const out = DEFAULT_TRIBAR.slice();
+      if (Array.isArray(list)) {
+        for (let i = 0; i < 3; i += 1) {
+          const norm = normalizeHex(list[i] || '');
+          if (norm) out[i] = norm;
+        }
+      }
+      return out;
+    }
+
+    function renderTribarEdit() {
+      const box = document.getElementById('tribarEdit');
+      if (!box) return;
+      box.innerHTML = '';
+      currentTribar.forEach((hex, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'tribar-edit-cell';
+
+        const swatch = document.createElement('button');
+        swatch.type = 'button';
+        swatch.className = 'tribar-edit-swatch';
+        swatch.style.background = hex;
+        swatch.setAttribute('aria-label', `상단 띠 ${idx + 1}번째 색 고르기`);
+        swatch.addEventListener('click', () => openTribarPicker(idx));
+
+        const label = document.createElement('span');
+        label.className = 'tribar-edit-hex';
+        label.textContent = hex.toLowerCase();
+
+        cell.append(swatch, label);
+        box.appendChild(cell);
+      });
+    }
+
+    function applyTribar(list) {
+      currentTribar = normalizeTribar(list);
+      document.querySelectorAll('.header-tribar span').forEach((span, idx) => {
+        span.style.background = currentTribar[idx];
+      });
+      try {
+        localStorage.setItem(TRIBAR_CACHE_KEY, JSON.stringify(currentTribar));
+      } catch (_) {}
+      renderTribarEdit();
+    }
+
+    function saveProfilePatch(patch) {
+      if (typeof window.__pnSaveProfile === 'function') window.__pnSaveProfile(patch);
+    }
+
+    // 로그인 상태가 바뀔 때 module 쪽에서 부른다.
+    window.__pnApplyProfile = function (profile) {
+      const p = profile || {};
+      applyNickname(p.nickname || '');
+      applyTribar(p.tribar || DEFAULT_TRIBAR);
+    };
+
+    function updateNicknamePreview() {
+      const input = document.getElementById('nicknamePromptInput');
+      const preview = document.getElementById('nicknamePreviewTitle');
+      if (!input || !preview) return;
+      const name = input.value.trim();
+      preview.textContent = noteTitle(name);
+    }
+
+    function openNicknamePrompt() {
+      const input = document.getElementById('nicknamePromptInput');
+      if (!input) return;
+      input.value = currentNickname;
+      updateNicknamePreview();
+      nicknameBackdrop.classList.add('open');
+      nicknameBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeNicknamePrompt() {
+      nicknameBackdrop.classList.remove('open');
+      nicknameBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    window.__pnOpenNicknamePrompt = openNicknamePrompt;
+    window.__pnOpenSettings = openSettingsModal;
+
+    function markNicknamePrompted() {
+      if (typeof window.__pnMarkNicknamePrompted === 'function') window.__pnMarkNicknamePrompted();
+    }
+
+    document.getElementById('nicknamePromptInput').addEventListener('input', updateNicknamePreview);
+    document.getElementById('saveNicknameBtn').addEventListener('click', () => {
+      const name = document.getElementById('nicknamePromptInput').value.trim();
+      markNicknamePrompted();
+      saveProfilePatch({ nickname: name, nicknamePrompted: true });
+      applyNickname(name);
+      closeNicknamePrompt();
+    });
+    const dismissNicknamePrompt = () => {
+      markNicknamePrompted();
+      saveProfilePatch({ nicknamePrompted: true });
+      closeNicknamePrompt();
+    };
+    document.getElementById('skipNicknameBtn').addEventListener('click', dismissNicknamePrompt);
+    document.getElementById('closeNicknameModalBtn').addEventListener('click', dismissNicknamePrompt);
+    nicknameBackdrop.addEventListener('click', e => {
+      if (e.target === nicknameBackdrop) dismissNicknamePrompt();
+    });
+
+    // --- 노트 설정 창 ---
+    function openSettingsModal() {
+      const emailEl = document.getElementById('settingsEmail');
+      emailEl.textContent = (typeof window.__pnCurrentEmail === 'function' ? window.__pnCurrentEmail() : '') || '로그인된 계정';
+      document.getElementById('settingsNickname').value = currentNickname;
+      const backupActions = document.getElementById('backupActions');
+      const backupToggle = document.getElementById('backupToggleBtn');
+      const backupStatus = document.getElementById('backupStatus');
+      if (backupActions) backupActions.hidden = true;
+      if (backupToggle) backupToggle.setAttribute('aria-expanded', 'false');
+      if (backupStatus) {
+        backupStatus.style.display = 'none';
+        backupStatus.textContent = '';
+      }
+      renderTribarEdit();
+      settingsBackdrop.classList.add('open');
+      settingsBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSettingsModal() {
+      settingsBackdrop.classList.remove('open');
+      settingsBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('closeSettingsBtn').addEventListener('click', closeSettingsModal);
+    document.getElementById('closeSettingsFooterBtn').addEventListener('click', closeSettingsModal);
+    settingsBackdrop.addEventListener('click', e => {
+      if (e.target === settingsBackdrop) closeSettingsModal();
+    });
+
+    document.getElementById('settingsLogoutBtn').addEventListener('click', () => {
+      closeSettingsModal();
+      if (typeof window.__pnLogout === 'function') window.__pnLogout();
+    });
+
+    document.getElementById('saveNicknameBtn2').addEventListener('click', () => {
+      const name = document.getElementById('settingsNickname').value.trim();
+      if (typeof window.__pnMarkNicknamePrompted === 'function') window.__pnMarkNicknamePrompted();
+      saveProfilePatch({ nickname: name, nicknamePrompted: true });
+      applyNickname(name);
+    });
+
+    document.getElementById('backupToggleBtn').addEventListener('click', () => {
+      const actions = document.getElementById('backupActions');
+      if (!actions) return;
+      const open = actions.hidden;
+      actions.hidden = !open;
+      document.getElementById('backupToggleBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    // --- 상단 3색 띠 색 고르기 ---
+    function openTribarPicker(idx) {
+      tribarEditIndex = idx;
+      const hex = currentTribar[idx] || DEFAULT_TRIBAR[idx];
+      document.getElementById('tribarPickerTitle').textContent = `상단 3색 띠 · ${idx + 1}번째 색`;
+      tribarColorInput.value = hex;
+      tribarHexInput.value = hex;
+      const saved = document.getElementById('tribarSavedColors');
+      saved.innerHTML = '';
+      getAllColors().forEach(c => {
+        const norm = normalizeHex(c.hex);
+        if (!norm) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'saved-pick-chip';
+        chip.style.background = norm;
+        chip.title = `${c.memo || c.name || norm} ${norm}`;
+        chip.addEventListener('click', () => setTribarColor(norm));
+        saved.appendChild(chip);
+      });
+      tribarPickerBackdrop.classList.add('open');
+      tribarPickerBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeTribarPicker() {
+      tribarPickerBackdrop.classList.remove('open');
+      tribarPickerBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    function setTribarColor(raw) {
+      const norm = normalizeHex(raw);
+      if (!norm) return;
+      const next = currentTribar.slice();
+      next[tribarEditIndex] = norm;
+      applyTribar(next);
+      tribarColorInput.value = norm;
+      tribarHexInput.value = norm;
+      saveProfilePatch({ tribar: next });
+    }
+
+    tribarColorInput.addEventListener('input', () => setTribarColor(tribarColorInput.value));
+    tribarHexInput.addEventListener('input', () => setTribarColor(tribarHexInput.value));
+    document.getElementById('closeTribarPickerBtn').addEventListener('click', closeTribarPicker);
+    document.getElementById('doneTribarPickerBtn').addEventListener('click', closeTribarPicker);
+    tribarPickerBackdrop.addEventListener('click', e => {
+      if (e.target === tribarPickerBackdrop) closeTribarPicker();
+    });
+
+    document.getElementById('resetTribarBtn').addEventListener('click', () => {
+      applyTribar(DEFAULT_TRIBAR);
+      saveProfilePatch({ tribar: DEFAULT_TRIBAR.slice() });
+    });
+
+    // --- 백업 내보내기 · 가져오기 ---
+    function setBackupStatus(text) {
+      const el = document.getElementById('backupStatus');
+      if (!el) return;
+      el.textContent = text;
+      el.style.display = text ? 'block' : 'none';
+    }
+
+    document.getElementById('exportBackupBtn').addEventListener('click', () => {
+      const payload = {
+        app: 'palette-note',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        colors: getAllColors(),
+        combos: getAllItems()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const d = new Date();
+      const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `palette-note-${stamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setBackupStatus('파일로 내보냈어요.');
+    });
+
+    document.getElementById('importBackupBtn').addEventListener('click', () => {
+      const input = document.getElementById('importBackupInput');
+      input.value = '';
+      input.click();
+    });
+
+    document.getElementById('importBackupInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const colors = Array.isArray(data.colors) ? data.colors : [];
+          const combos = Array.isArray(data.combos) ? data.combos : (Array.isArray(data.palettes) ? data.palettes : []);
+          let colorCount = 0;
+          let comboCount = 0;
+          colors.forEach(c => {
+            if (!c || !c.id || !normalizeHex(c.hex)) return;
+            const hex = normalizeHex(c.hex);
+            const memo = c.memo || c.name || '';
+            saveColor({
+              ...c,
+              hex,
+              name: memo,
+              memo,
+              starred: Boolean(c.starred),
+              updatedAt: typeof c.updatedAt === 'number' ? c.updatedAt : Math.floor(Date.now() / 1000)
+            });
+            colorCount += 1;
+          });
+          combos.forEach(item => {
+            if (!item || !item.id || !item.title) return;
+            saveItem(item);
+            comboCount += 1;
+          });
+          render();
+          setBackupStatus(`색 ${colorCount}개 · 조합 ${comboCount}개를 가져왔어요.`);
+        } catch (err) {
+          setBackupStatus('파일을 읽지 못했어요.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    try {
+      const cached = JSON.parse(localStorage.getItem(TRIBAR_CACHE_KEY) || 'null');
+      if (cached) applyTribar(cached);
+    } catch (_) {}
+
     ensureSeed();
     render();
     window.__pnRender = render;
     window.__pnGetAllColors = getAllColors;
     window.__pnGetAllItems = getAllItems;
   </script>
-
-  <!-- Logout Confirm Modal -->
-  <div class="backdrop" id="logoutModalBackdrop" aria-hidden="true">
-    <div class="sheet" role="dialog" aria-modal="true">
-      <div class="sheet-head" style="margin-bottom:8px;">
-        <h2>로그아웃 하시겠습니까?</h2>
-        <button class="icon-btn" id="closeLogoutModalBtn" aria-label="닫기">✕</button>
-      </div>
-      <div id="logoutUserEmail" style="font-size:13px; color:var(--text-muted); margin-bottom:18px;"></div>
-      <div class="sheet-footer">
-        <button type="button" class="btn-cancel" id="cancelLogoutBtn" style="border-radius:0;">취소</button>
-        <button type="button" class="btn-save" id="confirmLogoutBtn" style="border-radius:0;">로그아웃</button>
-      </div>
-    </div>
-  </div>
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
@@ -2360,6 +2983,26 @@
     let currentUser = null;
     let unsub = null;
     let initialSynced = false;
+    let profileUnsub = null;
+    let promptedForUid = null;
+    let nickPromptedLocally = false;
+
+    window.__pnCurrentEmail = () => (currentUser ? (currentUser.email || '') : '');
+
+    window.__pnMarkNicknamePrompted = () => {
+      nickPromptedLocally = true;
+    };
+
+    window.__pnSaveProfile = async patch => {
+      if (!currentUser) return;
+      try {
+        // 프로필은 같은 users/{uid}/items 컬렉션에 두어 기존 규칙·동기화 경로를 그대로 쓴다.
+        const ref = doc(db, 'users', currentUser.uid, 'items', 'pn_profile');
+        await setDoc(ref, { k: 'palette_profile', ...patch, t: Date.now() }, { merge: true });
+      } catch (err) {
+        console.warn('pnSaveProfile failed:', err);
+      }
+    };
 
     function setSyncUi(on, text) {
       syncBtn.textContent = text;
@@ -2395,16 +3038,34 @@
     onAuthStateChanged(auth, user => {
       currentUser = user || null;
       if (unsub) { unsub(); unsub = null; }
+      if (profileUnsub) { profileUnsub(); profileUnsub = null; }
       initialSynced = false;
 
       if (!currentUser) {
         setSyncUi(false, '로그인');
+        if (window.__pnApplyProfile) window.__pnApplyProfile(null);
         return;
       }
 
-      setSyncUi(true, '로그아웃');
+      setSyncUi(true, '노트 설정');
       closeLoginModal();
-      const colRef = collection(db, 'users', currentUser.uid, 'items');
+
+      const uid = currentUser.uid;
+      const profileRef = doc(db, 'users', uid, 'items', 'pn_profile');
+      profileUnsub = onSnapshot(profileRef, snap => {
+        if (!currentUser || currentUser.uid !== uid) return;
+        const profile = snap.exists() ? snap.data() : null;
+        if (window.__pnApplyProfile) window.__pnApplyProfile(profile);
+        if (profile && profile.nicknamePrompted) return;
+        if (!snap.exists() && snap.metadata && snap.metadata.fromCache) return;
+        if (promptedForUid === uid || nickPromptedLocally) return;
+        promptedForUid = uid;
+        if (window.__pnOpenNicknamePrompt) window.__pnOpenNicknamePrompt();
+      }, err => {
+        console.warn('profile snapshot error:', err);
+      });
+
+      const colRef = collection(db, 'users', uid, 'items');
       unsub = onSnapshot(colRef, snap => {
         const remoteIds = new Set();
         let changed = false;
@@ -2467,26 +3128,15 @@
       });
     });
 
-    const logoutBackdrop = document.getElementById('logoutModalBackdrop');
-    function closeLogoutModal() {
-      logoutBackdrop.classList.remove('open');
-      logoutBackdrop.setAttribute('aria-hidden', 'true');
-    }
-    document.getElementById('closeLogoutModalBtn').addEventListener('click', closeLogoutModal);
-    document.getElementById('cancelLogoutBtn').addEventListener('click', closeLogoutModal);
-    logoutBackdrop.addEventListener('click', e => {
-      if (e.target === logoutBackdrop) closeLogoutModal();
-    });
-    document.getElementById('confirmLogoutBtn').addEventListener('click', async () => {
-      closeLogoutModal();
+    window.__pnLogout = async () => {
+      promptedForUid = null;
+      nickPromptedLocally = false;
       await signOut(auth);
-    });
+    };
 
     syncBtn.addEventListener('click', () => {
       if (currentUser) {
-        document.getElementById('logoutUserEmail').textContent = currentUser.email || '로그인된 계정';
-        logoutBackdrop.classList.add('open');
-        logoutBackdrop.setAttribute('aria-hidden', 'false');
+        if (window.__pnOpenSettings) window.__pnOpenSettings();
         return;
       }
       loginErrMsg.textContent = '';
