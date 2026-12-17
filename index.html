@@ -575,9 +575,28 @@
       color: #FFFFFF;
     }
 
-    .canvas-empty {
-      font-size: 12.5px;
-      color: var(--text-muted);
+    .pixel-pick.temp {
+      border: 1px dashed var(--text);
+    }
+
+    .canvas-save-toggle[hidden] {
+      display: none;
+    }
+
+    .canvas-save-toggle label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text);
+    }
+
+    .canvas-save-toggle input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--text);
     }
 
     /* Search & Filter */
@@ -1679,6 +1698,9 @@
           <label for="cMemo">메모</label>
           <input type="text" id="cMemo" placeholder="예: 보라, 레몬, 겨울 뜨개용" />
         </div>
+        <div class="field canvas-save-toggle" id="cSaveToggleWrap" hidden>
+          <label><input type="checkbox" id="cSaveToColors" /> 내 색에도 저장</label>
+        </div>
         <div class="sheet-footer">
           <button type="button" class="btn-cancel" id="cancelColorModalBtn">취소</button>
           <button type="button" class="btn-cancel" id="cModalStarBtn" style="flex:0 0 auto; padding:11px 14px;">☆</button>
@@ -2240,6 +2262,7 @@
       const searchRowEl = document.querySelector('.search-row');
       if (searchRowEl) searchRowEl.style.display = pixelMode ? 'none' : 'flex';
       if (pixelMode) hexPreviewBar.classList.remove('show');
+      if (sortBtnEl) sortBtnEl.style.display = activeTab === 'colors' ? '' : 'none';
     }
 
     function contrastTextColor(hex) {
@@ -2759,6 +2782,10 @@
       modalStarred = Boolean(c && c.starred);
       syncModalStarBtn();
       cModalDelBtn.style.display = isEdit ? 'inline-block' : 'none';
+      const saveToggleWrap = document.getElementById('cSaveToggleWrap');
+      if (saveToggleWrap) saveToggleWrap.hidden = true;
+      const saveToggleBox = document.getElementById('cSaveToColors');
+      if (saveToggleBox) saveToggleBox.checked = false;
       const hex = (c && normalizeHex(c.hex)) || '#7a227a';
       setModalColorFromHex(hex);
       colorBackdrop.classList.add('open');
@@ -2799,6 +2826,14 @@
 
       const pickToCanvas = pendingCanvasColorPick;
       pendingCanvasColorPick = false;
+      const saveToggleBox = document.getElementById('cSaveToColors');
+      if (pickToCanvas && saveToggleBox && !saveToggleBox.checked) {
+        // 캔버스에서 고른 색은 기본으로 내 색에 넣지 않고 그 그림에만 쓰인다.
+        closeColorModal();
+        render();
+        applyCanvasColorPick(hex);
+        return;
+      }
       saveColor({
         id,
         name: memo,
@@ -3614,7 +3649,8 @@
 
     // 로그인한 기기에서 그린 그림이 더 최신이면 그쪽을 따른다.
     function applyRemotePixel(remote) {
-      if (!remote) return;
+      if (!remote || !PIXEL_SIZES.includes(remote.size)) return;
+      if (!Array.isArray(remote.cells) || remote.cells.length !== remote.size * remote.size) return;
       const stamp = Number(remote.updatedAt) || 0;
       const localStamp = Number(pixel.updatedAt) || 0;
       if (!stamp || stamp <= localStamp) return;
@@ -4218,6 +4254,22 @@
         .map(c => ({ color: c, hex: normalizeHex(c.hex) }))
         .filter(x => x.hex);
 
+      const savedHexes = list.map(x => x.hex);
+      if (!pixel.eraser && pixel.color && !savedHexes.includes(pixel.color)) {
+        const temp = document.createElement('button');
+        temp.type = 'button';
+        temp.className = 'pixel-pick temp active';
+        temp.style.background = pixel.color;
+        temp.title = `${pixel.color} (내 색에 저장하지 않은 색)`;
+        temp.setAttribute('aria-label', `${pixel.color} 지금 고른 색`);
+        temp.addEventListener('click', () => {
+          pixel.eraser = false;
+          syncEraserButton();
+          renderCanvasPicks();
+        });
+        box.appendChild(temp);
+      }
+
       list.forEach(({ color, hex }) => {
         const chip = document.createElement('button');
         chip.type = 'button';
@@ -4243,6 +4295,10 @@
       add.addEventListener('click', () => {
         openColorModal(null);
         pendingCanvasColorPick = true;
+        const wrap = document.getElementById('cSaveToggleWrap');
+        if (wrap) wrap.hidden = false;
+        const box = document.getElementById('cSaveToColors');
+        if (box) box.checked = false;
       });
       box.appendChild(add);
     }
