@@ -176,7 +176,7 @@
     /* Minimal Tabs */
     .main-tabs {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       border-bottom: 1px solid var(--border);
       margin-bottom: 12px;
     }
@@ -196,6 +196,211 @@
     .main-tab.active {
       color: var(--text);
       border-bottom-color: var(--text);
+    }
+
+    /* 코드 탭 정렬 전환 버튼 */
+    .btn-sort {
+      flex-shrink: 0;
+      height: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .btn-sort.active {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .sort-note {
+      margin: -6px 0 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* 픽셀 탭 */
+    .pixel-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .pixel-sizes {
+      display: flex;
+      gap: 6px;
+      margin-right: auto;
+    }
+
+    .pixel-btn {
+      height: 32px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pixel-btn.active {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .pixel-confirm {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      background: rgba(200, 62, 77, 0.08);
+      color: var(--danger);
+      font-size: 12.5px;
+    }
+
+    .pixel-confirm[hidden] {
+      display: none;
+    }
+
+    .pixel-confirm-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pixel-confirm-btns button {
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pixel-confirm-btns .pixel-confirm-yes {
+      border-color: var(--danger);
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .pixel-stage {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .pixel-grid {
+      width: 100%;
+      max-width: 430px;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .pixel-cell {
+      box-shadow: inset -1px -1px 0 var(--border);
+    }
+
+    .pixel-section-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .pixel-ratio {
+      margin-bottom: 16px;
+    }
+
+    .pixel-ratio-bar {
+      display: flex;
+      height: 22px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .pixel-ratio-bar span {
+      display: block;
+      height: 100%;
+    }
+
+    .pixel-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+    }
+
+    .pixel-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .pixel-legend-chip {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .pixel-ratio-empty,
+    .pixel-picks-empty {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .pixel-picks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pixel-pick {
+      width: 38px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .pixel-pick.active {
+      outline: 2px solid var(--text);
+      outline-offset: 1px;
+    }
+
+    .pixel-status {
+      margin-top: 10px;
+      min-height: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
     }
 
     /* Search & Filter */
@@ -1223,8 +1428,9 @@
     </header>
 
     <div class="main-tabs" id="mainTabs">
-      <button class="main-tab active" data-tab="colors">색상 · 코드</button>
-      <button class="main-tab" data-tab="combos">조합</button>
+      <button class="main-tab active" data-tab="colors">코드</button>
+      <button class="main-tab" data-tab="combos">팔레트</button>
+      <button class="main-tab" data-tab="pixel">픽셀</button>
     </div>
 
     <div class="search-row">
@@ -1235,6 +1441,7 @@
         </svg>
         <input type="text" id="searchInput" placeholder="" />
       </div>
+      <button class="btn-sort" id="sortBtn" type="button">내 순서</button>
       <button class="btn-star-filter" id="starFilterBtn">★</button>
       <label class="btn-add" id="openPhotoBtn" for="photoInput" role="button" tabindex="0" aria-label="사진에서 색 뽑기" title="사진에서 색 뽑기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" width="19" height="19" aria-hidden="true">
@@ -1433,7 +1640,7 @@
       </div>
       <div class="settings-email">
         <span class="settings-email-address" id="settingsEmail">example@gmail.com</span>
-        <span class="settings-version" id="settingsVersion">v1.4.2</span>
+        <span class="settings-version" id="settingsVersion">v1.5.0</span>
       </div>
 
       <div class="settings-section">
@@ -1540,7 +1747,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 노트 설정에 표시됩니다.
-    const APP_VERSION = 'v1.4.2';
+    const APP_VERSION = 'v1.5.0';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -1719,6 +1926,49 @@
       return '#' + toHex(r1) + toHex(g1) + toHex(b1);
     }
 
+    // Color math: HEX -> HSL (색감순 · 밝기순 정렬)
+    function rgbToHsl(r, g, b) {
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      const l = (max + min) / 2;
+      const d = max - min;
+      let h = 0, s = 0;
+      if (d !== 0) {
+        s = d / (1 - Math.abs(2 * l - 1));
+        if (max === rn) h = ((gn - bn) / d) % 6;
+        else if (max === gn) h = (bn - rn) / d + 2;
+        else h = (rn - gn) / d + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+      }
+      return { h, s: Math.max(0, Math.min(1, s)), l };
+    }
+
+    function hexToHsl(hex) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHsl(r, g, b);
+    }
+
+    const isNeutralHsl = hsl => hsl.s < 0.12 || hsl.l < 0.06 || hsl.l > 0.96;
+
+    // 무채색은 맨 뒤로(밝은→어두운), 유채색은 빨→주→노→초→파→보→분홍 순(같은 구간은 밝기순)
+    function sortColorsByMode(list, mode) {
+      if (mode === 'custom') return list;
+      const items = list.map((color, order) => ({ color, order, hsl: hexToHsl(color.hex) }));
+      if (mode === 'light') {
+        items.sort((a, b) => (b.hsl.l - a.hsl.l) || (b.hsl.s - a.hsl.s) || (a.order - b.order));
+        return items.map(x => x.color);
+      }
+      items.sort((a, b) => {
+        const na = isNeutralHsl(a.hsl), nb = isNeutralHsl(b.hsl);
+        if (na !== nb) return na ? 1 : -1;
+        if (na) return (b.hsl.l - a.hsl.l) || (a.order - b.order);
+        const ba = Math.floor(a.hsl.h / 30), bb = Math.floor(b.hsl.h / 30);
+        return (ba - bb) || (b.hsl.l - a.hsl.l) || (a.order - b.order);
+      });
+      return items.map(x => x.color);
+    }
+
     const SVG_STAR_EMPTY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.7 12 17.6 6.2 20.7 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>`;
     const SVG_STAR_FULL = `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.7 12 17.6 6.2 20.7 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>`;
     const SVG_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
@@ -1729,6 +1979,15 @@
     let searchQuery = '';
     let pendingDeleteId = null;
     let currentPhotoData = '';
+
+    const SORT_MODES = ['custom', 'hue', 'light'];
+    const SORT_LABELS = { custom: '내 순서', hue: '색감순', light: '밝기순' };
+    const SORT_KEY = 'palette_sort_mode_v1';
+    let sortMode = 'custom';
+    try {
+      const savedSort = localStorage.getItem(SORT_KEY);
+      if (SORT_MODES.includes(savedSort)) sortMode = savedSort;
+    } catch (_) {}
 
     const contentArea = document.getElementById('contentArea');
     const openAddBtn = document.getElementById('openAddBtn');
@@ -1790,11 +2049,20 @@
         openAddBtn.textContent = '+';
         openAddBtn.setAttribute('aria-label', '새 색 추가');
         renderColorsTab(q, qNoHash);
+      } else if (activeTab === 'pixel') {
+        openAddBtn.textContent = '+';
+        openAddBtn.setAttribute('aria-label', '새 색 추가');
+        renderPixelTab();
       } else {
         openAddBtn.textContent = '+';
         openAddBtn.setAttribute('aria-label', '새 조합 추가');
         renderPaletteTab(q, qNoHash);
       }
+
+      const pixelMode = activeTab === 'pixel';
+      const searchRowEl = document.querySelector('.search-row');
+      if (searchRowEl) searchRowEl.style.display = pixelMode ? 'none' : 'flex';
+      if (pixelMode) hexPreviewBar.classList.remove('show');
     }
 
     function contrastTextColor(hex) {
@@ -1804,7 +2072,7 @@
     }
 
     function renderColorsTab(q, qNoHash) {
-      const colors = getAllColors().filter(c => {
+      const filtered = getAllColors().filter(c => {
         if (starOnly && !c.starred) return false;
         if (q) {
           const hay = `${c.name || ''} ${c.memo || ''} ${c.hex}`.toLowerCase();
@@ -1812,6 +2080,9 @@
         }
         return true;
       });
+
+      const colors = sortColorsByMode(filtered, sortMode);
+      const canReorder = sortMode === 'custom';
 
       if (colors.length === 0) {
         contentArea.innerHTML = `<div class="empty">저장된 색이 없어요.<br/>검색창에 <strong>#7a227a</strong>처럼 코드를 치거나 <strong>+ 색 추가</strong>를 눌러 보세요.</div>`;
@@ -1885,10 +2156,12 @@
           }
           touchedHex = false;
           clearTimeout(pressTimer);
-          pressTimer = setTimeout(() => {
-            dragging = true;
-            row.classList.add('dragging');
-          }, 220);
+          if (canReorder) {
+            pressTimer = setTimeout(() => {
+              dragging = true;
+              row.classList.add('dragging');
+            }, 220);
+          }
         }, { passive: true });
 
         row.addEventListener('touchmove', e => {
@@ -1950,6 +2223,12 @@
       });
 
       contentArea.innerHTML = '';
+      if (!canReorder) {
+        const note = document.createElement('p');
+        note.className = 'sort-note';
+        note.textContent = `${SORT_LABELS[sortMode]}으로 보고 있어요. '내 순서'로 돌아가면 끌어서 순서를 바꿀 수 있어요.`;
+        contentArea.appendChild(note);
+      }
       contentArea.appendChild(stack);
     }
 
@@ -2117,6 +2396,27 @@
       e.currentTarget.classList.toggle('active', starOnly);
       render();
     });
+
+    // 정렬 전환: 내 순서 → 색감순 → 밝기순
+    const sortBtnEl = document.getElementById('sortBtn');
+
+    function syncSortButton() {
+      if (!sortBtnEl) return;
+      sortBtnEl.textContent = SORT_LABELS[sortMode];
+      sortBtnEl.classList.toggle('active', sortMode !== 'custom');
+      const nextMode = SORT_MODES[(SORT_MODES.indexOf(sortMode) + 1) % SORT_MODES.length];
+      sortBtnEl.setAttribute('aria-label', `정렬: ${SORT_LABELS[sortMode]}. 누르면 ${SORT_LABELS[nextMode]}으로 바뀝니다.`);
+    }
+
+    if (sortBtnEl) {
+      sortBtnEl.addEventListener('click', () => {
+        sortMode = SORT_MODES[(SORT_MODES.indexOf(sortMode) + 1) % SORT_MODES.length];
+        try { localStorage.setItem(SORT_KEY, sortMode); } catch (_) {}
+        syncSortButton();
+        render();
+      });
+      syncSortButton();
+    }
 
     const searchInputEl = document.getElementById('searchInput');
 
@@ -2763,6 +3063,7 @@
       const p = profile || {};
       applyNickname(p.nickname || '');
       applyTribar(p.tribar || DEFAULT_TRIBAR);
+      if (p.pixel) applyRemotePixel(p.pixel);
     };
 
     function updateNicknamePreview() {
@@ -2997,7 +3298,474 @@
       if (cached) applyTribar(cached);
     } catch (_) {}
 
+    // --- 픽셀 탭 ---
+    const PIXEL_KEY = 'palette_pixel_v1';
+    const PIXEL_SIZES = [12, 16, 24];
+    const PIXEL_DEFAULT_COLOR = '#7a227a';
+    const pixel = { size: 12, cells: null, color: '', eraser: false, updatedAt: 0 };
+    let pixelSaveTimer = null;
+    let pixelGridEl = null;
+    let pixelEraserBtn = null;
+    let pixelStatusEl = null;
+
+    function normalizePixelCells(cells, size) {
+      const out = new Array(size * size).fill(null);
+      if (!Array.isArray(cells)) return out;
+      for (let i = 0; i < out.length; i += 1) {
+        const norm = normalizeHex(cells[i]);
+        if (norm) out[i] = norm;
+      }
+      return out;
+    }
+
+    function loadPixelCache() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(PIXEL_KEY) || 'null');
+        if (!raw) return false;
+        const size = PIXEL_SIZES.includes(raw.size) ? raw.size : 12;
+        pixel.size = size;
+        pixel.cells = normalizePixelCells(raw.cells, size);
+        pixel.color = normalizeHex(raw.color || '') || '';
+        pixel.updatedAt = Number(raw.updatedAt) || 0;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function pixelSnapshot() {
+      return { size: pixel.size, cells: pixel.cells.slice(), color: pixel.color || '', updatedAt: pixel.updatedAt };
+    }
+
+    function writePixelCache(snap) {
+      try { localStorage.setItem(PIXEL_KEY, JSON.stringify(snap)); } catch (_) {}
+    }
+
+    function ensurePixelGrid() {
+      if (!PIXEL_SIZES.includes(pixel.size)) pixel.size = 12;
+      if (!Array.isArray(pixel.cells) || pixel.cells.length !== pixel.size * pixel.size) {
+        pixel.cells = normalizePixelCells(pixel.cells, pixel.size);
+      }
+      if (!pixel.color) {
+        const firstSaved = getAllColors().map(c => normalizeHex(c.hex)).find(Boolean);
+        pixel.color = firstSaved || PIXEL_DEFAULT_COLOR;
+      }
+    }
+
+    function savePixelNow() {
+      ensurePixelGrid();
+      const snap = pixelSnapshot();
+      writePixelCache(snap);
+      if (typeof window.__pnSaveProfile === 'function') window.__pnSaveProfile({ pixel: snap });
+    }
+
+    function queuePixelSave() {
+      pixel.updatedAt = Date.now();
+      clearTimeout(pixelSaveTimer);
+      pixelSaveTimer = setTimeout(savePixelNow, 500);
+    }
+
+    function flushPixelSave() {
+      pixel.updatedAt = Date.now();
+      clearTimeout(pixelSaveTimer);
+      savePixelNow();
+    }
+
+    // 로그인한 기기에서 그린 도안이 더 최신이면 그쪽을 따른다.
+    function applyRemotePixel(remote) {
+      if (!remote || !PIXEL_SIZES.includes(remote.size)) return;
+      const stamp = Number(remote.updatedAt) || 0;
+      const localStamp = Number(pixel.updatedAt) || 0;
+      if (!stamp || stamp <= localStamp) return;
+      pixel.size = remote.size;
+      pixel.cells = normalizePixelCells(remote.cells, remote.size);
+      const color = normalizeHex(remote.color || '');
+      if (color) pixel.color = color;
+      pixel.updatedAt = stamp;
+      writePixelCache(pixelSnapshot());
+      if (activeTab === 'pixel') renderPixelTab();
+    }
+
+    function setPixelStatus(text) {
+      if (!pixelStatusEl) return;
+      pixelStatusEl.textContent = text || '';
+    }
+
+    function syncEraserButton() {
+      if (!pixelEraserBtn) return;
+      pixelEraserBtn.classList.toggle('active', pixel.eraser);
+      pixelEraserBtn.setAttribute('aria-pressed', pixel.eraser ? 'true' : 'false');
+    }
+
+    function updatePixelRatio() {
+      const box = document.getElementById('pixelRatioBox');
+      if (!box) return;
+      const counts = new Map();
+      let total = 0;
+      pixel.cells.forEach(v => {
+        if (!v) return;
+        total += 1;
+        counts.set(v, (counts.get(v) || 0) + 1);
+      });
+
+      box.innerHTML = '';
+      const title = document.createElement('div');
+      title.className = 'pixel-section-title';
+      title.textContent = '배색 비율';
+      box.appendChild(title);
+
+      if (total === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'pixel-ratio-empty';
+        empty.textContent = '아직 칠한 칸이 없어요. 칸을 눌러 도안을 그려 보세요.';
+        box.appendChild(empty);
+        return;
+      }
+
+      const entries = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+      const percentages = entries.map(([hex, n]) => [hex, Math.round((n / total) * 100)]);
+      const sum = percentages.reduce((acc, cur) => acc + cur[1], 0);
+      if (percentages.length && sum !== 100) percentages[0][1] += 100 - sum;
+
+      const bar = document.createElement('div');
+      bar.className = 'pixel-ratio-bar';
+      percentages.forEach(([hex, pct]) => {
+        if (pct <= 0) return;
+        const seg = document.createElement('span');
+        seg.style.background = hex;
+        seg.style.width = `${pct}%`;
+        seg.title = `${hex} ${pct}%`;
+        bar.appendChild(seg);
+      });
+      box.appendChild(bar);
+
+      const legend = document.createElement('div');
+      legend.className = 'pixel-legend';
+      percentages.forEach(([hex, pct]) => {
+        if (pct <= 0) return;
+        const item = document.createElement('span');
+        item.className = 'pixel-legend-item';
+        const chip = document.createElement('span');
+        chip.className = 'pixel-legend-chip';
+        chip.style.background = hex;
+        item.appendChild(chip);
+        item.appendChild(document.createTextNode(`${hex} ${pct}%`));
+        legend.appendChild(item);
+      });
+      box.appendChild(legend);
+    }
+
+    function renderPixelPicks() {
+      const box = document.getElementById('pixelPicksBox');
+      if (!box) return;
+      box.innerHTML = '';
+      const title = document.createElement('div');
+      title.className = 'pixel-section-title';
+      title.textContent = '내 색에서 고르기';
+      box.appendChild(title);
+
+      const list = getAllColors()
+        .map(c => ({ color: c, hex: normalizeHex(c.hex) }))
+        .filter(x => x.hex);
+
+      if (list.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'pixel-picks-empty';
+        empty.textContent = '저장된 색이 없어요. 코드 탭에서 색을 먼저 저장해 주세요.';
+        box.appendChild(empty);
+        return;
+      }
+
+      const row = document.createElement('div');
+      row.className = 'pixel-picks';
+      list.forEach(({ color, hex }) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'pixel-pick' + (!pixel.eraser && pixel.color === hex ? ' active' : '');
+        chip.style.background = hex;
+        chip.title = `${color.memo || color.name || hex} ${hex}`;
+        chip.setAttribute('aria-label', `${hex} 색으로 칠하기`);
+        chip.addEventListener('click', () => {
+          pixel.color = hex;
+          pixel.eraser = false;
+          syncEraserButton();
+          renderPixelPicks();
+          queuePixelSave();
+        });
+        row.appendChild(chip);
+      });
+      box.appendChild(row);
+    }
+
+    function pixelIndexAt(clientX, clientY) {
+      if (!pixelGridEl) return -1;
+      const rect = pixelGridEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return -1;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      if (x < 0 || y < 0 || x > rect.width || y > rect.height) return -1;
+      const n = pixel.size;
+      const col = Math.min(n - 1, Math.floor((x / rect.width) * n));
+      const row = Math.min(n - 1, Math.floor((y / rect.height) * n));
+      return row * n + col;
+    }
+
+    function paintPixelIndex(idx) {
+      if (idx < 0 || idx >= pixel.cells.length) return;
+      const value = pixel.eraser ? null : pixel.color;
+      if (pixel.cells[idx] === value) return;
+      pixel.cells[idx] = value;
+      const cell = pixelGridEl ? pixelGridEl.children[idx] : null;
+      if (cell) cell.style.background = value || '';
+      updatePixelRatio();
+      queuePixelSave();
+    }
+
+    function paintPixelLine(fromIdx, toIdx) {
+      if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) {
+        paintPixelIndex(toIdx);
+        return;
+      }
+      const n = pixel.size;
+      const r0 = Math.floor(fromIdx / n), c0 = fromIdx % n;
+      const r1 = Math.floor(toIdx / n), c1 = toIdx % n;
+      const steps = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0));
+      for (let s = 1; s <= steps; s += 1) {
+        const r = Math.round(r0 + ((r1 - r0) * s) / steps);
+        const c = Math.round(c0 + ((c1 - c0) * s) / steps);
+        paintPixelIndex(r * n + c);
+      }
+    }
+
+    function setPixelSize(size) {
+      if (!PIXEL_SIZES.includes(size) || size === pixel.size) return;
+      const oldSize = pixel.size;
+      const oldCells = pixel.cells;
+      const next = new Array(size * size).fill(null);
+      for (let r = 0; r < size; r += 1) {
+        for (let c = 0; c < size; c += 1) {
+          const or = Math.min(oldSize - 1, Math.floor((r * oldSize) / size));
+          const oc = Math.min(oldSize - 1, Math.floor((c * oldSize) / size));
+          next[r * size + c] = oldCells[or * oldSize + oc] || null;
+        }
+      }
+      pixel.size = size;
+      pixel.cells = next;
+      renderPixelTab();
+      flushPixelSave();
+      setPixelStatus(`${size}×${size}로 바꿨어요.`);
+    }
+
+    function exportPixelPng() {
+      ensurePixelGrid();
+      const n = pixel.size;
+      const cellPx = n <= 12 ? 30 : (n <= 16 ? 24 : 18);
+      const canvas = document.createElement('canvas');
+      canvas.width = n * cellPx;
+      canvas.height = n * cellPx;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pixel.cells.forEach((v, i) => {
+        if (!v) return;
+        const r = Math.floor(i / n);
+        const c = i % n;
+        ctx.fillStyle = v;
+        ctx.fillRect(c * cellPx, r * cellPx, cellPx, cellPx);
+      });
+
+      const fileName = `팔레트-도안-${n}x${n}.png`;
+      const download = url => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+
+      if (canvas.toBlob) {
+        canvas.toBlob(blob => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          download(url);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }, 'image/png');
+      } else {
+        download(canvas.toDataURL('image/png'));
+      }
+      setPixelStatus('PNG 이미지로 저장했어요.');
+    }
+
+    function renderPixelTab() {
+      ensurePixelGrid();
+      contentArea.innerHTML = '';
+      const wrap = document.createElement('div');
+
+      const tools = document.createElement('div');
+      tools.className = 'pixel-tools';
+
+      const sizes = document.createElement('div');
+      sizes.className = 'pixel-sizes';
+      PIXEL_SIZES.forEach(n => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pixel-btn' + (pixel.size === n ? ' active' : '');
+        btn.textContent = `${n}×${n}`;
+        btn.setAttribute('aria-pressed', pixel.size === n ? 'true' : 'false');
+        btn.addEventListener('click', () => setPixelSize(n));
+        sizes.appendChild(btn);
+      });
+      tools.appendChild(sizes);
+
+      const eraserBtn = document.createElement('button');
+      eraserBtn.type = 'button';
+      eraserBtn.className = 'pixel-btn' + (pixel.eraser ? ' active' : '');
+      eraserBtn.textContent = '지우개';
+      eraserBtn.setAttribute('aria-pressed', pixel.eraser ? 'true' : 'false');
+      eraserBtn.addEventListener('click', () => {
+        pixel.eraser = !pixel.eraser;
+        syncEraserButton();
+        renderPixelPicks();
+      });
+
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'pixel-btn';
+      clearBtn.textContent = '비우기';
+
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'pixel-btn';
+      saveBtn.textContent = '저장';
+      saveBtn.addEventListener('click', exportPixelPng);
+
+      tools.append(eraserBtn, clearBtn, saveBtn);
+      wrap.appendChild(tools);
+
+      const confirmBox = document.createElement('div');
+      confirmBox.className = 'pixel-confirm';
+      confirmBox.hidden = true;
+      const confirmText = document.createElement('span');
+      confirmText.textContent = '그린 도안을 모두 지울까요?';
+      const confirmBtns = document.createElement('div');
+      confirmBtns.className = 'pixel-confirm-btns';
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.textContent = '취소';
+      cancelBtn.addEventListener('click', () => { confirmBox.hidden = true; });
+      const yesBtn = document.createElement('button');
+      yesBtn.type = 'button';
+      yesBtn.className = 'pixel-confirm-yes';
+      yesBtn.textContent = '지우기';
+      yesBtn.addEventListener('click', () => {
+        pixel.cells = new Array(pixel.size * pixel.size).fill(null);
+        confirmBox.hidden = true;
+        renderPixelTab();
+        flushPixelSave();
+        setPixelStatus('도안을 비웠어요.');
+      });
+      confirmBtns.append(cancelBtn, yesBtn);
+      confirmBox.append(confirmText, confirmBtns);
+      wrap.appendChild(confirmBox);
+
+      clearBtn.addEventListener('click', () => { confirmBox.hidden = !confirmBox.hidden; });
+
+      const stage = document.createElement('div');
+      stage.className = 'pixel-stage';
+      const grid = document.createElement('div');
+      grid.className = 'pixel-grid';
+      grid.setAttribute('role', 'grid');
+      grid.setAttribute('aria-label', `${pixel.size}×${pixel.size} 픽셀 도안`);
+      grid.style.gridTemplateColumns = `repeat(${pixel.size}, minmax(0, 1fr))`;
+      grid.style.gridTemplateRows = `repeat(${pixel.size}, minmax(0, 1fr))`;
+      const frag = document.createDocumentFragment();
+      pixel.cells.forEach(v => {
+        const cell = document.createElement('div');
+        cell.className = 'pixel-cell';
+        if (v) cell.style.background = v;
+        frag.appendChild(cell);
+      });
+      grid.appendChild(frag);
+      stage.appendChild(grid);
+      wrap.appendChild(stage);
+      pixelGridEl = grid;
+      pixelEraserBtn = eraserBtn;
+
+      let strokeOn = false;
+      let lastIdx = -1;
+      let mouseOn = false;
+
+      grid.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        if (!t) return;
+        e.preventDefault();
+        strokeOn = true;
+        lastIdx = pixelIndexAt(t.clientX, t.clientY);
+        paintPixelIndex(lastIdx);
+      }, { passive: false });
+
+      grid.addEventListener('touchmove', e => {
+        if (!strokeOn) return;
+        const t = e.touches[0];
+        if (!t) return;
+        e.preventDefault();
+        const idx = pixelIndexAt(t.clientX, t.clientY);
+        paintPixelLine(lastIdx, idx);
+        lastIdx = idx;
+      }, { passive: false });
+
+      const endStroke = () => {
+        if (!strokeOn && !mouseOn) return;
+        strokeOn = false;
+        mouseOn = false;
+        lastIdx = -1;
+        flushPixelSave();
+      };
+      grid.addEventListener('touchend', endStroke);
+      grid.addEventListener('touchcancel', endStroke);
+
+      grid.addEventListener('pointerdown', e => {
+        if (e.pointerType !== 'mouse') return;
+        e.preventDefault();
+        mouseOn = true;
+        lastIdx = pixelIndexAt(e.clientX, e.clientY);
+        paintPixelIndex(lastIdx);
+        try { grid.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      grid.addEventListener('pointermove', e => {
+        if (!mouseOn || e.pointerType !== 'mouse') return;
+        const idx = pixelIndexAt(e.clientX, e.clientY);
+        paintPixelLine(lastIdx, idx);
+        lastIdx = idx;
+      });
+
+      grid.addEventListener('pointerup', endStroke);
+      grid.addEventListener('pointercancel', endStroke);
+
+      const ratioBox = document.createElement('div');
+      ratioBox.className = 'pixel-ratio';
+      ratioBox.id = 'pixelRatioBox';
+      wrap.appendChild(ratioBox);
+
+      const picksBox = document.createElement('div');
+      picksBox.id = 'pixelPicksBox';
+      wrap.appendChild(picksBox);
+
+      const status = document.createElement('div');
+      status.className = 'pixel-status';
+      wrap.appendChild(status);
+      pixelStatusEl = status;
+
+      contentArea.appendChild(wrap);
+      syncEraserButton();
+      updatePixelRatio();
+      renderPixelPicks();
+    }
+
     ensureSeed();
+    loadPixelCache();
+    ensurePixelGrid();
     render();
     window.__pnRender = render;
     window.__pnGetAllColors = getAllColors;
