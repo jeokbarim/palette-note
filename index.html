@@ -81,7 +81,7 @@
     .header-tribar {
       display: flex;
       width: 78px;
-      height: 3px;
+      height: 8px;
       margin: 0 auto 12px;
     }
 
@@ -993,9 +993,29 @@
 
     /* Note settings modal */
     .settings-email {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       margin: 10px 0 16px;
       font-size: 13px;
       color: var(--text-muted);
+    }
+
+    .settings-email-address {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .settings-version {
+      flex-shrink: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: #9a9aa2;
     }
 
     .settings-section {
@@ -1411,7 +1431,10 @@
         <h2>노트 설정</h2>
         <button class="icon-btn" id="closeSettingsBtn" aria-label="닫기">✕</button>
       </div>
-      <div class="settings-email" id="settingsEmail">example@gmail.com</div>
+      <div class="settings-email">
+        <span class="settings-email-address" id="settingsEmail">example@gmail.com</span>
+        <span class="settings-version" id="settingsVersion">v1.4.2</span>
+      </div>
 
       <div class="settings-section">
         <div class="settings-label">닉네임</div>
@@ -1425,7 +1448,7 @@
 
       <div class="settings-section">
         <div class="settings-row">
-          <span class="settings-label">상단 3색 띠</span>
+          <span class="settings-label">테마 색상 선택</span>
           <button type="button" class="btn-ghost btn-compact" id="resetTribarBtn">기본색</button>
         </div>
         <div class="tribar-edit" id="tribarEdit"></div>
@@ -1480,7 +1503,7 @@
   <div class="backdrop" id="tribarPickerBackdrop" aria-hidden="true">
     <div class="sheet" role="dialog" aria-modal="true">
       <div class="sheet-head">
-        <h2 id="tribarPickerTitle">상단 3색 띠</h2>
+        <h2 id="tribarPickerTitle">테마 색상 선택</h2>
         <button class="icon-btn" id="closeTribarPickerBtn" aria-label="닫기">✕</button>
       </div>
       <div class="settings-inline" style="margin-top:0;">
@@ -1516,6 +1539,9 @@
   </div>
 
   <script>
+    // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 노트 설정에 표시됩니다.
+    const APP_VERSION = 'v1.4.2';
+
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
     const SEED_KEY = 'palette_seeded_v1';
@@ -2658,6 +2684,8 @@
     const DEFAULT_TRIBAR = ['#7a227a', '#fffabc', '#0c3d4b'];
     const TRIBAR_CACHE_KEY = 'palette_tribar_v1';
     const settingsBackdrop = document.getElementById('settingsModalBackdrop');
+    const settingsVersionEl = document.getElementById('settingsVersion');
+    if (settingsVersionEl) settingsVersionEl.textContent = APP_VERSION;
     const nicknameBackdrop = document.getElementById('nicknameModalBackdrop');
     const tribarPickerBackdrop = document.getElementById('tribarPickerBackdrop');
     const tribarColorInput = document.getElementById('tribarColorInput');
@@ -2840,7 +2868,7 @@
     function openTribarPicker(idx) {
       tribarEditIndex = idx;
       const hex = currentTribar[idx] || DEFAULT_TRIBAR[idx];
-      document.getElementById('tribarPickerTitle').textContent = `상단 3색 띠 · ${idx + 1}번째 색`;
+      document.getElementById('tribarPickerTitle').textContent = `테마 색상 선택 · ${idx + 1}번째 색`;
       tribarColorInput.value = hex;
       tribarHexInput.value = hex;
       const saved = document.getElementById('tribarSavedColors');
