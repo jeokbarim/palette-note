@@ -403,6 +403,183 @@
       color: var(--text-muted);
     }
 
+    /* 캔버스 탭 */
+    .canvas-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .canvas-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-right: auto;
+      min-width: 0;
+    }
+
+    .canvas-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .canvas-free {
+      display: block;
+      width: 100%;
+      max-width: 430px;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--border);
+      background: #fcfcfa;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .canvas-brush-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .canvas-brush {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .canvas-brush[hidden] {
+      display: none;
+    }
+
+    .canvas-brush.active {
+      border-color: var(--text);
+      box-shadow: inset 0 0 0 1px var(--text);
+    }
+
+    .canvas-dot {
+      display: block;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .canvas-picks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .canvas-add-color {
+      width: 38px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .canvas-divider {
+      height: 1px;
+      margin: 2px 0 14px;
+      background: var(--border);
+    }
+
+    .canvas-gallery-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .canvas-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .canvas-card {
+      min-width: 0;
+      padding: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .canvas-card-preview {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      border: 1px solid var(--border);
+      background: #fcfcfa;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .canvas-card-preview canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin: 7px 0 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .canvas-card-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .canvas-card-actions button {
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      padding: 0 4px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .canvas-card-actions .canvas-del[data-armed="1"] {
+      border-color: var(--danger);
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .canvas-empty {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
     /* Search & Filter */
     .search-row {
       display: flex;
@@ -1430,7 +1607,7 @@
     <div class="main-tabs" id="mainTabs">
       <button class="main-tab active" data-tab="colors">코드</button>
       <button class="main-tab" data-tab="combos">팔레트</button>
-      <button class="main-tab" data-tab="pixel">픽셀</button>
+      <button class="main-tab" data-tab="pixel">캔버스</button>
     </div>
 
     <div class="search-row">
@@ -1747,7 +1924,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 노트 설정에 표시됩니다.
-    const APP_VERSION = 'v1.5.0';
+    const APP_VERSION = 'v1.5.1';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -2620,6 +2797,8 @@
         sortOrder = all.reduce((mx, x) => Math.max(mx, typeof x.sortOrder === 'number' ? x.sortOrder : -1), -1) + 1;
       }
 
+      const pickToCanvas = pendingCanvasColorPick;
+      pendingCanvasColorPick = false;
       saveColor({
         id,
         name: memo,
@@ -2631,6 +2810,7 @@
       });
       closeColorModal();
       render();
+      if (pickToCanvas) applyCanvasColorPick(hex);
     });
 
     // Photo Color Picker
@@ -3298,15 +3478,23 @@
       if (cached) applyTribar(cached);
     } catch (_) {}
 
-    // --- 픽셀 탭 ---
+    // --- 캔버스 탭 (자유 그리기 · 모눈 도안 · 저장한 그림) ---
     const PIXEL_KEY = 'palette_pixel_v1';
     const PIXEL_SIZES = [12, 16, 24];
     const PIXEL_DEFAULT_COLOR = '#7a227a';
-    const pixel = { size: 12, cells: null, color: '', eraser: false, updatedAt: 0 };
+    const PIXEL_BRUSHES = [4, 10, 18];
+    const CANVAS_BG = '#fcfcfa';
+    const CANVAS_PREFIX = 'canvas_item_';
+    const CANVAS_REF_WIDTH = 430;
+    const pixel = { mode: 'free', size: 12, cells: null, color: '', eraser: false, brush: 10, strokes: [], updatedAt: 0 };
     let pixelSaveTimer = null;
     let pixelGridEl = null;
     let pixelEraserBtn = null;
     let pixelStatusEl = null;
+    let freeCanvas = null;
+    let freeCtx = null;
+    let pendingCanvasColorPick = false;
+    let canvasResizeTimer = null;
 
     function normalizePixelCells(cells, size) {
       const out = new Array(size * size).fill(null);
@@ -3318,6 +3506,34 @@
       return out;
     }
 
+    function normalizeCanvasStrokes(list) {
+      if (!Array.isArray(list)) return [];
+      const out = [];
+      list.forEach(s => {
+        if (!s) return;
+        const color = normalizeHex(s.c) || '#000000';
+        const w = Math.min(60, Math.max(1, Number(s.w) || 10));
+        const pts = Array.isArray(s.p) ? s.p
+          .filter(p => Array.isArray(p) && p.length >= 2 && isFinite(p[0]) && isFinite(p[1]))
+          .map(p => [Number(p[0]), Number(p[1])]) : [];
+        if (pts.length) out.push({ c: color, w, p: pts });
+      });
+      return out;
+    }
+
+    function resizePixelCells(cells, oldSize, newSize) {
+      const src = normalizePixelCells(cells, oldSize);
+      const next = new Array(newSize * newSize).fill(null);
+      for (let r = 0; r < newSize; r += 1) {
+        for (let c = 0; c < newSize; c += 1) {
+          const or = Math.min(oldSize - 1, Math.floor((r * oldSize) / newSize));
+          const oc = Math.min(oldSize - 1, Math.floor((c * oldSize) / newSize));
+          next[r * newSize + c] = src[or * oldSize + oc] || null;
+        }
+      }
+      return next;
+    }
+
     function loadPixelCache() {
       try {
         const raw = JSON.parse(localStorage.getItem(PIXEL_KEY) || 'null');
@@ -3326,6 +3542,12 @@
         pixel.size = size;
         pixel.cells = normalizePixelCells(raw.cells, size);
         pixel.color = normalizeHex(raw.color || '') || '';
+        pixel.eraser = Boolean(raw.eraser);
+        pixel.brush = PIXEL_BRUSHES.includes(Number(raw.brush)) ? Number(raw.brush) : 10;
+        pixel.strokes = normalizeCanvasStrokes(raw.strokes);
+        if (raw.mode === 'free') pixel.mode = 'free';
+        else if (PIXEL_SIZES.includes(Number(raw.mode))) pixel.mode = Number(raw.mode);
+        else pixel.mode = size;
         pixel.updatedAt = Number(raw.updatedAt) || 0;
         return true;
       } catch (_) {
@@ -3334,7 +3556,16 @@
     }
 
     function pixelSnapshot() {
-      return { size: pixel.size, cells: pixel.cells.slice(), color: pixel.color || '', updatedAt: pixel.updatedAt };
+      return {
+        mode: pixel.mode,
+        size: pixel.size,
+        cells: pixel.cells.slice(),
+        color: pixel.color || '',
+        eraser: Boolean(pixel.eraser),
+        brush: pixel.brush,
+        strokes: pixel.strokes,
+        updatedAt: pixel.updatedAt
+      };
     }
 
     function writePixelCache(snap) {
@@ -3345,6 +3576,16 @@
       if (!PIXEL_SIZES.includes(pixel.size)) pixel.size = 12;
       if (!Array.isArray(pixel.cells) || pixel.cells.length !== pixel.size * pixel.size) {
         pixel.cells = normalizePixelCells(pixel.cells, pixel.size);
+      }
+      if (!Array.isArray(pixel.strokes)) pixel.strokes = [];
+      if (!PIXEL_BRUSHES.includes(pixel.brush)) pixel.brush = 10;
+      if (pixel.mode !== 'free' && !PIXEL_SIZES.includes(Number(pixel.mode))) pixel.mode = pixel.size;
+      if (pixel.mode !== 'free') {
+        const n = Number(pixel.mode);
+        if (n !== pixel.size) {
+          pixel.cells = resizePixelCells(pixel.cells, pixel.size, n);
+          pixel.size = n;
+        }
       }
       if (!pixel.color) {
         const firstSaved = getAllColors().map(c => normalizeHex(c.hex)).find(Boolean);
@@ -3371,14 +3612,21 @@
       savePixelNow();
     }
 
-    // 로그인한 기기에서 그린 도안이 더 최신이면 그쪽을 따른다.
+    // 로그인한 기기에서 그린 그림이 더 최신이면 그쪽을 따른다.
     function applyRemotePixel(remote) {
-      if (!remote || !PIXEL_SIZES.includes(remote.size)) return;
+      if (!remote) return;
       const stamp = Number(remote.updatedAt) || 0;
       const localStamp = Number(pixel.updatedAt) || 0;
       if (!stamp || stamp <= localStamp) return;
-      pixel.size = remote.size;
-      pixel.cells = normalizePixelCells(remote.cells, remote.size);
+      if (PIXEL_SIZES.includes(remote.size)) {
+        pixel.size = remote.size;
+        pixel.cells = normalizePixelCells(remote.cells, remote.size);
+      }
+      if (remote.mode === 'free') pixel.mode = 'free';
+      else if (PIXEL_SIZES.includes(Number(remote.mode))) pixel.mode = Number(remote.mode);
+      pixel.strokes = normalizeCanvasStrokes(remote.strokes);
+      const brush = Number(remote.brush);
+      if (PIXEL_BRUSHES.includes(brush)) pixel.brush = brush;
       const color = normalizeHex(remote.color || '');
       if (color) pixel.color = color;
       pixel.updatedAt = stamp;
@@ -3397,6 +3645,288 @@
       pixelEraserBtn.setAttribute('aria-pressed', pixel.eraser ? 'true' : 'false');
     }
 
+    function syncBrushButtons() {
+      document.querySelectorAll('.canvas-brush').forEach(btn => {
+        const on = Number(btn.dataset.size) === pixel.brush;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+
+    // --- 저장한 그림 보관함 ---
+    function getAllCanvasItems() {
+      const out = [];
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(CANVAS_PREFIX)) continue;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k));
+          if (parsed && parsed.id) out.push(parsed);
+        } catch (_) {}
+      }
+      return out.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function saveCanvasItem(item, fromSync = false) {
+      let payload = item;
+      try {
+        let text = JSON.stringify(payload);
+        // 아주 긴 자유 그림은 점을 솎아 문서 크기를 줄인다.
+        let steps = 0;
+        while (text.length > 600000 && payload.mode === 'free' && steps < 6) {
+          payload = { ...payload, strokes: payload.strokes.map(s => ({ ...s, p: s.p.filter((_, i) => i % 2 === 0 || i === s.p.length - 1) })) };
+          text = JSON.stringify(payload);
+          steps += 1;
+        }
+        localStorage.setItem(CANVAS_PREFIX + item.id, text);
+        if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_g_' + item.id, 'palette_canvas', JSON.parse(text), false);
+      } catch (_) {
+        try { localStorage.setItem(CANVAS_PREFIX + item.id, JSON.stringify(item)); } catch (__) {}
+      }
+    }
+
+    function deleteCanvasItem(id, fromSync = false) {
+      localStorage.removeItem(CANVAS_PREFIX + id);
+      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_g_' + id, 'palette_canvas', null, true);
+    }
+
+    function canvasModeLabel(item) {
+      if (!item || item.mode === 'free') return '자유';
+      const n = PIXEL_SIZES.includes(Number(item.size)) ? Number(item.size) : 12;
+      return `${n}×${n}`;
+    }
+
+    function canvasDateLabel(ts) {
+      const d = new Date(Number(ts) || Date.now());
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function drawFreeStrokesTo(ctx, strokes, w, h, scale) {
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      strokes.forEach(s => {
+        const color = s.c || '#000000';
+        const lw = Math.max(1, (s.w || 10) * scale);
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        const pts = s.p || [];
+        if (!pts.length) return;
+        if (pts.length === 1) {
+          ctx.beginPath();
+          ctx.arc(pts[0][0] * w, pts[0][1] * h, lw / 2, 0, Math.PI * 2);
+          ctx.fill();
+          return;
+        }
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
+        for (let i = 1; i < pts.length; i += 1) ctx.lineTo(pts[i][0] * w, pts[i][1] * h);
+        ctx.stroke();
+      });
+    }
+
+    function drawGridCellsTo(ctx, cells, n, size) {
+      const cell = size / n;
+      cells.forEach((v, i) => {
+        if (!v) return;
+        const r = Math.floor(i / n);
+        const c = i % n;
+        ctx.fillStyle = v;
+        ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+      });
+    }
+
+    function drawCanvasPreview(canvas, item) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = CANVAS_BG;
+      ctx.fillRect(0, 0, w, h);
+      if (item.mode === 'free') {
+        drawFreeStrokesTo(ctx, normalizeCanvasStrokes(item.strokes), w, h, w / CANVAS_REF_WIDTH);
+        return;
+      }
+      const n = PIXEL_SIZES.includes(Number(item.size)) ? Number(item.size) : 12;
+      drawGridCellsTo(ctx, normalizePixelCells(item.cells, n), n, w);
+    }
+
+    function exportCanvasItem(item) {
+      const size = 1024;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = CANVAS_BG;
+      ctx.fillRect(0, 0, size, size);
+      if (item.mode === 'free') {
+        drawFreeStrokesTo(ctx, normalizeCanvasStrokes(item.strokes), size, size, size / CANVAS_REF_WIDTH);
+      } else {
+        const n = PIXEL_SIZES.includes(Number(item.size)) ? Number(item.size) : 12;
+        drawGridCellsTo(ctx, normalizePixelCells(item.cells, n), n, size);
+      }
+
+      const d = new Date(Number(item.createdAt) || Date.now());
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      const label = item.mode === 'free' ? '자유' : `${item.size}x${item.size}`;
+      const fileName = `팔레트-그림-${label}-${stamp}.png`;
+      const download = url => {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      };
+
+      if (canvas.toBlob) {
+        canvas.toBlob(blob => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          download(url);
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }, 'image/png');
+      } else {
+        download(canvas.toDataURL('image/png'));
+      }
+      setPixelStatus('사진(PNG)으로 저장했어요.');
+    }
+
+    function buildCanvasCard(item) {
+      const card = document.createElement('div');
+      card.className = 'canvas-card';
+
+      const previewBtn = document.createElement('button');
+      previewBtn.type = 'button';
+      previewBtn.className = 'canvas-card-preview';
+      previewBtn.setAttribute('aria-label', `${canvasModeLabel(item)} ${canvasDateLabel(item.createdAt)} 그림 불러오기`);
+      const preview = document.createElement('canvas');
+      preview.width = 320;
+      preview.height = 320;
+      previewBtn.appendChild(preview);
+      drawCanvasPreview(preview, item);
+      previewBtn.addEventListener('click', () => loadCanvasItem(item));
+
+      const meta = document.createElement('div');
+      meta.className = 'canvas-card-meta';
+      const modeEl = document.createElement('span');
+      modeEl.textContent = canvasModeLabel(item);
+      const dotEl = document.createElement('span');
+      dotEl.textContent = '·';
+      const dateEl = document.createElement('span');
+      dateEl.textContent = canvasDateLabel(item.createdAt);
+      meta.append(modeEl, dotEl, dateEl);
+
+      const actions = document.createElement('div');
+      actions.className = 'canvas-card-actions';
+      const dlBtn = document.createElement('button');
+      dlBtn.type = 'button';
+      dlBtn.textContent = '사진 저장';
+      dlBtn.addEventListener('click', () => exportCanvasItem(item));
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'canvas-del';
+      delBtn.textContent = '삭제';
+      delBtn.addEventListener('click', () => {
+        if (delBtn.dataset.armed === '1') {
+          deleteCanvasItem(item.id);
+          renderCanvasGallery();
+          setPixelStatus('그림을 지웠어요.');
+          return;
+        }
+        delBtn.dataset.armed = '1';
+        delBtn.textContent = '한 번 더';
+        setTimeout(() => {
+          if (!delBtn.isConnected) return;
+          delBtn.dataset.armed = '';
+          delBtn.textContent = '삭제';
+        }, 2600);
+      });
+      actions.append(dlBtn, delBtn);
+
+      card.append(previewBtn, meta, actions);
+      return card;
+    }
+
+    function renderCanvasGallery() {
+      const box = document.getElementById('canvasGalleryBox');
+      if (!box) return;
+      box.innerHTML = '';
+      const items = getAllCanvasItems();
+
+      const title = document.createElement('div');
+      title.className = 'canvas-gallery-title';
+      title.textContent = `저장한 그림 (${items.length})`;
+      box.appendChild(title);
+
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'canvas-empty';
+        empty.textContent = '아직 저장한 그림이 없어요. 위에서 그린 뒤 저장을 눌러 보세요.';
+        box.appendChild(empty);
+        return;
+      }
+
+      const grid = document.createElement('div');
+      grid.className = 'canvas-gallery-grid';
+      items.forEach(item => grid.appendChild(buildCanvasCard(item)));
+      box.appendChild(grid);
+    }
+
+    function currentCanvasItem() {
+      const now = Date.now();
+      const id = 'g_' + now + '_' + Math.random().toString(36).slice(2, 6);
+      if (pixel.mode === 'free') {
+        if (!pixel.strokes.length) return null;
+        return {
+          id,
+          mode: 'free',
+          strokes: JSON.parse(JSON.stringify(pixel.strokes)),
+          createdAt: now,
+          updatedAt: now
+        };
+      }
+      if (!pixel.cells.some(Boolean)) return null;
+      return {
+        id,
+        mode: 'grid',
+        size: pixel.size,
+        cells: pixel.cells.slice(),
+        createdAt: now,
+        updatedAt: now
+      };
+    }
+
+    function saveCanvasToGallery() {
+      ensurePixelGrid();
+      const item = currentCanvasItem();
+      if (!item) {
+        setPixelStatus(pixel.mode === 'free' ? '아직 그린 그림이 없어요.' : '아직 칠한 칸이 없어요.');
+        return;
+      }
+      saveCanvasItem(item);
+      renderCanvasGallery();
+      setPixelStatus(`${canvasModeLabel(item)} 그림을 저장했어요.`);
+    }
+
+    function loadCanvasItem(item) {
+      if (!item) return;
+      if (item.mode === 'free') {
+        pixel.mode = 'free';
+        pixel.strokes = normalizeCanvasStrokes(item.strokes);
+      } else {
+        const n = PIXEL_SIZES.includes(Number(item.size)) ? Number(item.size) : 12;
+        pixel.mode = n;
+        pixel.size = n;
+        pixel.cells = normalizePixelCells(item.cells, n);
+      }
+      pixel.eraser = false;
+      renderPixelTab();
+      flushPixelSave();
+      setPixelStatus(`${canvasModeLabel(item)} 그림을 불러왔어요. 이어서 그려 보세요.`);
+    }
+
+    // --- 모눈 도안 ---
     function updatePixelRatio() {
       const box = document.getElementById('pixelRatioBox');
       if (!box) return;
@@ -3455,48 +3985,6 @@
       box.appendChild(legend);
     }
 
-    function renderPixelPicks() {
-      const box = document.getElementById('pixelPicksBox');
-      if (!box) return;
-      box.innerHTML = '';
-      const title = document.createElement('div');
-      title.className = 'pixel-section-title';
-      title.textContent = '내 색에서 고르기';
-      box.appendChild(title);
-
-      const list = getAllColors()
-        .map(c => ({ color: c, hex: normalizeHex(c.hex) }))
-        .filter(x => x.hex);
-
-      if (list.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'pixel-picks-empty';
-        empty.textContent = '저장된 색이 없어요. 코드 탭에서 색을 먼저 저장해 주세요.';
-        box.appendChild(empty);
-        return;
-      }
-
-      const row = document.createElement('div');
-      row.className = 'pixel-picks';
-      list.forEach(({ color, hex }) => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'pixel-pick' + (!pixel.eraser && pixel.color === hex ? ' active' : '');
-        chip.style.background = hex;
-        chip.title = `${color.memo || color.name || hex} ${hex}`;
-        chip.setAttribute('aria-label', `${hex} 색으로 칠하기`);
-        chip.addEventListener('click', () => {
-          pixel.color = hex;
-          pixel.eraser = false;
-          syncEraserButton();
-          renderPixelPicks();
-          queuePixelSave();
-        });
-        row.appendChild(chip);
-      });
-      box.appendChild(row);
-    }
-
     function pixelIndexAt(clientX, clientY) {
       if (!pixelGridEl) return -1;
       const rect = pixelGridEl.getBoundingClientRect();
@@ -3537,160 +4025,7 @@
       }
     }
 
-    function setPixelSize(size) {
-      if (!PIXEL_SIZES.includes(size) || size === pixel.size) return;
-      const oldSize = pixel.size;
-      const oldCells = pixel.cells;
-      const next = new Array(size * size).fill(null);
-      for (let r = 0; r < size; r += 1) {
-        for (let c = 0; c < size; c += 1) {
-          const or = Math.min(oldSize - 1, Math.floor((r * oldSize) / size));
-          const oc = Math.min(oldSize - 1, Math.floor((c * oldSize) / size));
-          next[r * size + c] = oldCells[or * oldSize + oc] || null;
-        }
-      }
-      pixel.size = size;
-      pixel.cells = next;
-      renderPixelTab();
-      flushPixelSave();
-      setPixelStatus(`${size}×${size}로 바꿨어요.`);
-    }
-
-    function exportPixelPng() {
-      ensurePixelGrid();
-      const n = pixel.size;
-      const cellPx = n <= 12 ? 30 : (n <= 16 ? 24 : 18);
-      const canvas = document.createElement('canvas');
-      canvas.width = n * cellPx;
-      canvas.height = n * cellPx;
-      const ctx = canvas.getContext('2d');
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      pixel.cells.forEach((v, i) => {
-        if (!v) return;
-        const r = Math.floor(i / n);
-        const c = i % n;
-        ctx.fillStyle = v;
-        ctx.fillRect(c * cellPx, r * cellPx, cellPx, cellPx);
-      });
-
-      const fileName = `팔레트-도안-${n}x${n}.png`;
-      const download = url => {
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      };
-
-      if (canvas.toBlob) {
-        canvas.toBlob(blob => {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          download(url);
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-        }, 'image/png');
-      } else {
-        download(canvas.toDataURL('image/png'));
-      }
-      setPixelStatus('PNG 이미지로 저장했어요.');
-    }
-
-    function renderPixelTab() {
-      ensurePixelGrid();
-      contentArea.innerHTML = '';
-      const wrap = document.createElement('div');
-
-      const tools = document.createElement('div');
-      tools.className = 'pixel-tools';
-
-      const sizes = document.createElement('div');
-      sizes.className = 'pixel-sizes';
-      PIXEL_SIZES.forEach(n => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pixel-btn' + (pixel.size === n ? ' active' : '');
-        btn.textContent = `${n}×${n}`;
-        btn.setAttribute('aria-pressed', pixel.size === n ? 'true' : 'false');
-        btn.addEventListener('click', () => setPixelSize(n));
-        sizes.appendChild(btn);
-      });
-      tools.appendChild(sizes);
-
-      const eraserBtn = document.createElement('button');
-      eraserBtn.type = 'button';
-      eraserBtn.className = 'pixel-btn' + (pixel.eraser ? ' active' : '');
-      eraserBtn.textContent = '지우개';
-      eraserBtn.setAttribute('aria-pressed', pixel.eraser ? 'true' : 'false');
-      eraserBtn.addEventListener('click', () => {
-        pixel.eraser = !pixel.eraser;
-        syncEraserButton();
-        renderPixelPicks();
-      });
-
-      const clearBtn = document.createElement('button');
-      clearBtn.type = 'button';
-      clearBtn.className = 'pixel-btn';
-      clearBtn.textContent = '비우기';
-
-      const saveBtn = document.createElement('button');
-      saveBtn.type = 'button';
-      saveBtn.className = 'pixel-btn';
-      saveBtn.textContent = '저장';
-      saveBtn.addEventListener('click', exportPixelPng);
-
-      tools.append(eraserBtn, clearBtn, saveBtn);
-      wrap.appendChild(tools);
-
-      const confirmBox = document.createElement('div');
-      confirmBox.className = 'pixel-confirm';
-      confirmBox.hidden = true;
-      const confirmText = document.createElement('span');
-      confirmText.textContent = '그린 도안을 모두 지울까요?';
-      const confirmBtns = document.createElement('div');
-      confirmBtns.className = 'pixel-confirm-btns';
-      const cancelBtn = document.createElement('button');
-      cancelBtn.type = 'button';
-      cancelBtn.textContent = '취소';
-      cancelBtn.addEventListener('click', () => { confirmBox.hidden = true; });
-      const yesBtn = document.createElement('button');
-      yesBtn.type = 'button';
-      yesBtn.className = 'pixel-confirm-yes';
-      yesBtn.textContent = '지우기';
-      yesBtn.addEventListener('click', () => {
-        pixel.cells = new Array(pixel.size * pixel.size).fill(null);
-        confirmBox.hidden = true;
-        renderPixelTab();
-        flushPixelSave();
-        setPixelStatus('도안을 비웠어요.');
-      });
-      confirmBtns.append(cancelBtn, yesBtn);
-      confirmBox.append(confirmText, confirmBtns);
-      wrap.appendChild(confirmBox);
-
-      clearBtn.addEventListener('click', () => { confirmBox.hidden = !confirmBox.hidden; });
-
-      const stage = document.createElement('div');
-      stage.className = 'pixel-stage';
-      const grid = document.createElement('div');
-      grid.className = 'pixel-grid';
-      grid.setAttribute('role', 'grid');
-      grid.setAttribute('aria-label', `${pixel.size}×${pixel.size} 픽셀 도안`);
-      grid.style.gridTemplateColumns = `repeat(${pixel.size}, minmax(0, 1fr))`;
-      grid.style.gridTemplateRows = `repeat(${pixel.size}, minmax(0, 1fr))`;
-      const frag = document.createDocumentFragment();
-      pixel.cells.forEach(v => {
-        const cell = document.createElement('div');
-        cell.className = 'pixel-cell';
-        if (v) cell.style.background = v;
-        frag.appendChild(cell);
-      });
-      grid.appendChild(frag);
-      stage.appendChild(grid);
-      wrap.appendChild(stage);
-      pixelGridEl = grid;
-      pixelEraserBtn = eraserBtn;
-
+    function wirePixelGrid(grid) {
       let strokeOn = false;
       let lastIdx = -1;
       let mouseOn = false;
@@ -3742,14 +4077,360 @@
 
       grid.addEventListener('pointerup', endStroke);
       grid.addEventListener('pointercancel', endStroke);
+    }
 
-      const ratioBox = document.createElement('div');
-      ratioBox.className = 'pixel-ratio';
-      ratioBox.id = 'pixelRatioBox';
-      wrap.appendChild(ratioBox);
+    // --- 자유 그리기 ---
+    function freeCanvasScale() {
+      if (!freeCanvas) return 1;
+      const cssW = freeCanvas.clientWidth || CANVAS_REF_WIDTH;
+      return freeCanvas.width / cssW;
+    }
+
+    function paintFreeCanvas() {
+      if (!freeCanvas || !freeCtx) return;
+      const w = freeCanvas.width;
+      const h = freeCanvas.height;
+      freeCtx.setTransform(1, 0, 0, 1, 0, 0);
+      freeCtx.fillStyle = CANVAS_BG;
+      freeCtx.fillRect(0, 0, w, h);
+      drawFreeStrokesTo(freeCtx, pixel.strokes, w, h, freeCanvasScale());
+    }
+
+    function layoutFreeCanvas() {
+      if (!freeCanvas) return;
+      const rect = freeCanvas.getBoundingClientRect();
+      const cssW = Math.round(rect.width);
+      if (!cssW) return;
+      const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+      const px = Math.max(1, Math.round(cssW * dpr));
+      if (freeCanvas.width !== px || freeCanvas.height !== px) {
+        freeCanvas.width = px;
+        freeCanvas.height = px;
+      }
+      freeCtx = freeCanvas.getContext('2d');
+      paintFreeCanvas();
+    }
+
+    function freePointFrom(clientX, clientY) {
+      const rect = freeCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      return [(clientX - rect.left) / rect.width, (clientY - rect.top) / rect.height];
+    }
+
+    function drawFreeDot(stroke, pt) {
+      const w = freeCanvas.width;
+      freeCtx.setTransform(1, 0, 0, 1, 0, 0);
+      freeCtx.fillStyle = stroke.c;
+      freeCtx.beginPath();
+      freeCtx.arc(pt[0] * w, pt[1] * w, Math.max(0.6, (stroke.w * freeCanvasScale()) / 2), 0, Math.PI * 2);
+      freeCtx.fill();
+    }
+
+    function drawFreeSegment(stroke, from, to) {
+      const w = freeCanvas.width;
+      freeCtx.lineCap = 'round';
+      freeCtx.lineJoin = 'round';
+      freeCtx.strokeStyle = stroke.c;
+      freeCtx.lineWidth = Math.max(1, stroke.w * freeCanvasScale());
+      freeCtx.beginPath();
+      freeCtx.moveTo(from[0] * w, from[1] * w);
+      freeCtx.lineTo(to[0] * w, to[1] * w);
+      freeCtx.stroke();
+    }
+
+    function initFreeCanvas(canvas) {
+      freeCanvas = canvas;
+      freeCtx = canvas.getContext('2d');
+      layoutFreeCanvas();
+
+      let drawing = false;
+      let active = null;
+
+      const start = (clientX, clientY) => {
+        const pt = freePointFrom(clientX, clientY);
+        if (!pt) return;
+        const color = pixel.eraser ? CANVAS_BG : (pixel.color || PIXEL_DEFAULT_COLOR);
+        active = { c: color, w: pixel.brush, p: [pt] };
+        pixel.strokes.push(active);
+        drawFreeDot(active, pt);
+        drawing = true;
+      };
+
+      const move = (clientX, clientY) => {
+        if (!drawing || !active) return;
+        const pt = freePointFrom(clientX, clientY);
+        if (!pt) return;
+        const last = active.p[active.p.length - 1];
+        const w = freeCanvas.width;
+        if (Math.hypot((pt[0] - last[0]) * w, (pt[1] - last[1]) * w) < 1.2) return;
+        drawFreeSegment(active, last, pt);
+        if (active.p.length < 2400) active.p.push(pt);
+        else active.p[active.p.length - 1] = pt;
+      };
+
+      const end = () => {
+        if (!drawing) return;
+        drawing = false;
+        active = null;
+        queuePixelSave();
+      };
+
+      canvas.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        if (!t) return;
+        e.preventDefault();
+        start(t.clientX, t.clientY);
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', e => {
+        const t = e.touches[0];
+        if (!t) return;
+        e.preventDefault();
+        move(t.clientX, t.clientY);
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', e => { e.preventDefault(); end(); }, { passive: false });
+      canvas.addEventListener('touchcancel', e => { e.preventDefault(); end(); }, { passive: false });
+
+      canvas.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch') return;
+        e.preventDefault();
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        start(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointermove', e => {
+        if (e.pointerType === 'touch' || !drawing) return;
+        move(e.clientX, e.clientY);
+      });
+
+      canvas.addEventListener('pointerup', e => { if (e.pointerType === 'touch') return; end(); });
+      canvas.addEventListener('pointercancel', e => { if (e.pointerType === 'touch') return; end(); });
+    }
+
+    // --- 색상 칩 줄 ---
+    function renderCanvasPicks() {
+      const box = document.getElementById('canvasPicksBox');
+      if (!box) return;
+      box.innerHTML = '';
+
+      const list = getAllColors()
+        .map(c => ({ color: c, hex: normalizeHex(c.hex) }))
+        .filter(x => x.hex);
+
+      list.forEach(({ color, hex }) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'pixel-pick' + (!pixel.eraser && pixel.color === hex ? ' active' : '');
+        chip.style.background = hex;
+        chip.title = `${color.memo || color.name || hex} ${hex}`;
+        chip.setAttribute('aria-label', `${hex} 색으로 칠하기`);
+        chip.addEventListener('click', () => {
+          pixel.color = hex;
+          pixel.eraser = false;
+          syncEraserButton();
+          renderCanvasPicks();
+          queuePixelSave();
+        });
+        box.appendChild(chip);
+      });
+
+      const add = document.createElement('button');
+      add.type = 'button';
+      add.className = 'canvas-add-color';
+      add.textContent = '+';
+      add.setAttribute('aria-label', '새 색 골라 칠하기');
+      add.addEventListener('click', () => {
+        openColorModal(null);
+        pendingCanvasColorPick = true;
+      });
+      box.appendChild(add);
+    }
+
+    function applyCanvasColorPick(hex) {
+      const norm = normalizeHex(hex);
+      if (!norm) return;
+      pixel.color = norm;
+      pixel.eraser = false;
+      syncEraserButton();
+      renderCanvasPicks();
+      queuePixelSave();
+      setPixelStatus(`${norm} 색을 골랐어요.`);
+    }
+
+    function setCanvasMode(mode) {
+      if (mode === pixel.mode) return;
+      if (mode !== 'free') {
+        const n = Number(mode);
+        if (pixel.size !== n) {
+          pixel.cells = resizePixelCells(pixel.cells, pixel.size, n);
+          pixel.size = n;
+        }
+        pixel.mode = n;
+      } else {
+        pixel.mode = 'free';
+      }
+      renderPixelTab();
+      flushPixelSave();
+      setPixelStatus(pixel.mode === 'free' ? '자유 그리기로 바꿨어요.' : `${pixel.size}×${pixel.size} 모눈으로 바꿨어요.`);
+    }
+
+    function renderPixelTab() {
+      ensurePixelGrid();
+      freeCanvas = null;
+      freeCtx = null;
+      pixelGridEl = null;
+      contentArea.innerHTML = '';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'canvas-wrap';
+
+      const tools = document.createElement('div');
+      tools.className = 'canvas-tools';
+
+      const modes = document.createElement('div');
+      modes.className = 'canvas-modes';
+      const addModeBtn = (mode, label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pixel-btn' + (pixel.mode === mode ? ' active' : '');
+        btn.textContent = label;
+        btn.setAttribute('aria-pressed', pixel.mode === mode ? 'true' : 'false');
+        btn.addEventListener('click', () => setCanvasMode(mode));
+        modes.appendChild(btn);
+      };
+      addModeBtn('free', '자유');
+      PIXEL_SIZES.forEach(n => addModeBtn(n, `${n}×${n}`));
+      tools.appendChild(modes);
+
+      const actions = document.createElement('div');
+      actions.className = 'canvas-actions';
+      const clearBtn = document.createElement('button');
+      clearBtn.type = 'button';
+      clearBtn.className = 'pixel-btn';
+      clearBtn.textContent = '비우기';
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'pixel-btn';
+      saveBtn.textContent = '저장';
+      saveBtn.addEventListener('click', saveCanvasToGallery);
+      actions.append(clearBtn, saveBtn);
+      tools.appendChild(actions);
+      wrap.appendChild(tools);
+
+      const confirmBox = document.createElement('div');
+      confirmBox.className = 'pixel-confirm';
+      confirmBox.hidden = true;
+      const confirmText = document.createElement('span');
+      confirmText.textContent = pixel.mode === 'free' ? '그린 그림을 모두 지울까요?' : '그린 도안을 모두 지울까요?';
+      const confirmBtns = document.createElement('div');
+      confirmBtns.className = 'pixel-confirm-btns';
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.textContent = '취소';
+      cancelBtn.addEventListener('click', () => { confirmBox.hidden = true; });
+      const yesBtn = document.createElement('button');
+      yesBtn.type = 'button';
+      yesBtn.className = 'pixel-confirm-yes';
+      yesBtn.textContent = '지우기';
+      yesBtn.addEventListener('click', () => {
+        confirmBox.hidden = true;
+        if (pixel.mode === 'free') {
+          pixel.strokes = [];
+          paintFreeCanvas();
+          flushPixelSave();
+          setPixelStatus('그림을 비웠어요.');
+        } else {
+          pixel.cells = new Array(pixel.size * pixel.size).fill(null);
+          renderPixelTab();
+          flushPixelSave();
+          setPixelStatus('도안을 비웠어요.');
+        }
+      });
+      confirmBtns.append(cancelBtn, yesBtn);
+      confirmBox.append(confirmText, confirmBtns);
+      wrap.appendChild(confirmBox);
+      clearBtn.addEventListener('click', () => { confirmBox.hidden = !confirmBox.hidden; });
+
+      const stage = document.createElement('div');
+      stage.className = 'pixel-stage';
+
+      if (pixel.mode === 'free') {
+        const canvas = document.createElement('canvas');
+        canvas.className = 'canvas-free';
+        canvas.setAttribute('aria-label', '자유 그리기 캔버스');
+        stage.appendChild(canvas);
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'pixel-grid';
+        grid.setAttribute('role', 'grid');
+        grid.setAttribute('aria-label', `${pixel.size}×${pixel.size} 모눈 도안`);
+        grid.style.gridTemplateColumns = `repeat(${pixel.size}, minmax(0, 1fr))`;
+        grid.style.gridTemplateRows = `repeat(${pixel.size}, minmax(0, 1fr))`;
+        const frag = document.createDocumentFragment();
+        pixel.cells.forEach(v => {
+          const cell = document.createElement('div');
+          cell.className = 'pixel-cell';
+          if (v) cell.style.background = v;
+          frag.appendChild(cell);
+        });
+        grid.appendChild(frag);
+        stage.appendChild(grid);
+        pixelGridEl = grid;
+      }
+      wrap.appendChild(stage);
+
+      const brushRow = document.createElement('div');
+      brushRow.className = 'canvas-brush-row';
+      PIXEL_BRUSHES.forEach(px => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'canvas-brush' + (pixel.brush === px ? ' active' : '');
+        btn.dataset.size = String(px);
+        btn.setAttribute('aria-pressed', pixel.brush === px ? 'true' : 'false');
+        btn.setAttribute('aria-label', `점 크기 ${px}px`);
+        const dot = document.createElement('span');
+        dot.className = 'canvas-dot';
+        dot.style.width = `${px}px`;
+        dot.style.height = `${px}px`;
+        btn.appendChild(dot);
+        btn.addEventListener('click', () => {
+          pixel.brush = px;
+          syncBrushButtons();
+          queuePixelSave();
+        });
+        brushRow.appendChild(btn);
+      });
+
+      const eraserBtn = document.createElement('button');
+      eraserBtn.type = 'button';
+      eraserBtn.className = 'pixel-btn' + (pixel.eraser ? ' active' : '');
+      eraserBtn.textContent = '지우개';
+      eraserBtn.setAttribute('aria-pressed', pixel.eraser ? 'true' : 'false');
+      eraserBtn.addEventListener('click', () => {
+        pixel.eraser = !pixel.eraser;
+        syncEraserButton();
+        renderCanvasPicks();
+      });
+      brushRow.appendChild(eraserBtn);
+      wrap.appendChild(brushRow);
+
+      if (pixel.mode === 'free') {
+        brushRow.querySelectorAll('.canvas-brush').forEach(b => { b.hidden = false; });
+      } else {
+        brushRow.querySelectorAll('.canvas-brush').forEach(b => { b.hidden = true; });
+      }
+
+      if (pixel.mode !== 'free') {
+        const ratioBox = document.createElement('div');
+        ratioBox.className = 'pixel-ratio';
+        ratioBox.id = 'pixelRatioBox';
+        wrap.appendChild(ratioBox);
+      }
 
       const picksBox = document.createElement('div');
-      picksBox.id = 'pixelPicksBox';
+      picksBox.className = 'canvas-picks';
+      picksBox.id = 'canvasPicksBox';
       wrap.appendChild(picksBox);
 
       const status = document.createElement('div');
@@ -3757,10 +4438,36 @@
       wrap.appendChild(status);
       pixelStatusEl = status;
 
+      const divider = document.createElement('div');
+      divider.className = 'canvas-divider';
+      wrap.appendChild(divider);
+
+      const galleryBox = document.createElement('div');
+      galleryBox.id = 'canvasGalleryBox';
+      wrap.appendChild(galleryBox);
+
       contentArea.appendChild(wrap);
+
+      pixelEraserBtn = eraserBtn;
+      if (pixel.mode === 'free') initFreeCanvas(stage.querySelector('.canvas-free'));
+      else { wirePixelGrid(pixelGridEl); updatePixelRatio(); }
+
       syncEraserButton();
-      updatePixelRatio();
-      renderPixelPicks();
+      renderCanvasPicks();
+      renderCanvasGallery();
+    }
+
+    document.getElementById('cancelColorModalBtn').addEventListener('click', () => { pendingCanvasColorPick = false; });
+    document.getElementById('closeColorModalBtn').addEventListener('click', () => { pendingCanvasColorPick = false; });
+
+    if (!window.__pnCanvasResizeBound) {
+      window.__pnCanvasResizeBound = true;
+      window.addEventListener('resize', () => {
+        clearTimeout(canvasResizeTimer);
+        canvasResizeTimer = setTimeout(() => {
+          if (activeTab === 'pixel' && pixel.mode === 'free' && freeCanvas && freeCanvas.isConnected) layoutFreeCanvas();
+        }, 180);
+      });
     }
 
     ensureSeed();
@@ -3770,6 +4477,7 @@
     window.__pnRender = render;
     window.__pnGetAllColors = getAllColors;
     window.__pnGetAllItems = getAllItems;
+    window.__pnGetAllCanvas = getAllCanvasItems;
   </script>
 
   <script type="module">
@@ -3886,12 +4594,26 @@
 
         snap.forEach(d => {
           const data = d.data();
-          if (!data || (data.k !== 'palette_color' && data.k !== 'palette_combo')) return;
+          if (!data || (data.k !== 'palette_color' && data.k !== 'palette_combo' && data.k !== 'palette_canvas')) return;
           remoteIds.add(d.id);
 
           if (data.k === 'palette_color') {
             const rawId = d.id.replace(/^pn_c_/, '');
             const lsKey = 'color_item_' + rawId;
+            if (data.x) {
+              if (localStorage.getItem(lsKey) !== null) {
+                localStorage.removeItem(lsKey);
+                changed = true;
+              }
+            } else if (data.d) {
+              if (localStorage.getItem(lsKey) !== data.d) {
+                localStorage.setItem(lsKey, data.d);
+                changed = true;
+              }
+            }
+          } else if (data.k === 'palette_canvas') {
+            const rawId = d.id.replace(/^pn_g_/, '');
+            const lsKey = 'canvas_item_' + rawId;
             if (data.x) {
               if (localStorage.getItem(lsKey) !== null) {
                 localStorage.removeItem(lsKey);
@@ -3930,6 +4652,11 @@
           (window.__pnGetAllItems ? window.__pnGetAllItems() : []).forEach(it => {
             if (!remoteIds.has('pn_p_' + it.id)) {
               window.__pnPushDoc('pn_p_' + it.id, 'palette_combo', it, false);
+            }
+          });
+          (window.__pnGetAllCanvas ? window.__pnGetAllCanvas() : []).forEach(g => {
+            if (!remoteIds.has('pn_g_' + g.id)) {
+              window.__pnPushDoc('pn_g_' + g.id, 'palette_canvas', g, false);
             }
           });
         }
