@@ -288,6 +288,20 @@
       touch-action: none;
     }
 
+    /* hidden, but not display:none, so a tap on the label opens the picker on every browser */
+    #photoInput {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .photo-crosshair {
       position: absolute;
       left: 50%;
@@ -320,10 +334,22 @@
     .photo-repick {
       display: block;
       width: 100%;
+      box-sizing: border-box;
       padding: 9px 10px;
       margin-bottom: 10px;
       border-radius: 0;
       background: var(--surface);
+      text-align: center;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    label.btn-add {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     .photo-color-row {
@@ -991,13 +1017,13 @@
         <input type="text" id="searchInput" placeholder="" />
       </div>
       <button class="btn-star-filter" id="starFilterBtn">★</button>
-      <button class="btn-add" id="openPhotoBtn" aria-label="사진에서 색 뽑기" title="사진에서 색 뽑기">
+      <label class="btn-add" id="openPhotoBtn" for="photoInput" role="button" tabindex="0" aria-label="사진에서 색 뽑기" title="사진에서 색 뽑기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" width="19" height="19" aria-hidden="true">
           <path d="M2.8 7.2h4.1L8.6 4.6h6.8l1.7 2.6h4.1v12.1H2.8z" />
           <circle cx="12" cy="13.2" r="3.7" />
           <circle cx="17.7" cy="10.1" r="0.55" fill="currentColor" stroke="none" />
         </svg>
-      </button>
+      </label>
       <button class="btn-add" id="openAddBtn" aria-label="새 색 추가">+</button>
     </div>
 
@@ -1133,7 +1159,7 @@
         </div>
         <div class="photo-bubble" id="photoBubble" aria-hidden="true"></div>
       </div>
-      <button type="button" class="btn-mini photo-repick" id="photoRepickBtn">다른 사진 찍기 · 고르기</button>
+      <label class="btn-mini photo-repick" id="photoRepickBtn" for="photoInput">다른 사진 찍기 · 고르기</label>
       <div class="photo-color-row">
         <div class="photo-color-swatch" id="photoColorSwatch"></div>
         <input type="text" id="photoHex" value="#7a227a" maxlength="7" spellcheck="false" aria-label="HEX 코드" />
@@ -2038,16 +2064,26 @@
       reader.readAsDataURL(file);
     }
 
+    // The camera control and the repick control are <label for="photoInput">, so the tap
+    // opens the picker natively; these handlers only clear the previous choice.
     document.getElementById('openPhotoBtn').addEventListener('click', () => {
       photoMemoEl.value = '';
       setPhotoColorUi('#7a227a');
       photoInputEl.value = '';
-      photoInputEl.click();
+    });
+
+    document.getElementById('openPhotoBtn').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        photoMemoEl.value = '';
+        setPhotoColorUi('#7a227a');
+        photoInputEl.value = '';
+        photoInputEl.click();
+      }
     });
 
     document.getElementById('photoRepickBtn').addEventListener('click', () => {
       photoInputEl.value = '';
-      photoInputEl.click();
     });
 
     photoInputEl.addEventListener('change', e => {
