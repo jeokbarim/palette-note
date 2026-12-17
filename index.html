@@ -266,6 +266,93 @@
       background: var(--text);
     }
 
+    /* Photo color picker */
+    .photo-canvas-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      overflow: hidden;
+      touch-action: none;
+      cursor: crosshair;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #photoCanvas {
+      display: block;
+      touch-action: none;
+    }
+
+    .photo-crosshair {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 40px;
+      height: 40px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+    }
+
+    .photo-crosshair svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .photo-bubble {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .photo-repick {
+      display: block;
+      width: 100%;
+      padding: 9px 10px;
+      margin-bottom: 10px;
+      border-radius: 0;
+      background: var(--surface);
+    }
+
+    .photo-color-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .photo-color-swatch {
+      width: 48px;
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+      background: #7a227a;
+    }
+
+    .photo-color-row input[type="text"] {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      outline: none;
+    }
+
     /* HEX live preview bar */
     .hex-preview-bar {
       display: none;
@@ -904,6 +991,13 @@
         <input type="text" id="searchInput" placeholder="" />
       </div>
       <button class="btn-star-filter" id="starFilterBtn">★</button>
+      <button class="btn-add" id="openPhotoBtn" aria-label="사진에서 색 뽑기" title="사진에서 색 뽑기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" width="19" height="19" aria-hidden="true">
+          <path d="M2.8 7.2h4.1L8.6 4.6h6.8l1.7 2.6h4.1v12.1H2.8z" />
+          <circle cx="12" cy="13.2" r="3.7" />
+          <circle cx="17.7" cy="10.1" r="0.55" fill="currentColor" stroke="none" />
+        </svg>
+      </button>
       <button class="btn-add" id="openAddBtn" aria-label="새 색 추가">+</button>
     </div>
 
@@ -1017,6 +1111,44 @@
     </div>
   </div>
 
+
+  <!-- Photo Color Picker Modal -->
+  <div class="backdrop" id="photoModalBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h2>사진에서 색 뽑기</h2>
+        <button class="icon-btn" id="closePhotoModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="photo-canvas-wrap" id="photoCanvasWrap">
+        <canvas id="photoCanvas"></canvas>
+        <div class="photo-crosshair" id="photoCrosshair" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <g stroke="rgba(0,0,0,0.45)" stroke-width="3.2" stroke-linecap="round">
+              <path d="M4 20h32" /><path d="M20 4v32" />
+            </g>
+            <g stroke="#FFFFFF" stroke-width="1.3" stroke-linecap="round">
+              <path d="M4 20h32" /><path d="M20 4v32" />
+            </g>
+          </svg>
+        </div>
+        <div class="photo-bubble" id="photoBubble" aria-hidden="true"></div>
+      </div>
+      <button type="button" class="btn-mini photo-repick" id="photoRepickBtn">다른 사진 찍기 · 고르기</button>
+      <div class="photo-color-row">
+        <div class="photo-color-swatch" id="photoColorSwatch"></div>
+        <input type="text" id="photoHex" value="#7a227a" maxlength="7" spellcheck="false" aria-label="HEX 코드" />
+      </div>
+      <div class="field">
+        <label for="photoMemo">메모</label>
+        <input type="text" id="photoMemo" placeholder="예: 실 사진, 스웨터 색" />
+      </div>
+      <input type="file" accept="image/*" id="photoInput" hidden />
+      <div class="sheet-footer">
+        <button type="button" class="btn-cancel" id="cancelPhotoModalBtn">취소</button>
+        <button type="button" class="btn-save" id="savePhotoColorBtn">저장</button>
+      </div>
+    </div>
+  </div>
   <!-- Sync Login Modal -->
   <div class="backdrop" id="loginModalBackdrop" aria-hidden="true">
     <div class="sheet" role="dialog" aria-modal="true">
@@ -1807,6 +1939,188 @@
       render();
     });
 
+    // Photo Color Picker
+    const photoBackdrop = document.getElementById('photoModalBackdrop');
+    const photoWrap = document.getElementById('photoCanvasWrap');
+    const photoCanvas = document.getElementById('photoCanvas');
+    const photoCtx = photoCanvas.getContext('2d', { willReadFrequently: true });
+    const photoCrosshair = document.getElementById('photoCrosshair');
+    const photoBubble = document.getElementById('photoBubble');
+    const photoSwatch = document.getElementById('photoColorSwatch');
+    const photoHexEl = document.getElementById('photoHex');
+    const photoMemoEl = document.getElementById('photoMemo');
+    const photoInputEl = document.getElementById('photoInput');
+    let photoSourceImg = null;
+    let photoPickedHex = '#7a227a';
+    let photoDragging = false;
+
+    function setPhotoColorUi(hex) {
+      photoPickedHex = hex;
+      photoSwatch.style.background = hex;
+      photoBubble.style.background = hex;
+      photoHexEl.value = hex;
+    }
+
+    function layoutPhotoCanvas() {
+      const img = photoSourceImg;
+      if (!img || !img.naturalWidth) return;
+      const maxW = Math.max(120, photoWrap.clientWidth);
+      const maxH = Math.max(120, Math.min(Math.round(window.innerHeight * 0.46), 340));
+      const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+      const cssW = Math.max(1, Math.round(img.naturalWidth * scale));
+      const cssH = Math.max(1, Math.round(img.naturalHeight * scale));
+      photoCanvas.style.width = cssW + 'px';
+      photoCanvas.style.height = cssH + 'px';
+      photoCanvas.width = cssW;
+      photoCanvas.height = cssH;
+      photoCtx.imageSmoothingEnabled = true;
+      photoCtx.imageSmoothingQuality = 'high';
+      photoCtx.drawImage(img, 0, 0, cssW, cssH);
+    }
+
+    function setPhotoPickAtClient(clientX, clientY) {
+      if (!photoSourceImg) return;
+      const cRect = photoCanvas.getBoundingClientRect();
+      const wRect = photoWrap.getBoundingClientRect();
+      if (!cRect.width || !cRect.height) return;
+      let x = clientX - cRect.left;
+      let y = clientY - cRect.top;
+      x = Math.max(0, Math.min(cRect.width - 1, x));
+      y = Math.max(0, Math.min(cRect.height - 1, y));
+      const px = Math.max(0, Math.min(photoCanvas.width - 1, Math.floor((x / cRect.width) * photoCanvas.width)));
+      const py = Math.max(0, Math.min(photoCanvas.height - 1, Math.floor((y / cRect.height) * photoCanvas.height)));
+      const data = photoCtx.getImageData(px, py, 1, 1).data;
+      const hex = '#' + [data[0], data[1], data[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+      setPhotoColorUi(hex);
+
+      const localX = x + (cRect.left - wRect.left);
+      const localY = y + (cRect.top - wRect.top);
+      photoCrosshair.style.left = localX + 'px';
+      photoCrosshair.style.top = localY + 'px';
+
+      const r = 23;
+      const bx = Math.max(r + 1, Math.min(wRect.width - r - 1, localX));
+      const by = Math.max(r + 1, Math.min(wRect.height - r - 1, localY - r - 12));
+      photoBubble.style.left = bx + 'px';
+      photoBubble.style.top = by + 'px';
+    }
+
+    function resetPhotoPickToCenter() {
+      const cRect = photoCanvas.getBoundingClientRect();
+      if (!cRect.width || !cRect.height) return;
+      setPhotoPickAtClient(cRect.left + cRect.width / 2, cRect.top + cRect.height / 2);
+    }
+
+    function openPhotoModal() {
+      photoBackdrop.classList.add('open');
+      photoBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closePhotoModal() {
+      photoBackdrop.classList.remove('open');
+      photoBackdrop.setAttribute('aria-hidden', 'true');
+      photoInputEl.value = '';
+      photoDragging = false;
+    }
+
+    function loadPhotoIntoPicker(file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          photoSourceImg = img;
+          openPhotoModal();
+          layoutPhotoCanvas();
+          resetPhotoPickToCenter();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('openPhotoBtn').addEventListener('click', () => {
+      photoMemoEl.value = '';
+      setPhotoColorUi('#7a227a');
+      photoInputEl.value = '';
+      photoInputEl.click();
+    });
+
+    document.getElementById('photoRepickBtn').addEventListener('click', () => {
+      photoInputEl.value = '';
+      photoInputEl.click();
+    });
+
+    photoInputEl.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      loadPhotoIntoPicker(file);
+    });
+
+    document.getElementById('closePhotoModalBtn').addEventListener('click', closePhotoModal);
+    document.getElementById('cancelPhotoModalBtn').addEventListener('click', closePhotoModal);
+    photoBackdrop.addEventListener('click', e => {
+      if (e.target === photoBackdrop) closePhotoModal();
+    });
+
+    photoHexEl.addEventListener('input', () => {
+      const norm = normalizeHex(photoHexEl.value);
+      if (norm) setPhotoColorUi(norm);
+    });
+
+    photoWrap.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') return;
+      photoDragging = true;
+      try { photoWrap.setPointerCapture(e.pointerId); } catch (_) {}
+      setPhotoPickAtClient(e.clientX, e.clientY);
+    });
+    photoWrap.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch' || !photoDragging) return;
+      setPhotoPickAtClient(e.clientX, e.clientY);
+    });
+    photoWrap.addEventListener('pointerup', e => {
+      if (e.pointerType === 'touch') return;
+      photoDragging = false;
+    });
+    photoWrap.addEventListener('pointercancel', () => { photoDragging = false; });
+
+    photoWrap.addEventListener('touchstart', e => {
+      const t = e.touches[0];
+      if (!t) return;
+      e.preventDefault();
+      setPhotoPickAtClient(t.clientX, t.clientY);
+    }, { passive: false });
+    photoWrap.addEventListener('touchmove', e => {
+      const t = e.touches[0];
+      if (!t) return;
+      e.preventDefault();
+      setPhotoPickAtClient(t.clientX, t.clientY);
+    }, { passive: false });
+
+    document.getElementById('savePhotoColorBtn').addEventListener('click', () => {
+      const hex = normalizeHex(photoHexEl.value) || photoPickedHex || '#7a227a';
+      const memo = photoMemoEl.value.trim();
+      const all = getAllColors();
+      all.forEach((item, idx) => {
+        if (typeof item.sortOrder !== 'number') {
+          item.sortOrder = idx;
+          saveColor(item);
+        }
+      });
+      const sortOrder = all.reduce((mx, x) => Math.max(mx, typeof x.sortOrder === 'number' ? x.sortOrder : -1), -1) + 1;
+
+      saveColor({
+        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        name: memo,
+        memo,
+        hex,
+        starred: false,
+        updatedAt: Math.floor(Date.now() / 1000),
+        sortOrder
+      });
+      closePhotoModal();
+      render();
+    });
+
     // Palette Modal
     const backdrop = document.getElementById('modalBackdrop');
     const colorRowsEl = document.getElementById('colorRows');
@@ -1972,10 +2286,11 @@
   <!-- Logout Confirm Modal -->
   <div class="backdrop" id="logoutModalBackdrop" aria-hidden="true">
     <div class="sheet" role="dialog" aria-modal="true">
-      <div class="sheet-head" style="margin-bottom:18px;">
+      <div class="sheet-head" style="margin-bottom:8px;">
         <h2>로그아웃 하시겠습니까?</h2>
         <button class="icon-btn" id="closeLogoutModalBtn" aria-label="닫기">✕</button>
       </div>
+      <div id="logoutUserEmail" style="font-size:13px; color:var(--text-muted); margin-bottom:18px;"></div>
       <div class="sheet-footer">
         <button type="button" class="btn-cancel" id="cancelLogoutBtn" style="border-radius:0;">취소</button>
         <button type="button" class="btn-save" id="confirmLogoutBtn" style="border-radius:0;">로그아웃</button>
@@ -2132,6 +2447,7 @@
 
     syncBtn.addEventListener('click', () => {
       if (currentUser) {
+        document.getElementById('logoutUserEmail').textContent = currentUser.email || '로그인된 계정';
         logoutBackdrop.classList.add('open');
         logoutBackdrop.setAttribute('aria-hidden', 'false');
         return;
