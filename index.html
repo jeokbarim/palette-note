@@ -396,13 +396,6 @@
       outline-offset: 1px;
     }
 
-    .pixel-status {
-      margin-top: 10px;
-      min-height: 16px;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
     /* 캔버스 탭 */
     .canvas-tools {
       display: flex;
@@ -417,6 +410,52 @@
       gap: 6px;
       margin-right: auto;
       min-width: 0;
+    }
+
+    .canvas-pixel-mode {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .canvas-pixel-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      min-width: 112px;
+      border: 1px solid var(--text);
+      background: var(--surface);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+
+    .canvas-pixel-menu[hidden] {
+      display: none;
+    }
+
+    .canvas-pixel-option {
+      height: 36px;
+      padding: 0 14px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .canvas-pixel-option:last-child {
+      border-bottom: none;
+    }
+
+    .canvas-pixel-option:hover,
+    .canvas-pixel-option.active {
+      background: var(--surface-soft);
     }
 
     .canvas-actions {
@@ -551,14 +590,14 @@
 
     .canvas-card-actions {
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .canvas-card-actions button {
-      flex: 1;
+      flex: 0 0 auto;
       min-width: 0;
       height: 28px;
-      padding: 0 4px;
+      padding: 0 7px;
       border: 1px solid var(--border);
       border-radius: 0;
       background: var(--surface);
@@ -566,7 +605,12 @@
       font-family: inherit;
       font-size: 11.5px;
       font-weight: 600;
+      white-space: nowrap;
       cursor: pointer;
+    }
+
+    .canvas-card-actions .canvas-save-btn {
+      flex: 1 1 auto;
     }
 
     .canvas-card-actions .canvas-del[data-armed="1"] {
@@ -1411,12 +1455,23 @@
     }
 
     .settings-version {
-      flex-shrink: 0;
+      margin: 8px 2px 0 0;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 400;
       letter-spacing: 0.02em;
+      text-align: right;
       color: #9a9aa2;
+    }
+
+    .settings-sheet {
+      padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 680px) {
+      .settings-sheet {
+        padding-bottom: 16px;
+      }
     }
 
     .settings-section {
@@ -1696,7 +1751,7 @@
         </div>
         <div class="field">
           <label for="cMemo">메모</label>
-          <input type="text" id="cMemo" placeholder="예: 보라, 레몬, 겨울 뜨개용" />
+          <input type="text" id="cMemo" placeholder="" />
         </div>
         <div class="field canvas-save-toggle" id="cSaveToggleWrap" hidden>
           <label><input type="checkbox" id="cSaveToColors" /> 내 색에도 저장</label>
@@ -1744,7 +1799,7 @@
         </div>
         <div class="field">
           <label for="fMemo">메모</label>
-          <textarea id="fMemo" placeholder="어울리는 상황, 실 호수 등"></textarea>
+          <textarea id="fMemo" placeholder=""></textarea>
         </div>
         <div class="field">
           <label for="fPhoto">사진</label>
@@ -1791,7 +1846,7 @@
       </div>
       <div class="field">
         <label for="photoMemo">메모</label>
-        <input type="text" id="photoMemo" placeholder="예: 실 사진, 스웨터 색" />
+        <input type="text" id="photoMemo" placeholder="" />
       </div>
       <input type="file" accept="image/*" id="photoInput" hidden />
       <div class="sheet-footer">
@@ -1832,14 +1887,13 @@
 
   <!-- Note Settings Modal -->
   <div class="backdrop" id="settingsModalBackdrop" aria-hidden="true">
-    <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet settings-sheet" role="dialog" aria-modal="true">
       <div class="sheet-head" style="margin-bottom:0;">
         <h2>노트 설정</h2>
         <button class="icon-btn" id="closeSettingsBtn" aria-label="닫기">✕</button>
       </div>
       <div class="settings-email">
         <span class="settings-email-address" id="settingsEmail">example@gmail.com</span>
-        <span class="settings-version" id="settingsVersion">v1.5.0</span>
       </div>
 
       <div class="settings-section">
@@ -1881,6 +1935,7 @@
         <button type="button" class="btn-cancel" id="closeSettingsFooterBtn">닫기</button>
         <button type="button" class="btn-save" id="settingsLogoutBtn">로그아웃</button>
       </div>
+      <div class="settings-version" id="settingsVersion">v1.5.2</div>
     </div>
   </div>
 
@@ -1946,7 +2001,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 노트 설정에 표시됩니다.
-    const APP_VERSION = 'v1.5.1';
+    const APP_VERSION = 'v1.5.2';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -3525,11 +3580,11 @@
     let pixelSaveTimer = null;
     let pixelGridEl = null;
     let pixelEraserBtn = null;
-    let pixelStatusEl = null;
     let freeCanvas = null;
     let freeCtx = null;
     let pendingCanvasColorPick = false;
     let canvasResizeTimer = null;
+    let canvasMenuOutsideHandler = null;
 
     function normalizePixelCells(cells, size) {
       const out = new Array(size * size).fill(null);
@@ -3670,9 +3725,8 @@
       if (activeTab === 'pixel') renderPixelTab();
     }
 
-    function setPixelStatus(text) {
-      if (!pixelStatusEl) return;
-      pixelStatusEl.textContent = text || '';
+    function setPixelStatus() {
+      // 캔버스 안내 문구는 화면에 표시하지 않는다.
     }
 
     function syncEraserButton() {
@@ -3727,7 +3781,7 @@
     }
 
     function canvasModeLabel(item) {
-      if (!item || item.mode === 'free') return '자유';
+      if (!item || item.mode === 'free') return '무지';
       const n = PIXEL_SIZES.includes(Number(item.size)) ? Number(item.size) : 12;
       return `${n}×${n}`;
     }
@@ -3756,7 +3810,17 @@
         }
         ctx.beginPath();
         ctx.moveTo(pts[0][0] * w, pts[0][1] * h);
-        for (let i = 1; i < pts.length; i += 1) ctx.lineTo(pts[i][0] * w, pts[i][1] * h);
+        if (pts.length === 2) {
+          ctx.lineTo(pts[1][0] * w, pts[1][1] * h);
+        } else {
+          for (let i = 1; i < pts.length - 1; i += 1) {
+            const midX = ((pts[i][0] + pts[i + 1][0]) / 2) * w;
+            const midY = ((pts[i][1] + pts[i + 1][1]) / 2) * h;
+            ctx.quadraticCurveTo(pts[i][0] * w, pts[i][1] * h, midX, midY);
+          }
+          const last = pts[pts.length - 1];
+          ctx.quadraticCurveTo(last[0] * w, last[1] * h, last[0] * w, last[1] * h);
+        }
         ctx.stroke();
       });
     }
@@ -3804,7 +3868,7 @@
 
       const d = new Date(Number(item.createdAt) || Date.now());
       const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-      const label = item.mode === 'free' ? '자유' : `${item.size}x${item.size}`;
+      const label = item.mode === 'free' ? '무지' : `${item.size}x${item.size}`;
       const fileName = `팔레트-그림-${label}-${stamp}.png`;
       const download = url => {
         const a = document.createElement('a');
@@ -3855,9 +3919,18 @@
 
       const actions = document.createElement('div');
       actions.className = 'canvas-card-actions';
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.textContent = '수정';
+      editBtn.addEventListener('click', () => {
+        loadCanvasItem(item);
+        const wrapEl = document.querySelector('.canvas-wrap');
+        if (wrapEl && wrapEl.scrollIntoView) wrapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
-      dlBtn.textContent = '사진 저장';
+      dlBtn.className = 'canvas-save-btn';
+      dlBtn.textContent = '그림 저장';
       dlBtn.addEventListener('click', () => exportCanvasItem(item));
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
@@ -3878,7 +3951,7 @@
           delBtn.textContent = '삭제';
         }, 2600);
       });
-      actions.append(dlBtn, delBtn);
+      actions.append(editBtn, dlBtn, delBtn);
 
       card.append(previewBtn, meta, actions);
       return card;
@@ -4162,7 +4235,7 @@
       freeCtx.fill();
     }
 
-    function drawFreeSegment(stroke, from, to) {
+    function drawFreeCurveStep(stroke, from, control, to) {
       const w = freeCanvas.width;
       freeCtx.lineCap = 'round';
       freeCtx.lineJoin = 'round';
@@ -4170,7 +4243,7 @@
       freeCtx.lineWidth = Math.max(1, stroke.w * freeCanvasScale());
       freeCtx.beginPath();
       freeCtx.moveTo(from[0] * w, from[1] * w);
-      freeCtx.lineTo(to[0] * w, to[1] * w);
+      freeCtx.quadraticCurveTo(control[0] * w, control[1] * w, to[0] * w, to[1] * w);
       freeCtx.stroke();
     }
 
@@ -4181,12 +4254,14 @@
 
       let drawing = false;
       let active = null;
+      let lastMid = null;
 
       const start = (clientX, clientY) => {
         const pt = freePointFrom(clientX, clientY);
         if (!pt) return;
         const color = pixel.eraser ? CANVAS_BG : (pixel.color || PIXEL_DEFAULT_COLOR);
         active = { c: color, w: pixel.brush, p: [pt] };
+        lastMid = pt;
         pixel.strokes.push(active);
         drawFreeDot(active, pt);
         drawing = true;
@@ -4197,9 +4272,11 @@
         const pt = freePointFrom(clientX, clientY);
         if (!pt) return;
         const last = active.p[active.p.length - 1];
-        const w = freeCanvas.width;
-        if (Math.hypot((pt[0] - last[0]) * w, (pt[1] - last[1]) * w) < 1.2) return;
-        drawFreeSegment(active, last, pt);
+        const cssW = freeCanvas.clientWidth || CANVAS_REF_WIDTH;
+        if (Math.hypot((pt[0] - last[0]) * cssW, (pt[1] - last[1]) * cssW) < 2) return;
+        const newMid = [(last[0] + pt[0]) / 2, (last[1] + pt[1]) / 2];
+        drawFreeCurveStep(active, lastMid, last, newMid);
+        lastMid = newMid;
         if (active.p.length < 2400) active.p.push(pt);
         else active.p[active.p.length - 1] = pt;
       };
@@ -4208,6 +4285,8 @@
         if (!drawing) return;
         drawing = false;
         active = null;
+        lastMid = null;
+        paintFreeCanvas();
         queuePixelSave();
       };
 
@@ -4328,11 +4407,15 @@
       }
       renderPixelTab();
       flushPixelSave();
-      setPixelStatus(pixel.mode === 'free' ? '자유 그리기로 바꿨어요.' : `${pixel.size}×${pixel.size} 모눈으로 바꿨어요.`);
+      setPixelStatus(pixel.mode === 'free' ? '무지 그리기로 바꿨어요.' : `${pixel.size}×${pixel.size} 모눈으로 바꿨어요.`);
     }
 
     function renderPixelTab() {
       ensurePixelGrid();
+      if (canvasMenuOutsideHandler) {
+        document.removeEventListener('pointerdown', canvasMenuOutsideHandler);
+        canvasMenuOutsideHandler = null;
+      }
       freeCanvas = null;
       freeCtx = null;
       pixelGridEl = null;
@@ -4355,8 +4438,54 @@
         btn.addEventListener('click', () => setCanvasMode(mode));
         modes.appendChild(btn);
       };
-      addModeBtn('free', '자유');
-      PIXEL_SIZES.forEach(n => addModeBtn(n, `${n}×${n}`));
+      addModeBtn('free', '무지');
+
+      const pixelModeWrap = document.createElement('div');
+      pixelModeWrap.className = 'canvas-pixel-mode';
+      const pixelBtn = document.createElement('button');
+      pixelBtn.type = 'button';
+      pixelBtn.className = 'pixel-btn' + (pixel.mode !== 'free' ? ' active' : '');
+      pixelBtn.textContent = pixel.mode === 'free' ? '픽셀' : `픽셀 ${pixel.size}×${pixel.size}`;
+      pixelBtn.setAttribute('aria-haspopup', 'menu');
+      pixelBtn.setAttribute('aria-expanded', 'false');
+      const pixelMenu = document.createElement('div');
+      pixelMenu.className = 'canvas-pixel-menu';
+      pixelMenu.setAttribute('role', 'menu');
+      pixelMenu.hidden = true;
+      const setPixelMenuOpen = open => {
+        pixelMenu.hidden = !open;
+        pixelBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
+      PIXEL_SIZES.forEach(n => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'canvas-pixel-option' + (pixel.mode !== 'free' && Number(pixel.mode) === n ? ' active' : '');
+        opt.textContent = `${n}×${n}`;
+        opt.setAttribute('role', 'menuitem');
+        opt.addEventListener('click', () => {
+          setPixelMenuOpen(false);
+          setCanvasMode(n);
+        });
+        pixelMenu.appendChild(opt);
+      });
+      pixelBtn.addEventListener('click', () => setPixelMenuOpen(pixelMenu.hidden));
+      pixelModeWrap.append(pixelBtn, pixelMenu);
+      modes.appendChild(pixelModeWrap);
+      if (canvasMenuOutsideHandler) {
+        document.removeEventListener('pointerdown', canvasMenuOutsideHandler);
+        canvasMenuOutsideHandler = null;
+      }
+      const onOutsidePointer = e => {
+        if (!pixelMenu.isConnected) {
+          document.removeEventListener('pointerdown', onOutsidePointer);
+          return;
+        }
+        if (pixelMenu.hidden) return;
+        if (pixelModeWrap.contains(e.target)) return;
+        setPixelMenuOpen(false);
+      };
+      canvasMenuOutsideHandler = onOutsidePointer;
+      document.addEventListener('pointerdown', onOutsidePointer);
       tools.appendChild(modes);
 
       const actions = document.createElement('div');
@@ -4414,7 +4543,7 @@
       if (pixel.mode === 'free') {
         const canvas = document.createElement('canvas');
         canvas.className = 'canvas-free';
-        canvas.setAttribute('aria-label', '자유 그리기 캔버스');
+        canvas.setAttribute('aria-label', '무지 그리기 캔버스');
         stage.appendChild(canvas);
       } else {
         const grid = document.createElement('div');
@@ -4488,11 +4617,6 @@
       picksBox.className = 'canvas-picks';
       picksBox.id = 'canvasPicksBox';
       wrap.appendChild(picksBox);
-
-      const status = document.createElement('div');
-      status.className = 'pixel-status';
-      wrap.appendChild(status);
-      pixelStatusEl = status;
 
       const divider = document.createElement('div');
       divider.className = 'canvas-divider';
