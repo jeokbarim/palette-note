@@ -4371,7 +4371,7 @@
       ctx.restore();
     }
 
-    function drawTextureDot(ctx, tex, color, lw, pt, w, h) {
+    function drawTextureDot(ctx, tex, color, lw, pt, w, h, dir) {
       ctx.save();
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
@@ -4384,11 +4384,17 @@
         return;
       }
       // 한 점(또는 획의 양 끝)도 경로와 같은 1차원 샘플링 밀도로 찍어 선과 질감이 같게 한다.
+      // dir 이 있으면 획의 진행 방향을 따라 찍어 시작·끝 마감이 선과 자연스럽게 이어진다.
       const step = tex === 'crayon' ? 1.5 : 1.1;
       const sc = w / CANVAS_REF_WIDTH;
       const halfRef = lw / (2 * sc);
+      const dLen = dir ? Math.hypot(dir[0], dir[1]) : 0;
+      const tx = dLen > 1e-6 ? dir[0] / dLen : 1;
+      const ty = dLen > 1e-6 ? dir[1] / dLen : 0;
       for (let d = -halfRef; d <= halfRef; d += step) {
-        drawTexSample(ctx, tex, lw, pt[0] + d / CANVAS_REF_WIDTH, pt[1], 1, 0, w, h);
+        const nx = pt[0] + (tx * d) / CANVAS_REF_WIDTH;
+        const ny = pt[1] + (ty * d) / CANVAS_REF_WIDTH;
+        drawTexSample(ctx, tex, lw, nx, ny, tx, ty, w, h);
       }
       ctx.restore();
     }
@@ -4423,8 +4429,15 @@
       }
       freeStrokeSegments(pts).forEach(seg => drawTexturedSegment(ctx, tex, color, lw, seg[0], seg[1], seg[2], w, h));
       // 시작점·끝점도 같은 질감의 점으로 마감해 한 점일 때와 이어 그릴 때 모양이 같다.
-      drawTextureDot(ctx, tex, color, lw, pts[0], w, h);
-      drawTextureDot(ctx, tex, color, lw, pts[pts.length - 1], w, h);
+      const first = pts[1];
+      const last = pts[pts.length - 1];
+      const prev = pts[pts.length - 2];
+      const fdx = first[0] - pts[0][0];
+      const fdy = first[1] - pts[0][1];
+      const ldx = last[0] - prev[0];
+      const ldy = last[1] - prev[1];
+      drawTextureDot(ctx, tex, color, lw, pts[0], w, h, Math.hypot(fdx, fdy) > 1e-6 ? [fdx, fdy] : null);
+      drawTextureDot(ctx, tex, color, lw, last, w, h, Math.hypot(ldx, ldy) > 1e-6 ? [ldx, ldy] : null);
     }
 
     function drawFreeStrokesTo(ctx, strokes, w, h, scale) {
