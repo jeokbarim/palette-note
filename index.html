@@ -557,6 +557,22 @@
       .canvas-tools .pixel-btn {
         padding: 0 9px;
       }
+
+      .canvas-brush-row {
+        gap: 4px;
+      }
+
+      .canvas-brush-row .pixel-btn {
+        padding: 0 9px;
+      }
+
+      .canvas-brush-slider-wrap {
+        gap: 5px;
+      }
+
+      .canvas-brush-preview {
+        width: 22px;
+      }
     }
 
     .canvas-free {
@@ -580,27 +596,98 @@
       margin-bottom: 14px;
     }
 
-    .canvas-brush {
-      display: inline-flex;
+    .canvas-brush-slider-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      width: 38px;
-      height: 32px;
-      padding: 0;
-      border: 1px solid var(--border);
-      border-radius: 0;
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
+      gap: 7px;
     }
 
-    .canvas-brush[hidden] {
+    .canvas-brush-slider-wrap[hidden] {
       display: none;
     }
 
-    .canvas-brush.active {
-      border-color: var(--text);
-      box-shadow: inset 0 0 0 1px var(--text);
+    .canvas-brush-preview {
+      flex: 0 0 auto;
+      width: 26px;
+      height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .canvas-brush-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      height: 32px;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      touch-action: pan-y;
+    }
+
+    .canvas-brush-slider:focus {
+      outline: none;
+    }
+
+    .canvas-brush-slider:focus-visible {
+      outline: 2px solid var(--text);
+      outline-offset: 2px;
+    }
+
+    .canvas-brush-slider::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to right, var(--text) 0%, var(--text) var(--brush-pct, 24%), #d8d8d2 var(--brush-pct, 24%), #d8d8d2 100%);
+    }
+
+    .canvas-brush-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: -7px;
+      border: 1.5px solid var(--text);
+      border-radius: 50%;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .canvas-brush-slider::-moz-range-track {
+      height: 4px;
+      border-radius: 2px;
+      background: #d8d8d2;
+    }
+
+    .canvas-brush-slider::-moz-range-progress {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--text);
+    }
+
+    .canvas-brush-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--text);
+      border-radius: 50%;
+      background: #fff;
+      box-sizing: border-box;
+    }
+
+    .canvas-brush-value {
+      flex: 0 0 auto;
+      min-width: 18px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      text-align: right;
+      color: var(--text-muted);
     }
 
     .canvas-dot {
@@ -1620,7 +1707,7 @@
     }
 
     .settings-version {
-      margin: 0 0 2px 2px;
+      margin: 0 0 10px 2px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       font-weight: 400;
@@ -1632,6 +1719,12 @@
 
     .settings-sheet {
       padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    }
+
+    @media (max-width: 679px) {
+      .settings-sheet {
+        padding-top: 26px;
+      }
     }
 
     @media (min-width: 680px) {
@@ -2098,7 +2191,7 @@
     <div class="sheet settings-sheet" role="dialog" aria-modal="true">
       <div class="sheet-head settings-head" style="margin-bottom:0;">
         <div class="settings-head-title">
-          <div class="settings-version" id="settingsVersion">v1.5.6</div>
+          <div class="settings-version" id="settingsVersion">v1.5.7</div>
           <h2>노트 설정</h2>
         </div>
         <button class="icon-btn" id="closeSettingsBtn" aria-label="닫기">✕</button>
@@ -2237,7 +2330,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 노트 설정에 표시됩니다.
-    const APP_VERSION = 'v1.5.6';
+    const APP_VERSION = 'v1.5.7';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -3857,7 +3950,15 @@
     const PIXEL_KEY = 'palette_pixel_v1';
     const PIXEL_SIZES = [12, 16, 24];
     const PIXEL_DEFAULT_COLOR = '#7a227a';
-    const PIXEL_BRUSHES = [4, 10, 18];
+    const PIXEL_BRUSH_MIN = 2;
+    const PIXEL_BRUSH_MAX = 36;
+    const PIXEL_BRUSH_DEFAULT = 10;
+    function normalizePixelBrush(v) {
+      if (v === null || v === undefined || v === '') return PIXEL_BRUSH_DEFAULT;
+      const n = Math.round(Number(v));
+      if (!isFinite(n)) return PIXEL_BRUSH_DEFAULT;
+      return Math.min(PIXEL_BRUSH_MAX, Math.max(PIXEL_BRUSH_MIN, n));
+    }
     const BRUSH_TEXTURES = [
       { id: 'pen', label: '펜' },
       { id: 'crayon', label: '크레파스' },
@@ -3939,7 +4040,7 @@
         pixel.cells = normalizePixelCells(raw.cells, size);
         pixel.color = normalizeHex(raw.color || '') || '';
         pixel.eraser = Boolean(raw.eraser);
-        pixel.brush = PIXEL_BRUSHES.includes(Number(raw.brush)) ? Number(raw.brush) : 10;
+        pixel.brush = normalizePixelBrush(raw.brush);
         pixel.brushType = normalizeBrushType(raw.brushType);
         pixel.strokes = normalizeCanvasStrokes(raw.strokes);
         pixel.symmetry = Boolean(raw.symmetry);
@@ -3979,7 +4080,7 @@
       }
       if (!Array.isArray(pixel.strokes)) pixel.strokes = [];
       pixel.symmetry = Boolean(pixel.symmetry);
-      if (!PIXEL_BRUSHES.includes(pixel.brush)) pixel.brush = 10;
+      pixel.brush = normalizePixelBrush(pixel.brush);
       pixel.brushType = normalizeBrushType(pixel.brushType);
       if (pixel.mode !== 'free' && !PIXEL_SIZES.includes(Number(pixel.mode))) pixel.mode = pixel.size;
       if (pixel.mode !== 'free') {
@@ -4028,8 +4129,7 @@
       if (remote.mode === 'free') pixel.mode = 'free';
       else if (PIXEL_SIZES.includes(Number(remote.mode))) pixel.mode = Number(remote.mode);
       pixel.strokes = normalizeCanvasStrokes(remote.strokes);
-      const brush = Number(remote.brush);
-      if (PIXEL_BRUSHES.includes(brush)) pixel.brush = brush;
+      if (remote.brush !== null && remote.brush !== undefined && remote.brush !== '') pixel.brush = normalizePixelBrush(remote.brush);
       if (remote.brushType) pixel.brushType = normalizeBrushType(remote.brushType);
       const color = normalizeHex(remote.color || '');
       if (color) pixel.color = color;
@@ -4048,12 +4148,25 @@
       pixelEraserBtn.setAttribute('aria-pressed', pixel.eraser ? 'true' : 'false');
     }
 
-    function syncBrushButtons() {
-      document.querySelectorAll('.canvas-brush').forEach(btn => {
-        const on = Number(btn.dataset.size) === pixel.brush;
-        btn.classList.toggle('active', on);
-        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      });
+    function syncBrushControls() {
+      const row = document.querySelector('.canvas-brush-row');
+      if (!row) return;
+      const brush = normalizePixelBrush(pixel.brush);
+      const slider = row.querySelector('.canvas-brush-slider');
+      const dot = row.querySelector('.canvas-brush-preview .canvas-dot');
+      const valueEl = row.querySelector('.canvas-brush-value');
+      if (slider) {
+        if (Number(slider.value) !== brush) slider.value = String(brush);
+        const pct = ((brush - PIXEL_BRUSH_MIN) / (PIXEL_BRUSH_MAX - PIXEL_BRUSH_MIN)) * 100;
+        slider.style.setProperty('--brush-pct', `${pct}%`);
+        slider.setAttribute('aria-valuetext', `${brush}px`);
+      }
+      if (dot) {
+        const size = Math.max(3, Math.round((brush / PIXEL_BRUSH_MAX) * 24));
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+      }
+      if (valueEl) valueEl.textContent = String(brush);
     }
 
     // --- 저장한 그림 보관함 ---
@@ -4159,59 +4272,74 @@
     function drawTexSample(ctx, tex, lw, nx, ny, tx, ty, w, h) {
       const [gx, gy] = texGrid(nx, ny);
       if (tex === 'crayon') {
-        // 살짝 옅고 거친 몸통 위에, 종이 결에 묻은 불규칙한 입자가 겹쳐 찍힌다.
-        const bodyOff = (texHash(gx, gy, 1) - 0.5) * lw * 0.34;
-        const bx = nx * w - ty * bodyOff;
-        const by = ny * h + tx * bodyOff;
-        ctx.globalAlpha = 0.30 + 0.16 * texHash(gx, gy, 2);
-        ctx.beginPath();
-        ctx.arc(bx, by, lw * (0.28 + 0.10 * texHash(gx, gy, 3)), 0, Math.PI * 2);
-        ctx.fill();
-        for (let k = 0; k < 3; k += 1) {
-          const h1 = texHash(gx, gy, 10 + k * 4);
-          const h2 = texHash(gx, gy, 11 + k * 4);
-          const h3 = texHash(gx, gy, 12 + k * 4);
-          const h4 = texHash(gx, gy, 13 + k * 4);
-          const off = (h1 - 0.5) * lw * 1.16;
-          const along = (h2 - 0.5) * lw * 0.5;
+        // 크레파스: 경로를 따라 1.5px 간격으로 촘촘히 샘플링하며 굵기 폭 안에
+        // 크고 작은 왁스 알갱이를 빽빽이 찍는다. 가운데는 진하고 가장자리로
+        // 갈수록 입자가 작고 드물며, 중간중간 종이 결 빈틈이 보인다.
+        const maxR = Math.max(2, lw * 0.18);
+        const count = Math.min(16, Math.max(3, Math.round(lw / 2.2)));
+        for (let k = 0; k < count; k += 1) {
+          const s = 100 + k * 8;
+          const h1 = texHash(gx, gy, s);
+          const h2 = texHash(gx, gy, s + 1);
+          const h3 = texHash(gx, gy, s + 2);
+          const h4 = texHash(gx, gy, s + 3);
+          const h5 = texHash(gx, gy, s + 4);
+          const h6 = texHash(gx, gy, s + 5);
+          const h7 = texHash(gx, gy, s + 6);
+          const grainR = Math.max(0.8, (1 + (maxR - 1) * Math.pow(h3, 1.5)) * (0.85 + 0.3 * h7));
+          const span = Math.max(0, lw * 0.5 - grainR * 0.3);
+          const off = ((h1 + h2) - 1) * span; // 삼각분포: 가운데가 가장 촘촘하다.
+          const edge = span > 0 ? Math.abs(off) / span : 0;
+          if (h4 < 0.09 + 0.34 * edge) continue; // 종이 결 빈틈
+          const along = (h5 - 0.5) * Math.min(lw * 0.5, 3);
           const px = nx * w + tx * along - ty * off;
           const py = ny * h + ty * along + tx * off;
-          ctx.globalAlpha = 0.34 + 0.56 * h4;
+          ctx.globalAlpha = (0.34 + 0.56 * h6) * (1 - 0.55 * edge);
           ctx.beginPath();
-          ctx.arc(px, py, lw * (0.05 + 0.13 * h3), 0, Math.PI * 2);
+          ctx.arc(px, py, grainR, 0, Math.PI * 2);
           ctx.fill();
         }
         return;
       }
-      // 색연필: 가늘고 포슬포슬한 미세 선과 작은 입자가 겹친다.
-      const coreOff = (texHash(gx, gy, 21) - 0.5) * lw * 0.5;
-      ctx.globalAlpha = 0.26 + 0.16 * texHash(gx, gy, 22);
-      ctx.beginPath();
-      ctx.arc(nx * w - ty * coreOff, ny * h + tx * coreOff, lw * (0.10 + 0.06 * texHash(gx, gy, 23)), 0, Math.PI * 2);
-      ctx.fill();
-      for (let k = 0; k < 2; k += 1) {
-        const h1 = texHash(gx, gy, 30 + k * 5);
-        const h2 = texHash(gx, gy, 31 + k * 5);
-        const h3 = texHash(gx, gy, 32 + k * 5);
-        const h4 = texHash(gx, gy, 33 + k * 5);
-        const h5 = texHash(gx, gy, 34 + k * 5);
-        const off = (h1 - 0.5) * lw * 0.86;
-        const len = lw * (0.22 + 0.4 * h2);
-        const px = nx * w - ty * off;
-        const py = ny * h + tx * off;
-        ctx.globalAlpha = 0.16 + 0.34 * h4;
-        ctx.lineWidth = Math.max(0.5, lw * (0.05 + 0.04 * h5));
+      // 색연필: 크레파스보다 훨씬 곱고 건조한 미세 입자와 가는 결이 여러 겹 겹친다.
+      const maxR = Math.max(0.55, Math.min(1.5, lw * 0.07));
+      const count = Math.min(20, Math.max(3, Math.round(lw / 1.9)));
+      for (let k = 0; k < count; k += 1) {
+        const s = 300 + k * 8;
+        const h1 = texHash(gx, gy, s);
+        const h2 = texHash(gx, gy, s + 1);
+        const h3 = texHash(gx, gy, s + 2);
+        const h4 = texHash(gx, gy, s + 3);
+        const h5 = texHash(gx, gy, s + 4);
+        const h6 = texHash(gx, gy, s + 5);
+        const grainR = 0.45 + (maxR - 0.45) * h3;
+        const span = Math.max(0, lw * 0.5 - grainR * 0.4);
+        const off = ((h1 + h2) - 1) * span;
+        const edge = span > 0 ? Math.abs(off) / span : 0;
+        if (h4 < 0.06 + 0.22 * edge) continue;
+        const along = (h5 - 0.5) * Math.min(lw * 0.6, 2.6);
+        const px = nx * w + tx * along - ty * off;
+        const py = ny * h + ty * along + tx * off;
+        ctx.globalAlpha = 0.2 + 0.45 * h6 * (1 - 0.4 * edge); // 0.2 ~ 0.65
         ctx.beginPath();
-        ctx.moveTo(px - tx * len, py - ty * len);
-        ctx.lineTo(px + tx * len, py + ty * len);
-        ctx.stroke();
-        const sx = px + tx * (h3 - 0.5) * lw * 0.5 - ty * (h5 - 0.5) * lw * 0.5;
-        const sy = py + ty * (h3 - 0.5) * lw * 0.5 + tx * (h5 - 0.5) * lw * 0.5;
-        ctx.globalAlpha = 0.22 + 0.4 * h3;
-        ctx.beginPath();
-        ctx.arc(sx, sy, lw * (0.025 + 0.05 * h5), 0, Math.PI * 2);
+        ctx.arc(px, py, Math.max(0.35, grainR), 0, Math.PI * 2);
         ctx.fill();
       }
+      // 종이에 남는 가늘고 각진 색연필 결 한 줄.
+      const hs1 = texHash(gx, gy, 282);
+      const hs2 = texHash(gx, gy, 283);
+      const hs3 = texHash(gx, gy, 284);
+      const hs4 = texHash(gx, gy, 285);
+      const sOff = (hs1 + hs2 - 1) * lw * 0.46;
+      const sLen = Math.min(4.5, lw * (0.12 + 0.22 * hs3));
+      const cx0 = nx * w - ty * sOff;
+      const cy0 = ny * h + tx * sOff;
+      ctx.globalAlpha = 0.2 + 0.25 * hs4;
+      ctx.lineWidth = Math.max(0.45, Math.min(1.2, lw * 0.045));
+      ctx.beginPath();
+      ctx.moveTo(cx0 - tx * sLen, cy0 - ty * sLen);
+      ctx.lineTo(cx0 + tx * sLen, cy0 + ty * sLen);
+      ctx.stroke();
     }
 
     function drawTexturedSegment(ctx, tex, color, lw, p0, c, p1, w, h) {
@@ -4220,8 +4348,8 @@
       ctx.fillStyle = color;
       if (tex === 'highlighter') {
         // 반투명 형광펜: 겹쳐 칠할수록 진해진다.
-        ctx.globalAlpha = 0.42;
-        ctx.lineCap = 'butt';
+        ctx.globalAlpha = 0.35;
+        ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.lineWidth = lw * 1.5;
         ctx.beginPath();
@@ -4231,7 +4359,7 @@
         ctx.restore();
         return;
       }
-      eachTexQuadPoint(p0, c, p1, tex === 'crayon' ? 2.1 : 1.25, (nx, ny, tx, ty) => drawTexSample(ctx, tex, lw, nx, ny, tx, ty, w, h));
+      eachTexQuadPoint(p0, c, p1, tex === 'crayon' ? 1.5 : 1.1, (nx, ny, tx, ty) => drawTexSample(ctx, tex, lw, nx, ny, tx, ty, w, h));
       ctx.restore();
     }
 
@@ -4240,14 +4368,14 @@
       ctx.strokeStyle = color;
       ctx.fillStyle = color;
       if (tex === 'highlighter') {
-        ctx.globalAlpha = 0.42;
+        ctx.globalAlpha = 0.35;
         ctx.beginPath();
-        ctx.arc(pt[0] * w, pt[1] * h, lw * 0.72, 0, Math.PI * 2);
+        ctx.arc(pt[0] * w, pt[1] * h, lw * 0.75, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
         return;
       }
-      const step = tex === 'crayon' ? 2.1 : 1.25;
+      const step = tex === 'crayon' ? 1.5 : 1.1;
       const rRef = Math.max(1, (lw * CANVAS_REF_WIDTH / w) / 2);
       for (let dx = -rRef; dx <= rRef; dx += step) {
         for (let dy = -rRef; dy <= rRef; dy += step) {
@@ -4261,10 +4389,12 @@
     function drawTexturedStroke(ctx, tex, color, lw, pts, w, h) {
       if (pts.length === 1) { drawTextureDot(ctx, tex, color, lw, pts[0], w, h); return; }
       if (tex === 'highlighter') {
+        // 형광펜은 스트로크 전체를 하나의 beginPath()...stroke() 로 한 번에 그려
+        // 같은 획 안의 세그먼트가 겹쳐 얼룩지지 않게 한다.
         ctx.save();
-        ctx.globalAlpha = 0.42;
+        ctx.globalAlpha = 0.35;
         ctx.strokeStyle = color;
-        ctx.lineCap = 'butt';
+        ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.lineWidth = lw * 1.5;
         ctx.beginPath();
@@ -4285,6 +4415,9 @@
         return;
       }
       freeStrokeSegments(pts).forEach(seg => drawTexturedSegment(ctx, tex, color, lw, seg[0], seg[1], seg[2], w, h));
+      // 시작점·끝점도 같은 질감의 점으로 마감해 한 점일 때와 이어 그릴 때 모양이 같다.
+      drawTextureDot(ctx, tex, color, lw, pts[0], w, h);
+      drawTextureDot(ctx, tex, color, lw, pts[pts.length - 1], w, h);
     }
 
     function drawFreeStrokesTo(ctx, strokes, w, h, scale) {
@@ -4778,15 +4911,68 @@
       return freeCanvas.width / cssW;
     }
 
+    let freeLayer = null;
+    let freeLayerCtx = null;
+    let freeLayerKey = '';
+    let freeLayerBaked = 0;
+
+    function ensureFreeLayer() {
+      if (!freeCanvas) return false;
+      const w = freeCanvas.width;
+      const h = freeCanvas.height;
+      const key = `${w}x${h}`;
+      if (!freeLayer) freeLayer = document.createElement('canvas');
+      if (freeLayerKey !== key || freeLayer.width !== w || freeLayer.height !== h) {
+        freeLayer.width = w;
+        freeLayer.height = h;
+        freeLayerCtx = freeLayer.getContext('2d');
+        freeLayerCtx.setTransform(1, 0, 0, 1, 0, 0);
+        freeLayerCtx.globalAlpha = 1;
+        freeLayerCtx.fillStyle = CANVAS_BG;
+        freeLayerCtx.fillRect(0, 0, w, h);
+        freeLayerKey = key;
+        freeLayerBaked = 0;
+      }
+      return true;
+    }
+
     function paintFreeCanvas() {
       if (!freeCanvas || !freeCtx) return;
       const w = freeCanvas.width;
       const h = freeCanvas.height;
       freeCtx.setTransform(1, 0, 0, 1, 0, 0);
+      freeCtx.globalAlpha = 1;
       freeCtx.fillStyle = CANVAS_BG;
       freeCtx.fillRect(0, 0, w, h);
       drawFreeStrokesTo(freeCtx, pixel.strokes, w, h, freeCanvasScale());
+      freeCtx.globalAlpha = 1;
+      // 확정된 그림을 레이어에 복사해 두어, 그리는 동안에는 진행 중인 획만 다시 그린다.
+      if (ensureFreeLayer()) {
+        freeLayerCtx.setTransform(1, 0, 0, 1, 0, 0);
+        freeLayerCtx.globalAlpha = 1;
+        freeLayerCtx.drawImage(freeCanvas, 0, 0);
+        freeLayerBaked = pixel.strokes.length;
+      }
       updatePixelRatio();
+    }
+
+    // 그리는 중에는 레이어 + 진행 중인 획만 drawFreeStrokesTo 로 다시 그려
+    // 라이브 화면과 저장·최종 화면이 같은 경로·같은 결과가 되게 한다.
+    function paintFreeCanvasLive() {
+      if (!freeCanvas || !freeCtx) return;
+      ensureFreeLayer();
+      if (!freeLayerCtx || freeLayerBaked > pixel.strokes.length) {
+        paintFreeCanvas();
+        return;
+      }
+      const w = freeCanvas.width;
+      const h = freeCanvas.height;
+      freeCtx.setTransform(1, 0, 0, 1, 0, 0);
+      freeCtx.globalAlpha = 1;
+      freeCtx.drawImage(freeLayer, 0, 0);
+      const live = pixel.strokes.slice(freeLayerBaked);
+      if (live.length) drawFreeStrokesTo(freeCtx, live, w, h, freeCanvasScale());
+      freeCtx.globalAlpha = 1;
     }
 
     function layoutFreeCanvas() {
@@ -4810,37 +4996,6 @@
       return [(clientX - rect.left) / rect.width, (clientY - rect.top) / rect.height];
     }
 
-    function drawFreeDot(stroke, pt) {
-      const w = freeCanvas.width;
-      const tex = normalizeBrushType(stroke.t);
-      if (tex !== 'pen') {
-        drawTextureDot(freeCtx, tex, stroke.c, Math.max(1, stroke.w * freeCanvasScale()), pt, w, freeCanvas.height);
-        return;
-      }
-      freeCtx.setTransform(1, 0, 0, 1, 0, 0);
-      freeCtx.fillStyle = stroke.c;
-      freeCtx.beginPath();
-      freeCtx.arc(pt[0] * w, pt[1] * w, Math.max(0.6, (stroke.w * freeCanvasScale()) / 2), 0, Math.PI * 2);
-      freeCtx.fill();
-    }
-
-    function drawFreeCurveStep(stroke, from, control, to) {
-      const w = freeCanvas.width;
-      const tex = normalizeBrushType(stroke.t);
-      if (tex !== 'pen') {
-        drawTexturedSegment(freeCtx, tex, stroke.c, Math.max(1, stroke.w * freeCanvasScale()), from, control, to, w, freeCanvas.height);
-        return;
-      }
-      freeCtx.lineCap = 'round';
-      freeCtx.lineJoin = 'round';
-      freeCtx.strokeStyle = stroke.c;
-      freeCtx.lineWidth = Math.max(1, stroke.w * freeCanvasScale());
-      freeCtx.beginPath();
-      freeCtx.moveTo(from[0] * w, from[1] * w);
-      freeCtx.quadraticCurveTo(control[0] * w, control[1] * w, to[0] * w, to[1] * w);
-      freeCtx.stroke();
-    }
-
     function initFreeCanvas(canvas) {
       freeCanvas = canvas;
       freeCtx = canvas.getContext('2d');
@@ -4848,9 +5003,21 @@
 
       let drawing = false;
       let active = null;
-      let lastMid = null;
       let mirrorActive = null;
-      let mirrorMid = null;
+      let rafId = 0;
+
+      const scheduleRepaint = () => {
+        if (rafId) return;
+        rafId = requestAnimationFrame(() => {
+          rafId = 0;
+          paintFreeCanvasLive();
+        });
+      };
+      const cancelRepaint = () => {
+        if (!rafId) return;
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      };
 
       const pushStrokePoint = (stroke, pt) => {
         if (stroke.p.length < 2400) stroke.p.push(pt);
@@ -4864,20 +5031,16 @@
         // 지우개는 깨끗이 지워지도록 항상 매끈한 펜 굵기로 그린다.
         const tex = pixel.eraser ? 'pen' : normalizeBrushType(pixel.brushType);
         active = { c: color, w: pixel.brush, p: [pt], t: tex };
-        lastMid = pt;
         pixel.strokes.push(active);
-        drawFreeDot(active, pt);
         if (pixel.symmetry) {
           const mpt = [1 - pt[0], pt[1]];
           mirrorActive = { c: color, w: pixel.brush, p: [mpt], t: tex };
-          mirrorMid = mpt;
           pixel.strokes.push(mirrorActive);
-          drawFreeDot(mirrorActive, mpt);
         } else {
           mirrorActive = null;
-          mirrorMid = null;
         }
         drawing = true;
+        scheduleRepaint();
       };
 
       const move = (clientX, clientY) => {
@@ -4887,29 +5050,21 @@
         const last = active.p[active.p.length - 1];
         const cssW = freeCanvas.clientWidth || CANVAS_REF_WIDTH;
         if (Math.hypot((pt[0] - last[0]) * cssW, (pt[1] - last[1]) * cssW) < 2) return;
-        const newMid = [(last[0] + pt[0]) / 2, (last[1] + pt[1]) / 2];
-        drawFreeCurveStep(active, lastMid, last, newMid);
-        lastMid = newMid;
         pushStrokePoint(active, pt);
         if (mirrorActive) {
           const mpt = [1 - pt[0], pt[1]];
-          const mlast = mirrorActive.p[mirrorActive.p.length - 1];
-          const mnewMid = [(mlast[0] + mpt[0]) / 2, (mlast[1] + mpt[1]) / 2];
-          drawFreeCurveStep(mirrorActive, mirrorMid, mlast, mnewMid);
-          mirrorMid = mnewMid;
           pushStrokePoint(mirrorActive, mpt);
         }
+        scheduleRepaint();
       };
 
       const end = () => {
         if (!drawing) return;
         drawing = false;
         active = null;
-        lastMid = null;
         mirrorActive = null;
-        mirrorMid = null;
+        cancelRepaint();
         paintFreeCanvas();
-        updatePixelRatio();
         queuePixelSave();
       };
 
@@ -5230,25 +5385,38 @@
 
       const brushRow = document.createElement('div');
       brushRow.className = 'canvas-brush-row';
-      PIXEL_BRUSHES.forEach(px => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'canvas-brush' + (pixel.brush === px ? ' active' : '');
-        btn.dataset.size = String(px);
-        btn.setAttribute('aria-pressed', pixel.brush === px ? 'true' : 'false');
-        btn.setAttribute('aria-label', `점 크기 ${px}px`);
-        const dot = document.createElement('span');
-        dot.className = 'canvas-dot';
-        dot.style.width = `${px}px`;
-        dot.style.height = `${px}px`;
-        btn.appendChild(dot);
-        btn.addEventListener('click', () => {
-          pixel.brush = px;
-          syncBrushButtons();
-          queuePixelSave();
-        });
-        brushRow.appendChild(btn);
+
+      // 무지 모드 굵기 드래그 슬라이더(2~36px): 미리보기 점 + 슬라이더 + 수치.
+      const sliderWrap = document.createElement('div');
+      sliderWrap.className = 'canvas-brush-slider-wrap';
+      const brushPreview = document.createElement('span');
+      brushPreview.className = 'canvas-brush-preview';
+      brushPreview.setAttribute('aria-hidden', 'true');
+      const previewDot = document.createElement('span');
+      previewDot.className = 'canvas-dot';
+      brushPreview.appendChild(previewDot);
+      const brushSlider = document.createElement('input');
+      brushSlider.type = 'range';
+      brushSlider.className = 'canvas-brush-slider';
+      brushSlider.min = String(PIXEL_BRUSH_MIN);
+      brushSlider.max = String(PIXEL_BRUSH_MAX);
+      brushSlider.step = '1';
+      brushSlider.value = String(normalizePixelBrush(pixel.brush));
+      brushSlider.setAttribute('aria-label', '붓 굵기');
+      brushSlider.addEventListener('input', () => {
+        pixel.brush = normalizePixelBrush(brushSlider.value);
+        syncBrushControls();
       });
+      brushSlider.addEventListener('change', () => {
+        pixel.brush = normalizePixelBrush(brushSlider.value);
+        syncBrushControls();
+        queuePixelSave();
+      });
+      const brushValue = document.createElement('span');
+      brushValue.className = 'canvas-brush-value';
+      brushValue.setAttribute('aria-hidden', 'true');
+      sliderWrap.append(brushPreview, brushSlider, brushValue);
+      brushRow.appendChild(sliderWrap);
 
       // 무지 모드 전용 질감 선택 드롭다운 [브러시 ▾] — 지우개 왼쪽.
       const brushWrap = document.createElement('div');
@@ -5327,12 +5495,13 @@
       document.addEventListener('pointerdown', onBrushOutsidePointer);
 
       if (pixel.mode === 'free') {
-        brushRow.querySelectorAll('.canvas-brush').forEach(b => { b.hidden = false; });
+        sliderWrap.hidden = false;
         brushWrap.hidden = false;
       } else {
-        brushRow.querySelectorAll('.canvas-brush').forEach(b => { b.hidden = true; });
+        sliderWrap.hidden = true;
         brushWrap.hidden = true;
       }
+      syncBrushControls();
 
       const ratioBox = document.createElement('div');
       ratioBox.className = 'pixel-ratio';
