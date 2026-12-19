@@ -4290,11 +4290,17 @@
 
       const bg = hexToRgb(CANVAS_BG);
       const rgbs = colors.map(hex => hexToRgb(hex));
+      // 안티에일리어싱으로 옅게 섞인 가장자리 픽셀은 다른 밝은 색으로 잘못 세어지기 쉽다.
+      // 그래서 가장 가까운 색과 그 색–배경 거리의 절반 이내로 가까운 픽셀만 그 색으로 센다.
+      const maxDistSq = rgbs.map(c => {
+        const colorBgDist = Math.sqrt((c.r - bg.r) ** 2 + (c.g - bg.g) ** 2 + (c.b - bg.b) ** 2);
+        return (colorBgDist * 0.5) ** 2;
+      });
       const data = ctx.getImageData(0, 0, size, size).data;
       const counts = new Map();
       let total = 0;
-      // CANVAS_BG 와 이보다 가까우면 가장자리 안티에일리어싱으로 보고 세지 않는다.
-      const MIN_DIFF_SQ = 24 * 24;
+      // CANVAS_BG 와 이보다 가까우면 배경 여백으로 보고 세지 않는다.
+      const MIN_DIFF_SQ = 8 * 8;
       for (let i = 0; i < data.length; i += 4) {
         const r = data[i], g = data[i + 1], b = data[i + 2];
         const bgDistSq = (r - bg.r) ** 2 + (g - bg.g) ** 2 + (b - bg.b) ** 2;
@@ -4306,6 +4312,7 @@
           const d = (r - c.r) ** 2 + (g - c.g) ** 2 + (b - c.b) ** 2;
           if (d < bestDist) { bestDist = d; best = j; }
         }
+        if (bestDist > maxDistSq[best]) continue;
         const hex = colors[best];
         counts.set(hex, (counts.get(hex) || 0) + 1);
         total += 1;
