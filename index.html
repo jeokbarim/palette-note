@@ -1688,6 +1688,26 @@
       color: var(--text-muted);
     }
 
+    .delete-confirm-sheet {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .delete-confirm-sheet .delete-color-preview,
+    .delete-confirm-sheet .delete-canvas-preview {
+      flex: 1 1 auto;
+    }
+
+    .delete-confirm-sheet .sheet-footer {
+      margin-top: auto;
+    }
+
+    @media (max-width: 679px) {
+      .delete-confirm-sheet {
+        min-height: 290px;
+      }
+    }
+
     #tribarPickerBackdrop,
     #deleteColorBackdrop,
     #deleteCanvasBackdrop,
@@ -2013,7 +2033,7 @@
 
   <!-- Color Delete Confirm Modal -->
   <div class="backdrop" id="deleteColorBackdrop" aria-hidden="true">
-    <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet delete-confirm-sheet" role="dialog" aria-modal="true">
       <div class="sheet-head">
         <h2>이 색을 삭제하시겠습니까?</h2>
         <button class="icon-btn" id="closeDeleteColorBtn" aria-label="닫기">✕</button>
@@ -2031,7 +2051,7 @@
 
   <!-- Canvas Delete Confirm Modal -->
   <div class="backdrop" id="deleteCanvasBackdrop" aria-hidden="true">
-    <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet delete-confirm-sheet" role="dialog" aria-modal="true">
       <div class="sheet-head">
         <h2>이 그림을 삭제하시겠습니까?</h2>
         <button class="icon-btn" id="closeDeleteCanvasBtn" aria-label="닫기">✕</button>
