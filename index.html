@@ -417,16 +417,27 @@
     .canvas-tools {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       margin-bottom: 10px;
     }
 
     .canvas-modes {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       gap: 6px;
-      margin-right: auto;
       min-width: 0;
+    }
+
+    .canvas-tool-divider {
+      flex: 0 0 auto;
+      width: 1px;
+      height: 20px;
+      background: #d8d8d2;
+    }
+
+    .canvas-tools .pixel-btn {
+      white-space: nowrap;
     }
 
     .canvas-pixel-mode {
@@ -479,6 +490,19 @@
       display: flex;
       gap: 6px;
       flex-shrink: 0;
+    }
+
+    /* 좁은 화면(360~390px)에서도 툴바 5버튼이 한 줄에 들어가도록 간격을 줄인다. */
+    @media (max-width: 400px) {
+      .canvas-tools,
+      .canvas-modes,
+      .canvas-actions {
+        gap: 4px;
+      }
+
+      .canvas-tools .pixel-btn {
+        padding: 0 9px;
+      }
     }
 
     .canvas-free {
@@ -1285,6 +1309,13 @@
       }
     }
 
+    /* 모바일 바텀 시트는 제목 위 여백을 넉넉히 둔다(모든 .sheet 모달 공통). */
+    @media (max-width: 679px) {
+      .sheet {
+        padding-top: 40px;
+      }
+    }
+
     .sheet-head {
       display: flex;
       justify-content: space-between;
@@ -1986,7 +2017,7 @@
         <button type="button" class="btn-cancel" id="closeSettingsFooterBtn">닫기</button>
         <button type="button" class="btn-save" id="settingsLogoutBtn">로그아웃</button>
       </div>
-      <div class="settings-version" id="settingsVersion">v1.5.3</div>
+      <div class="settings-version" id="settingsVersion">v1.5.4</div>
     </div>
   </div>
 
@@ -2070,7 +2101,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 노트 설정에 표시됩니다.
-    const APP_VERSION = 'v1.5.3';
+    const APP_VERSION = 'v1.5.4';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -3678,6 +3709,9 @@
     const CANVAS_REF_WIDTH = 430;
     const pixel = { mode: 'free', size: 12, cells: null, color: '', eraser: false, brush: 10, strokes: [], symmetry: false, updatedAt: 0 };
     let pixelSaveTimer = null;
+    // 보관함에서 불러온 그림을 수정 중이면 그 id·createdAt 을 기억해 저장 시 덮어쓴다.
+    let editingCanvasId = null;
+    let editingCanvasCreatedAt = null;
     let pixelGridEl = null;
     let pixelEraserBtn = null;
     let freeCanvas = null;
@@ -3880,6 +3914,10 @@
 
     function deleteCanvasItem(id, fromSync = false) {
       localStorage.removeItem(CANVAS_PREFIX + id);
+      if (editingCanvasId === id) {
+        editingCanvasId = null;
+        editingCanvasCreatedAt = null;
+      }
       if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_g_' + id, 'palette_canvas', null, true);
     }
 
@@ -4073,14 +4111,30 @@
 
     function currentCanvasItem() {
       const now = Date.now();
-      const id = 'g_' + now + '_' + Math.random().toString(36).slice(2, 6);
+      let id = 'g_' + now + '_' + Math.random().toString(36).slice(2, 6);
+      let createdAt = now;
+      if (editingCanvasId) {
+        let existing = null;
+        try {
+          const raw = localStorage.getItem(CANVAS_PREFIX + editingCanvasId);
+          if (raw) existing = JSON.parse(raw);
+        } catch (_) {}
+        if (existing && existing.id === editingCanvasId) {
+          // 불러온 그림을 수정 중이면 기존 id·createdAt 을 유지한다.
+          id = editingCanvasId;
+          createdAt = existing.createdAt || editingCanvasCreatedAt || now;
+        } else {
+          editingCanvasId = null;
+          editingCanvasCreatedAt = null;
+        }
+      }
       if (pixel.mode === 'free') {
         if (!pixel.strokes.length) return null;
         return {
           id,
           mode: 'free',
           strokes: JSON.parse(JSON.stringify(pixel.strokes)),
-          createdAt: now,
+          createdAt,
           updatedAt: now
         };
       }
@@ -4090,7 +4144,7 @@
         mode: 'grid',
         size: pixel.size,
         cells: pixel.cells.slice(),
-        createdAt: now,
+        createdAt,
         updatedAt: now
       };
     }
@@ -4103,12 +4157,16 @@
         return;
       }
       saveCanvasItem(item);
+      editingCanvasId = item.id;
+      editingCanvasCreatedAt = item.createdAt;
       renderCanvasGallery();
       setPixelStatus(`${canvasModeLabel(item)} 그림을 저장했어요.`);
     }
 
     function loadCanvasItem(item) {
       if (!item) return;
+      editingCanvasId = item.id;
+      editingCanvasCreatedAt = item.createdAt || Date.now();
       if (item.mode === 'free') {
         pixel.mode = 'free';
         pixel.strokes = normalizeCanvasStrokes(item.strokes);
@@ -4631,6 +4689,11 @@
       document.addEventListener('pointerdown', onOutsidePointer);
       tools.appendChild(modes);
 
+      const toolDivider = document.createElement('span');
+      toolDivider.className = 'canvas-tool-divider';
+      toolDivider.setAttribute('aria-hidden', 'true');
+      tools.appendChild(toolDivider);
+
       const actions = document.createElement('div');
       actions.className = 'canvas-actions';
       const clearBtn = document.createElement('button');
@@ -4663,6 +4726,9 @@
       yesBtn.textContent = '비우기';
       yesBtn.addEventListener('click', () => {
         confirmBox.hidden = true;
+        // 비운 뒤 새로 그리는 그림은 새 id 로 저장된다.
+        editingCanvasId = null;
+        editingCanvasCreatedAt = null;
         if (pixel.mode === 'free') {
           pixel.strokes = [];
           paintFreeCanvas();
