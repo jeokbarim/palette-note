@@ -4272,12 +4272,15 @@
     // 샘플 지점 하나에 질감 입자를 찍는다 (크레파스·색연필).
     function drawTexSample(ctx, tex, lw, nx, ny, tx, ty, w, h) {
       const [gx, gy] = texGrid(nx, ny);
+      // lw 는 캔버스 픽셀 기준이라 화면 배율(dpr)과 무관하게 같은 질감이 되도록 CSS px 로 환산한다.
+      const sc = w / CANVAS_REF_WIDTH;
+      const bw = lw / sc;
       if (tex === 'crayon') {
         // 크레파스: 경로를 따라 1.5px 간격으로 촘촘히 샘플링하며 굵기 폭 안에
-        // 크고 작은 왁스 알갱이를 빽빽이 찍는다. 가운데는 진하고 가장자리로
-        // 갈수록 입자가 작고 드물며, 종이 결을 따라 중간중간 빈틈이 보인다.
-        const maxR = Math.max(2, lw * 0.18);
-        const count = Math.min(15, Math.max(3, Math.round(lw / 2.4)));
+        // 크고 작은 왁스 알갱이를 찍는다. 가운데는 진하고 가장자리로 갈수록
+        // 입자가 작고 드물며, 종이 결을 따라 중간중간 빈틈이 보인다.
+        const maxR = Math.max(2 * sc, lw * 0.18);
+        const count = Math.min(12, Math.max(3, Math.round(Math.sqrt(bw) * 1.5)));
         // 3px 단위 종이 결: 이 값이 낮은 곳은 왁스가 덜 묻어 옅고 성기다.
         const tooth = texHash(Math.floor(gx / 3), Math.floor(gy / 2), 977);
         for (let k = 0; k < count; k += 1) {
@@ -4289,16 +4292,16 @@
           const h5 = texHash(gx, gy, s + 4);
           const h6 = texHash(gx, gy, s + 5);
           const h7 = texHash(gx, gy, s + 6);
-          const grainR = Math.max(0.9, (1 + (maxR - 1) * Math.pow(h3, 1.8)) * (0.85 + 0.3 * h7));
+          const grainR = Math.max(0.9 * sc, (sc + (maxR - sc) * Math.pow(h3, 1.8)) * (0.85 + 0.3 * h7));
           const span = Math.max(0, lw * 0.5 - grainR * 0.45);
           const off = ((h1 + h2) - 1) * span; // 삼각분포: 가운데가 가장 촘촘하다.
           const edge = span > 0 ? Math.abs(off) / span : 0;
           if (h4 < 0.12 + 0.4 * edge) continue; // 가장자리로 갈수록 성기게
-          if (tooth < 0.2 + 0.15 * edge && h5 < 0.7) continue; // 종이 결 빈틈
-          const along = (h5 - 0.5) * Math.min(lw * 0.5, 3);
+          if (tooth < 0.3 + 0.15 * edge && h5 < 0.72) continue; // 종이 결 빈틈
+          const along = (h5 - 0.5) * Math.min(lw * 0.5, 3 * sc);
           const px = nx * w + tx * along - ty * off;
           const py = ny * h + ty * along + tx * off;
-          ctx.globalAlpha = (0.28 + 0.5 * h6) * (1 - 0.55 * edge) * (0.6 + 0.4 * tooth);
+          ctx.globalAlpha = (0.28 + 0.5 * h6) * (1 - 0.55 * edge) * (0.55 + 0.45 * tooth);
           ctx.beginPath();
           ctx.arc(px, py, grainR, 0, Math.PI * 2);
           ctx.fill();
@@ -4306,8 +4309,8 @@
         return;
       }
       // 색연필: 크레파스보다 훨씬 곱고 건조한 미세 입자와 가는 결이 여러 겹 겹친다.
-      const maxR = Math.max(0.8, Math.min(1.7, lw * 0.085));
-      const count = Math.min(22, Math.max(4, Math.round(lw / 1.25)));
+      const maxR = Math.max(0.8 * sc, Math.min(1.7 * sc, lw * 0.085));
+      const count = Math.min(22, Math.max(4, Math.round(bw / 1.25)));
       for (let k = 0; k < count; k += 1) {
         const s = 300 + k * 8;
         const h1 = texHash(gx, gy, s);
@@ -4316,18 +4319,18 @@
         const h4 = texHash(gx, gy, s + 3);
         const h5 = texHash(gx, gy, s + 4);
         const h6 = texHash(gx, gy, s + 5);
-        const grainR = 0.5 + (maxR - 0.5) * Math.pow(h3, 1.25);
+        const grainR = 0.5 * sc + (maxR - 0.5 * sc) * Math.pow(h3, 1.25);
         const span = Math.max(0, lw * 0.5 - grainR * 0.4);
         // 색연필은 폭 전체에 비교적 고르게 여러 겹 칠해진다.
         const off = ((h1 * 2 - 1) * 0.88 + ((h2 + h3) - 1) * 0.12) * span;
         const edge = span > 0 ? Math.abs(off) / span : 0;
         if (h4 < 0.05 + 0.12 * edge) continue;
-        const along = (h5 - 0.5) * Math.min(lw * 0.6, 2.6);
+        const along = (h5 - 0.5) * Math.min(lw * 0.6, 2.6 * sc);
         const px = nx * w + tx * along - ty * off;
         const py = ny * h + ty * along + tx * off;
         ctx.globalAlpha = 0.2 + 0.45 * h6 * (1 - 0.25 * edge); // 0.2 ~ 0.65
         ctx.beginPath();
-        ctx.arc(px, py, Math.max(0.4, grainR), 0, Math.PI * 2);
+        ctx.arc(px, py, Math.max(0.4 * sc, grainR), 0, Math.PI * 2);
         ctx.fill();
       }
       // 종이에 남는 가늘고 각진 색연필 결 한 줄.
@@ -4336,11 +4339,11 @@
       const hs3 = texHash(gx, gy, 284);
       const hs4 = texHash(gx, gy, 285);
       const sOff = (hs1 * 2 - 1) * lw * 0.44;
-      const sLen = Math.min(4.5, lw * (0.14 + 0.24 * hs3));
+      const sLen = Math.min(4.5 * sc, lw * (0.14 + 0.24 * hs3));
       const cx0 = nx * w - ty * sOff;
       const cy0 = ny * h + tx * sOff;
       ctx.globalAlpha = 0.2 + 0.25 * hs4;
-      ctx.lineWidth = Math.max(0.45, Math.min(1.2, lw * 0.045));
+      ctx.lineWidth = Math.max(0.45 * sc, Math.min(1.2 * sc, lw * 0.045));
       ctx.beginPath();
       ctx.moveTo(cx0 - tx * sLen, cy0 - ty * sLen);
       ctx.lineTo(cx0 + tx * sLen, cy0 + ty * sLen);
@@ -4380,13 +4383,12 @@
         ctx.restore();
         return;
       }
+      // 한 점(또는 획의 양 끝)도 경로와 같은 1차원 샘플링 밀도로 찍어 선과 질감이 같게 한다.
       const step = tex === 'crayon' ? 1.5 : 1.1;
-      const rRef = Math.max(1, (lw * CANVAS_REF_WIDTH / w) / 2);
-      for (let dx = -rRef; dx <= rRef; dx += step) {
-        for (let dy = -rRef; dy <= rRef; dy += step) {
-          if (dx * dx + dy * dy > rRef * rRef) continue;
-          drawTexSample(ctx, tex, lw, pt[0] + dx / CANVAS_REF_WIDTH, pt[1] + dy / CANVAS_REF_WIDTH, 1, 0, w, h);
-        }
+      const sc = w / CANVAS_REF_WIDTH;
+      const halfRef = lw / (2 * sc);
+      for (let d = -halfRef; d <= halfRef; d += step) {
+        drawTexSample(ctx, tex, lw, pt[0] + d / CANVAS_REF_WIDTH, pt[1], 1, 0, w, h);
       }
       ctx.restore();
     }
