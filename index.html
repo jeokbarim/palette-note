@@ -5501,7 +5501,6 @@
         sliderWrap.hidden = true;
         brushWrap.hidden = true;
       }
-      syncBrushControls();
 
       const ratioBox = document.createElement('div');
       ratioBox.className = 'pixel-ratio';
@@ -5524,6 +5523,7 @@
       contentArea.appendChild(wrap);
 
       pixelEraserBtn = eraserBtn;
+      syncBrushControls();
       if (pixel.mode === 'free') {
         initFreeCanvas(stage.querySelector('.canvas-free'));
         updatePixelRatio();
