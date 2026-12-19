@@ -305,6 +305,22 @@
       display: flex;
       justify-content: center;
       margin-bottom: 16px;
+      position: relative;
+    }
+
+    .canvas-symmetry-guide {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: #1a1a18;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .canvas-symmetry-guide[hidden] {
+      display: none;
     }
 
     .pixel-grid {
@@ -3576,7 +3592,7 @@
     const CANVAS_BG = '#fcfcfa';
     const CANVAS_PREFIX = 'canvas_item_';
     const CANVAS_REF_WIDTH = 430;
-    const pixel = { mode: 'free', size: 12, cells: null, color: '', eraser: false, brush: 10, strokes: [], updatedAt: 0 };
+    const pixel = { mode: 'free', size: 12, cells: null, color: '', eraser: false, brush: 10, strokes: [], symmetry: false, updatedAt: 0 };
     let pixelSaveTimer = null;
     let pixelGridEl = null;
     let pixelEraserBtn = null;
@@ -3635,6 +3651,7 @@
         pixel.eraser = Boolean(raw.eraser);
         pixel.brush = PIXEL_BRUSHES.includes(Number(raw.brush)) ? Number(raw.brush) : 10;
         pixel.strokes = normalizeCanvasStrokes(raw.strokes);
+        pixel.symmetry = Boolean(raw.symmetry);
         if (raw.mode === 'free') pixel.mode = 'free';
         else if (PIXEL_SIZES.includes(Number(raw.mode))) pixel.mode = Number(raw.mode);
         else pixel.mode = size;
@@ -3654,6 +3671,7 @@
         eraser: Boolean(pixel.eraser),
         brush: pixel.brush,
         strokes: pixel.strokes,
+        symmetry: Boolean(pixel.symmetry),
         updatedAt: pixel.updatedAt
       };
     }
@@ -3668,6 +3686,7 @@
         pixel.cells = normalizePixelCells(pixel.cells, pixel.size);
       }
       if (!Array.isArray(pixel.strokes)) pixel.strokes = [];
+      pixel.symmetry = Boolean(pixel.symmetry);
       if (!PIXEL_BRUSHES.includes(pixel.brush)) pixel.brush = 10;
       if (pixel.mode !== 'free' && !PIXEL_SIZES.includes(Number(pixel.mode))) pixel.mode = pixel.size;
       if (pixel.mode !== 'free') {
@@ -4110,10 +4129,23 @@
     function paintPixelIndex(idx) {
       if (idx < 0 || idx >= pixel.cells.length) return;
       const value = pixel.eraser ? null : pixel.color;
-      if (pixel.cells[idx] === value) return;
-      pixel.cells[idx] = value;
-      const cell = pixelGridEl ? pixelGridEl.children[idx] : null;
-      if (cell) cell.style.background = value || '';
+      const n = pixel.size;
+      const targets = [idx];
+      if (pixel.symmetry) {
+        const r = Math.floor(idx / n);
+        const c = idx % n;
+        const mirror = r * n + (n - 1 - c);
+        if (mirror !== idx) targets.push(mirror);
+      }
+      let changed = false;
+      targets.forEach(i => {
+        if (pixel.cells[i] === value) return;
+        pixel.cells[i] = value;
+        const cell = pixelGridEl ? pixelGridEl.children[i] : null;
+        if (cell) cell.style.background = value || '';
+        changed = true;
+      });
+      if (!changed) return;
       updatePixelRatio();
       queuePixelSave();
     }
@@ -4255,6 +4287,13 @@
       let drawing = false;
       let active = null;
       let lastMid = null;
+      let mirrorActive = null;
+      let mirrorMid = null;
+
+      const pushStrokePoint = (stroke, pt) => {
+        if (stroke.p.length < 2400) stroke.p.push(pt);
+        else stroke.p[stroke.p.length - 1] = pt;
+      };
 
       const start = (clientX, clientY) => {
         const pt = freePointFrom(clientX, clientY);
@@ -4264,6 +4303,16 @@
         lastMid = pt;
         pixel.strokes.push(active);
         drawFreeDot(active, pt);
+        if (pixel.symmetry) {
+          const mpt = [1 - pt[0], pt[1]];
+          mirrorActive = { c: color, w: pixel.brush, p: [mpt] };
+          mirrorMid = mpt;
+          pixel.strokes.push(mirrorActive);
+          drawFreeDot(mirrorActive, mpt);
+        } else {
+          mirrorActive = null;
+          mirrorMid = null;
+        }
         drawing = true;
       };
 
@@ -4277,8 +4326,15 @@
         const newMid = [(last[0] + pt[0]) / 2, (last[1] + pt[1]) / 2];
         drawFreeCurveStep(active, lastMid, last, newMid);
         lastMid = newMid;
-        if (active.p.length < 2400) active.p.push(pt);
-        else active.p[active.p.length - 1] = pt;
+        pushStrokePoint(active, pt);
+        if (mirrorActive) {
+          const mpt = [1 - pt[0], pt[1]];
+          const mlast = mirrorActive.p[mirrorActive.p.length - 1];
+          const mnewMid = [(mlast[0] + mpt[0]) / 2, (mlast[1] + mpt[1]) / 2];
+          drawFreeCurveStep(mirrorActive, mirrorMid, mlast, mnewMid);
+          mirrorMid = mnewMid;
+          pushStrokePoint(mirrorActive, mpt);
+        }
       };
 
       const end = () => {
@@ -4286,6 +4342,8 @@
         drawing = false;
         active = null;
         lastMid = null;
+        mirrorActive = null;
+        mirrorMid = null;
         paintFreeCanvas();
         queuePixelSave();
       };
@@ -4471,6 +4529,21 @@
       pixelBtn.addEventListener('click', () => setPixelMenuOpen(pixelMenu.hidden));
       pixelModeWrap.append(pixelBtn, pixelMenu);
       modes.appendChild(pixelModeWrap);
+
+      const symBtn = document.createElement('button');
+      symBtn.type = 'button';
+      symBtn.className = 'pixel-btn' + (pixel.symmetry ? ' active' : '');
+      symBtn.textContent = '대칭';
+      symBtn.setAttribute('aria-pressed', pixel.symmetry ? 'true' : 'false');
+      symBtn.addEventListener('click', () => {
+        pixel.symmetry = !pixel.symmetry;
+        symBtn.classList.toggle('active', pixel.symmetry);
+        symBtn.setAttribute('aria-pressed', pixel.symmetry ? 'true' : 'false');
+        const guideEl = document.querySelector('.canvas-symmetry-guide');
+        if (guideEl) guideEl.hidden = !pixel.symmetry;
+        queuePixelSave();
+      });
+      modes.appendChild(symBtn);
       if (canvasMenuOutsideHandler) {
         document.removeEventListener('pointerdown', canvasMenuOutsideHandler);
         canvasMenuOutsideHandler = null;
@@ -4563,6 +4636,11 @@
         stage.appendChild(grid);
         pixelGridEl = grid;
       }
+      const symGuide = document.createElement('div');
+      symGuide.className = 'canvas-symmetry-guide';
+      symGuide.setAttribute('aria-hidden', 'true');
+      symGuide.hidden = !pixel.symmetry;
+      stage.appendChild(symGuide);
       wrap.appendChild(stage);
 
       const brushRow = document.createElement('div');
