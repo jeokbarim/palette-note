@@ -626,11 +626,6 @@
       cursor: pointer;
     }
 
-    .canvas-card-actions .canvas-del[data-armed="1"] {
-      border-color: var(--danger);
-      background: var(--danger);
-      color: #FFFFFF;
-    }
 
     .pixel-pick.temp {
       border: 1px dashed var(--text);
@@ -1468,12 +1463,12 @@
     }
 
     .settings-version {
-      margin: 8px 2px 0 0;
+      margin: 8px 0 0 2px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px;
       font-weight: 400;
       letter-spacing: 0.02em;
-      text-align: right;
+      text-align: left;
       color: #9a9aa2;
     }
 
@@ -1672,8 +1667,30 @@
       color: var(--text-muted);
     }
 
+    .delete-canvas-preview {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0 20px;
+    }
+
+    .delete-canvas-thumb {
+      width: 56px;
+      height: 56px;
+      display: block;
+      flex: 0 0 auto;
+      border: 1px solid var(--border);
+    }
+
+    .delete-canvas-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
     #tribarPickerBackdrop,
     #deleteColorBackdrop,
+    #deleteCanvasBackdrop,
     #nicknameModalBackdrop {
       z-index: 70;
     }
@@ -1948,7 +1965,7 @@
         <button type="button" class="btn-cancel" id="closeSettingsFooterBtn">닫기</button>
         <button type="button" class="btn-save" id="settingsLogoutBtn">로그아웃</button>
       </div>
-      <div class="settings-version" id="settingsVersion">v1.5.2</div>
+      <div class="settings-version" id="settingsVersion">v1.5.3</div>
     </div>
   </div>
 
@@ -2012,9 +2029,27 @@
     </div>
   </div>
 
+  <!-- Canvas Delete Confirm Modal -->
+  <div class="backdrop" id="deleteCanvasBackdrop" aria-hidden="true">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <h2>이 그림을 삭제하시겠습니까?</h2>
+        <button class="icon-btn" id="closeDeleteCanvasBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="delete-canvas-preview">
+        <canvas class="delete-canvas-thumb" id="deleteCanvasThumb" width="112" height="112"></canvas>
+        <span class="delete-canvas-meta" id="deleteCanvasMeta">무지 · 12/20</span>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-cancel" id="cancelDeleteCanvasBtn">취소</button>
+        <button type="button" class="btn-save" id="confirmDeleteCanvasBtn">삭제</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 노트 설정에 표시됩니다.
-    const APP_VERSION = 'v1.5.2';
+    const APP_VERSION = 'v1.5.3';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -2840,6 +2875,37 @@
       const color = getAllColors().find(x => x.id === id);
       if (!color) return;
       openDeleteColorModal(color);
+    });
+
+    const deleteCanvasBackdrop = document.getElementById('deleteCanvasBackdrop');
+    let pendingCanvasDeleteId = null;
+
+    function openDeleteCanvasModal(item) {
+      pendingCanvasDeleteId = item.id;
+      drawCanvasPreview(document.getElementById('deleteCanvasThumb'), item);
+      document.getElementById('deleteCanvasMeta').textContent = `${canvasModeLabel(item)} · ${canvasDateLabel(item.createdAt)}`;
+      deleteCanvasBackdrop.classList.add('open');
+      deleteCanvasBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeDeleteCanvasModal() {
+      pendingCanvasDeleteId = null;
+      deleteCanvasBackdrop.classList.remove('open');
+      deleteCanvasBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('closeDeleteCanvasBtn').addEventListener('click', closeDeleteCanvasModal);
+    document.getElementById('cancelDeleteCanvasBtn').addEventListener('click', closeDeleteCanvasModal);
+    deleteCanvasBackdrop.addEventListener('click', e => {
+      if (e.target === deleteCanvasBackdrop) closeDeleteCanvasModal();
+    });
+    document.getElementById('confirmDeleteCanvasBtn').addEventListener('click', () => {
+      const id = pendingCanvasDeleteId;
+      if (!id) return;
+      deleteCanvasItem(id);
+      closeDeleteCanvasModal();
+      renderCanvasGallery();
+      setPixelStatus('그림을 지웠어요.');
     });
 
     function openColorModal(c = null) {
@@ -3952,21 +4018,7 @@
       delBtn.type = 'button';
       delBtn.className = 'canvas-del';
       delBtn.textContent = '삭제';
-      delBtn.addEventListener('click', () => {
-        if (delBtn.dataset.armed === '1') {
-          deleteCanvasItem(item.id);
-          renderCanvasGallery();
-          setPixelStatus('그림을 지웠어요.');
-          return;
-        }
-        delBtn.dataset.armed = '1';
-        delBtn.textContent = '한 번 더';
-        setTimeout(() => {
-          if (!delBtn.isConnected) return;
-          delBtn.dataset.armed = '';
-          delBtn.textContent = '삭제';
-        }, 2600);
-      });
+      delBtn.addEventListener('click', () => openDeleteCanvasModal(item));
       actions.append(editBtn, dlBtn, delBtn);
 
       card.append(previewBtn, meta, actions);
@@ -4577,7 +4629,7 @@
       confirmBox.className = 'pixel-confirm';
       confirmBox.hidden = true;
       const confirmText = document.createElement('span');
-      confirmText.textContent = pixel.mode === 'free' ? '그린 그림을 모두 지울까요?' : '그린 도안을 모두 지울까요?';
+      confirmText.textContent = '캔버스를 비울까요?';
       const confirmBtns = document.createElement('div');
       confirmBtns.className = 'pixel-confirm-btns';
       const cancelBtn = document.createElement('button');
@@ -4587,7 +4639,7 @@
       const yesBtn = document.createElement('button');
       yesBtn.type = 'button';
       yesBtn.className = 'pixel-confirm-yes';
-      yesBtn.textContent = '지우기';
+      yesBtn.textContent = '비우기';
       yesBtn.addEventListener('click', () => {
         confirmBox.hidden = true;
         if (pixel.mode === 'free') {
