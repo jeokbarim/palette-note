@@ -693,7 +693,7 @@
 
     .canvas-card-actions {
       display: grid;
-      grid-template-columns: 1fr 1.7fr 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 5px;
     }
 
@@ -1424,6 +1424,14 @@
       }
     }
 
+    /* 색 수정·조합 추가/수정처럼 내용이 긴 편집 모달은 모바일 상단 여백을 조금 줄인다. */
+    @media (max-width: 679px) {
+      #colorModalBackdrop .sheet,
+      #modalBackdrop .sheet {
+        padding-top: 24px;
+      }
+    }
+
     .sheet-head {
       display: flex;
       justify-content: space-between;
@@ -1582,6 +1590,21 @@
     .btn-save {
       background: var(--text);
       color: var(--bg);
+    }
+
+    /* 색 수정 모달 하단 버튼 비율: [취소] [☆] [삭제] [저장] */
+    #colorModalBackdrop .sheet-footer #cancelColorModalBtn {
+      flex: 0 0 auto;
+      min-width: 72px;
+      padding: 11px 16px;
+    }
+
+    #colorModalBackdrop .sheet-footer #cModalStarBtn,
+    #colorModalBackdrop .sheet-footer #cModalDelBtn {
+      flex: 0 0 auto;
+      width: 56px;
+      min-width: 56px;
+      padding: 11px 0;
     }
 
     /* Note settings modal */
@@ -1949,8 +1972,8 @@
         </div>
         <div class="sheet-footer">
           <button type="button" class="btn-cancel" id="cancelColorModalBtn">취소</button>
-          <button type="button" class="btn-cancel" id="cModalStarBtn" style="flex:0 0 auto; padding:11px 14px;">☆</button>
-          <button type="button" class="btn-cancel" id="cModalDelBtn" style="flex:0 0 auto; padding:11px 14px; color:var(--danger); display:none;">삭제</button>
+          <button type="button" class="btn-cancel" id="cModalStarBtn">☆</button>
+          <button type="button" class="btn-cancel" id="cModalDelBtn" style="color:var(--danger); display:none;">삭제</button>
           <button type="submit" class="btn-save">저장</button>
         </div>
       </form>
@@ -4417,7 +4440,7 @@
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
       dlBtn.className = 'canvas-save-btn';
-      dlBtn.textContent = '그림 저장';
+      dlBtn.textContent = '저장';
       dlBtn.addEventListener('click', () => exportCanvasItem(item));
       const delBtn = document.createElement('button');
       delBtn.type = 'button';
