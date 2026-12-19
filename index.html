@@ -605,15 +605,16 @@
     }
 
     .canvas-card-actions {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1.7fr 1fr;
       gap: 5px;
     }
 
     .canvas-card-actions button {
-      flex: 0 0 auto;
+      width: 100%;
       min-width: 0;
       height: 28px;
-      padding: 0 7px;
+      padding: 0 2px;
       border: 1px solid var(--border);
       border-radius: 0;
       background: var(--surface);
@@ -623,10 +624,6 @@
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-    }
-
-    .canvas-card-actions .canvas-save-btn {
-      flex: 1 1 auto;
     }
 
     .canvas-card-actions .canvas-del[data-armed="1"] {
