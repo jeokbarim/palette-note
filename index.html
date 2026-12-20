@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>팔레트 노트</title>
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="팔레트 노트" />
@@ -62,6 +62,10 @@
     }
 
     .wrap {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      min-height: 100dvh;
       max-width: 920px;
       margin: 0 auto;
       padding: calc(14px + env(safe-area-inset-top)) 14px calc(88px + env(safe-area-inset-bottom));
@@ -542,6 +546,28 @@
       flex-shrink: 0;
     }
 
+    /* 캔버스 이전으로 / 다시 (곡선 화살표) 버튼 */
+    .canvas-tools .canvas-history-btn {
+      width: 32px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+
+    .canvas-history-btn svg {
+      display: block;
+      width: 18px;
+      height: 18px;
+    }
+
+    .canvas-history-btn:disabled {
+      opacity: 0.3;
+      color: var(--text-muted);
+      cursor: default;
+    }
+
     /* 좁은 화면(360~390px)에서도 툴바 5버튼이 한 줄에 들어가도록 간격을 줄인다. */
     @media (max-width: 400px) {
       .canvas-tools,
@@ -556,6 +582,16 @@
 
       .canvas-tools .pixel-btn {
         padding: 0 9px;
+      }
+
+      .canvas-tools .canvas-history-btn {
+        width: 28px;
+        padding: 0;
+      }
+
+      .canvas-tools .canvas-history-btn svg {
+        width: 16px;
+        height: 16px;
       }
 
       .canvas-brush-row {
@@ -1100,6 +1136,13 @@
       gap: 8px;
     }
 
+    /* PC 화면(760px 이상)에서는 코드 탭 색 카드를 3열로 보여 준다. */
+    @media (min-width: 760px) {
+      .color-stack {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
     .color-block-row {
       width: 100%;
       height: 54px;
@@ -1525,6 +1568,8 @@
       margin: 0;
       font-size: 17px;
       font-weight: 700;
+      color: #111111;
+      opacity: 1;
     }
 
     .sheet-head .icon-btn {
@@ -1707,15 +1752,30 @@
       white-space: nowrap;
     }
 
-    .settings-version {
-      margin: 0 0 10px 2px;
+    /* 노트 설정 제목을 조금 왼쪽으로 */
+    .settings-head-title {
+      margin-left: -6px;
+    }
+
+    /* 앱 맨 아래 푸터 버전 */
+    .app-footer {
+      margin-top: auto;
+      padding-top: 36px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
       font-weight: 400;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       line-height: 1.3;
-      text-align: left;
+      text-align: center;
       color: #9a9aa2;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .app-footer {
+        color: #62626B;
+      }
     }
 
     .settings-sheet {
@@ -1966,6 +2026,12 @@
     #nicknameModalBackdrop {
       z-index: 70;
     }
+    /* iOS Safari 입력 자동 확대 방지: 모든 입력 요소 글자를 16px 이상으로 */
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
   </style>
 </head>
 <body>
@@ -1980,10 +2046,10 @@
       <button type="button" class="sync-btn" id="syncBtn">로그인</button>
     </header>
 
-    <div class="main-tabs" id="mainTabs">
-      <button class="main-tab active" data-tab="colors">코드</button>
-      <button class="main-tab" data-tab="combos">팔레트</button>
-      <button class="main-tab" data-tab="pixel">캔버스</button>
+    <div class="main-tabs" id="mainTabs" role="tablist" aria-label="노트 구역">
+      <button class="main-tab active" id="tabColors" data-tab="colors" role="tab" aria-selected="true" aria-controls="contentArea" tabindex="0">코드</button>
+      <button class="main-tab" id="tabCombos" data-tab="combos" role="tab" aria-selected="false" aria-controls="contentArea" tabindex="-1">팔레트</button>
+      <button class="main-tab" id="tabPixel" data-tab="pixel" role="tab" aria-selected="false" aria-controls="contentArea" tabindex="-1">캔버스</button>
     </div>
 
     <div class="search-row">
@@ -1992,9 +2058,9 @@
           <circle cx="11" cy="11" r="7"></circle>
           <path d="m20 20-3.5-3.5"></path>
         </svg>
-        <input type="text" id="searchInput" placeholder="" />
+        <input type="text" id="searchInput" placeholder="색 코드 · 메모 검색" aria-label="색 코드 · 메모 검색" />
       </div>
-      <button class="btn-sort" id="sortBtn" type="button">내 순서</button>
+      <button class="btn-sort" id="sortBtn" type="button">기본순</button>
       <button class="btn-star-filter" id="starFilterBtn">★</button>
       <label class="btn-add" id="openPhotoBtn" for="photoInput" role="button" tabindex="0" aria-label="사진에서 색 뽑기" title="사진에서 색 뽑기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" width="19" height="19" aria-hidden="true">
@@ -2017,7 +2083,11 @@
       <button type="button" class="btn-add" id="useHexBtn" style="padding:7px 11px; font-size:12.5px;">+ 저장</button>
     </div>
 
-    <div id="contentArea"></div>
+    <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
+
+    <footer class="app-footer" aria-label="앱 버전">
+      <span id="appVersion">v1.5.8</span>
+    </footer>
   </div>
 
   <!-- Single Color Modal -->
@@ -2192,7 +2262,6 @@
     <div class="sheet settings-sheet" role="dialog" aria-modal="true">
       <div class="sheet-head settings-head" style="margin-bottom:0;">
         <div class="settings-head-title">
-          <div class="settings-version" id="settingsVersion">v1.5.7</div>
           <h2>노트 설정</h2>
         </div>
         <button class="icon-btn" id="closeSettingsBtn" aria-label="닫기">✕</button>
@@ -2330,8 +2399,8 @@
   </div>
 
   <script>
-    // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 노트 설정에 표시됩니다.
-    const APP_VERSION = 'v1.5.7';
+    // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
+    const APP_VERSION = 'v1.5.8';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -2557,6 +2626,8 @@
     const SVG_STAR_FULL = `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.7 12 17.6 6.2 20.7 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>`;
     const SVG_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
     const SVG_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>`;
+    const SVG_UNDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
+    const SVG_REDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>`;
 
     let activeTab = 'colors';
     let starOnly = false;
@@ -2565,7 +2636,7 @@
     let currentPhotoData = '';
 
     const SORT_MODES = ['custom', 'hue', 'light'];
-    const SORT_LABELS = { custom: '내 순서', hue: '색감순', light: '명도순' };
+    const SORT_LABELS = { custom: '기본순', hue: '색감순', light: '명도순' };
     const SORT_KEY = 'palette_sort_mode_v1';
     let sortMode = 'custom';
     try {
@@ -2629,6 +2700,15 @@
       const qNoHash = q.replace(/^#/, '');
       updateHexPreview(searchQuery);
 
+      const searchInputNow = document.getElementById('searchInput');
+      if (searchInputNow) {
+        const searchLabel = activeTab === 'combos' ? '조합 이름 · 메모 검색' : '색 코드 · 메모 검색';
+        searchInputNow.placeholder = searchLabel;
+        searchInputNow.setAttribute('aria-label', searchLabel);
+      }
+      const activeTabBtn = document.querySelector('.main-tab.active');
+      if (activeTabBtn && contentArea) contentArea.setAttribute('aria-labelledby', activeTabBtn.id);
+
       if (activeTab === 'colors') {
         openAddBtn.textContent = '+';
         openAddBtn.setAttribute('aria-label', '새 색 추가');
@@ -2683,6 +2763,16 @@
         row.dataset.id = c.id;
         row.style.background = c.hex;
         row.style.color = contrastTextColor(c.hex);
+        row.setAttribute('role', 'button');
+        row.setAttribute('tabindex', '0');
+        const colorName = (c.memo || c.name || '').trim();
+        row.setAttribute('aria-label', `${c.hex.toLowerCase()}${colorName ? ' ' + colorName : ''} 색 수정`);
+        row.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            openColorModal(c);
+          }
+        });
 
         const hexEl = document.createElement('span');
         hexEl.className = 'color-block-hex';
@@ -2961,13 +3051,38 @@
     }
 
     // Tab switching
-    document.getElementById('mainTabs').addEventListener('click', e => {
-      const btn = e.target.closest('.main-tab');
+    function activateMainTab(btn, focusTab = false) {
       if (!btn) return;
       activeTab = btn.dataset.tab;
       pendingDeleteId = null;
-      document.querySelectorAll('.main-tab').forEach(t => t.classList.toggle('active', t === btn));
+      document.querySelectorAll('.main-tab').forEach(t => {
+        const on = t === btn;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+      });
+      if (focusTab) btn.focus();
       render();
+    }
+
+    document.getElementById('mainTabs').addEventListener('click', e => {
+      const btn = e.target.closest('.main-tab');
+      if (!btn) return;
+      activateMainTab(btn);
+    });
+
+    document.getElementById('mainTabs').addEventListener('keydown', e => {
+      const tabs = Array.from(document.querySelectorAll('.main-tab'));
+      const current = tabs.indexOf(document.activeElement);
+      if (current < 0) return;
+      let next = -1;
+      if (e.key === 'ArrowRight') next = (current + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (current - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next < 0) return;
+      e.preventDefault();
+      activateMainTab(tabs[next], true);
     });
 
     document.getElementById('starFilterBtn').addEventListener('click', e => {
@@ -3633,8 +3748,8 @@
     const DEFAULT_TRIBAR = ['#7a227a', '#fffabc', '#0c3d4b'];
     const TRIBAR_CACHE_KEY = 'palette_tribar_v1';
     const settingsBackdrop = document.getElementById('settingsModalBackdrop');
-    const settingsVersionEl = document.getElementById('settingsVersion');
-    if (settingsVersionEl) settingsVersionEl.textContent = APP_VERSION;
+    const appVersionEl = document.getElementById('appVersion');
+    if (appVersionEl) appVersionEl.textContent = APP_VERSION;
     const nicknameBackdrop = document.getElementById('nicknameModalBackdrop');
     const tribarPickerBackdrop = document.getElementById('tribarPickerBackdrop');
     const tribarColorInput = document.getElementById('tribarColorInput');
@@ -4038,12 +4153,14 @@
         if (!raw) return false;
         const size = PIXEL_SIZES.includes(raw.size) ? raw.size : 12;
         pixel.size = size;
-        pixel.cells = normalizePixelCells(raw.cells, size);
+        // 저장하지 않은 미완성 그림(cells·strokes)은 페이지를 새로 열 때마다 깨끗이 비운다.
+        // 저장한 그림 보관함과 브러시·굵기·모드 설정만 이어 간다.
+        pixel.cells = normalizePixelCells(null, size);
+        pixel.strokes = [];
         pixel.color = normalizeHex(raw.color || '') || '';
         pixel.eraser = Boolean(raw.eraser);
         pixel.brush = normalizePixelBrush(raw.brush);
         pixel.brushType = normalizeBrushType(raw.brushType);
-        pixel.strokes = normalizeCanvasStrokes(raw.strokes);
         pixel.symmetry = Boolean(raw.symmetry);
         if (raw.mode === 'free') pixel.mode = 'free';
         else if (PIXEL_SIZES.includes(Number(raw.mode))) pixel.mode = Number(raw.mode);
@@ -4056,15 +4173,17 @@
     }
 
     function pixelSnapshot() {
+      // 저장하지 않은 그림은 저장·동기화하지 않는다(빈 캔버스 상태만 기록).
+      const emptyCells = new Array(pixel.size * pixel.size).fill(null);
       return {
         mode: pixel.mode,
         size: pixel.size,
-        cells: pixel.cells.slice(),
+        cells: emptyCells,
         color: pixel.color || '',
         eraser: Boolean(pixel.eraser),
         brush: pixel.brush,
         brushType: normalizeBrushType(pixel.brushType),
-        strokes: pixel.strokes,
+        strokes: [],
         symmetry: Boolean(pixel.symmetry),
         updatedAt: pixel.updatedAt
       };
@@ -4116,24 +4235,108 @@
       savePixelNow();
     }
 
-    // 로그인한 기기에서 그린 그림이 더 최신이면 그쪽을 따른다.
+    // --- 캔버스 이전으로 · 다시 ---
+    const CANVAS_HISTORY_LIMIT = 60;
+    const freeHistory = { stack: [[]], index: 0 };
+    const cellHistory = { stack: [], index: 0 };
+    let canvasUndoBtn = null;
+    let canvasRedoBtn = null;
+
+    function syncHistoryButtons() {
+      const history = pixel.mode === 'free' ? freeHistory : cellHistory;
+      if (canvasUndoBtn) canvasUndoBtn.disabled = !(history.index > 0);
+      if (canvasRedoBtn) canvasRedoBtn.disabled = !(history.index < history.stack.length - 1);
+    }
+
+    function resetFreeHistory() {
+      freeHistory.stack = [pixel.strokes.slice()];
+      freeHistory.index = 0;
+      syncHistoryButtons();
+    }
+
+    function resetCellHistory() {
+      cellHistory.stack = [Array.isArray(pixel.cells) ? pixel.cells.slice() : []];
+      cellHistory.index = 0;
+      syncHistoryButtons();
+    }
+
+    function resetCanvasHistory() {
+      resetFreeHistory();
+      resetCellHistory();
+    }
+
+    function pushHistorySnapshot(history, snapshot) {
+      const current = history.stack[history.index];
+      if (current && current.length === snapshot.length && current.every((v, i) => v === snapshot[i])) return;
+      history.stack = history.stack.slice(0, history.index + 1);
+      history.stack.push(snapshot);
+      if (history.stack.length > CANVAS_HISTORY_LIMIT + 1) history.stack.shift();
+      history.index = history.stack.length - 1;
+      syncHistoryButtons();
+    }
+
+    function pushFreeHistory() {
+      pushHistorySnapshot(freeHistory, pixel.strokes.slice());
+    }
+
+    function pushCellHistory() {
+      pushHistorySnapshot(cellHistory, (pixel.cells || []).slice());
+    }
+
+    function stepCanvasHistory(direction) {
+      if (pixel.mode === 'free') {
+        const next = freeHistory.index + direction;
+        if (next < 0 || next >= freeHistory.stack.length) return;
+        freeHistory.index = next;
+        pixel.strokes = freeHistory.stack[next].slice();
+        if (freeCanvas && freeCanvas.isConnected) paintFreeCanvas();
+        else { renderPixelTab(); return; }
+      } else {
+        const next = cellHistory.index + direction;
+        if (next < 0 || next >= cellHistory.stack.length) return;
+        cellHistory.index = next;
+        pixel.cells = cellHistory.stack[next].slice();
+        if (pixelGridEl && pixelGridEl.children.length === pixel.cells.length) {
+          pixel.cells.forEach((v, i) => {
+            const cell = pixelGridEl.children[i];
+            if (cell) cell.style.background = v || '';
+          });
+          updatePixelRatio();
+        } else {
+          renderPixelTab();
+          return;
+        }
+      }
+      flushPixelSave();
+      syncHistoryButtons();
+    }
+
+    // 로그인한 기기에서 설정이 더 최신이면 그쪽을 따른다.
+    // 저장하지 않은 그림(cells·strokes)은 기기 사이에 옮기지 않는다.
     function applyRemotePixel(remote) {
       if (!remote || !PIXEL_SIZES.includes(remote.size)) return;
-      if (!Array.isArray(remote.cells) || remote.cells.length !== remote.size * remote.size) return;
       const stamp = Number(remote.updatedAt) || 0;
       const localStamp = Number(pixel.updatedAt) || 0;
       if (!stamp || stamp <= localStamp) return;
-      if (PIXEL_SIZES.includes(remote.size)) {
-        pixel.size = remote.size;
-        pixel.cells = normalizePixelCells(remote.cells, remote.size);
-      }
-      if (remote.mode === 'free') pixel.mode = 'free';
-      else if (PIXEL_SIZES.includes(Number(remote.mode))) pixel.mode = Number(remote.mode);
-      pixel.strokes = normalizeCanvasStrokes(remote.strokes);
       if (remote.brush !== null && remote.brush !== undefined && remote.brush !== '') pixel.brush = normalizePixelBrush(remote.brush);
       if (remote.brushType) pixel.brushType = normalizeBrushType(remote.brushType);
+      if (remote.symmetry !== undefined) pixel.symmetry = Boolean(remote.symmetry);
       const color = normalizeHex(remote.color || '');
       if (color) pixel.color = color;
+      const hasDrawing = pixel.mode === 'free'
+        ? pixel.strokes.length > 0
+        : (Array.isArray(pixel.cells) && pixel.cells.some(Boolean));
+      if (!hasDrawing) {
+        if (remote.mode === 'free') {
+          pixel.mode = 'free';
+        } else if (PIXEL_SIZES.includes(Number(remote.mode))) {
+          pixel.mode = Number(remote.mode);
+          pixel.size = PIXEL_SIZES.includes(remote.size) ? remote.size : pixel.size;
+          pixel.cells = normalizePixelCells(null, pixel.size);
+          pixel.strokes = [];
+        }
+        resetCanvasHistory();
+      }
       pixel.updatedAt = stamp;
       writePixelCache(pixelSnapshot());
       if (activeTab === 'pixel') renderPixelTab();
@@ -4662,10 +4865,7 @@
     function saveCanvasToGallery() {
       ensurePixelGrid();
       const item = currentCanvasItem();
-      if (!item) {
-        setPixelStatus(pixel.mode === 'free' ? '아직 그린 그림이 없어요.' : '아직 칠한 칸이 없어요.');
-        return false;
-      }
+      if (!item) return false;
       saveCanvasItem(item);
       editingCanvasId = item.id;
       editingCanvasCreatedAt = item.createdAt;
@@ -4681,11 +4881,13 @@
       if (item.mode === 'free') {
         pixel.mode = 'free';
         pixel.strokes = normalizeCanvasStrokes(item.strokes);
+        resetFreeHistory();
       } else {
         const n = PIXEL_SIZES.includes(Number(item.size)) ? Number(item.size) : 12;
         pixel.mode = n;
         pixel.size = n;
         pixel.cells = normalizePixelCells(item.cells, n);
+        resetCellHistory();
       }
       pixel.eraser = false;
       renderPixelTab();
@@ -4756,12 +4958,10 @@
       if (!box) return;
       const counts = new Map();
       let total = 0;
-      let emptyText = '아직 칠한 칸이 없어요. 칸을 눌러 도안을 그려 보세요.';
       if (pixel.mode === 'free') {
         const res = freeStrokeRatioCounts();
         res.counts.forEach((n, hex) => counts.set(hex, n));
         total = res.total;
-        emptyText = '아직 그린 그림이 없어요. 위에서 선을 그려 보세요.';
       } else {
         pixel.cells.forEach(v => {
           if (!v) return;
@@ -4776,13 +4976,7 @@
       title.textContent = '배색 비율';
       box.appendChild(title);
 
-      if (total === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'pixel-ratio-empty';
-        empty.textContent = emptyText;
-        box.appendChild(empty);
-        return;
-      }
+      if (total === 0) return;
 
       const entries = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
       const percentages = entries.map(([hex, n]) => [hex, Math.round((n / total) * 100)]);
@@ -4899,6 +5093,7 @@
         strokeOn = false;
         mouseOn = false;
         lastIdx = -1;
+        pushCellHistory();
         flushPixelSave();
       };
       grid.addEventListener('touchend', endStroke);
@@ -5085,6 +5280,7 @@
         mirrorActive = null;
         cancelRepaint();
         paintFreeCanvas();
+        pushFreeHistory();
         queuePixelSave();
       };
 
@@ -5198,6 +5394,7 @@
         if (pixel.size !== n) {
           pixel.cells = resizePixelCells(pixel.cells, pixel.size, n);
           pixel.size = n;
+          resetCellHistory();
         }
         pixel.mode = n;
       } else {
@@ -5312,6 +5509,24 @@
 
       const actions = document.createElement('div');
       actions.className = 'canvas-actions';
+      const undoBtn = document.createElement('button');
+      undoBtn.type = 'button';
+      undoBtn.className = 'pixel-btn canvas-history-btn';
+      undoBtn.id = 'canvasUndoBtn';
+      undoBtn.innerHTML = SVG_UNDO;
+      undoBtn.setAttribute('aria-label', '이전으로');
+      undoBtn.title = '이전으로';
+      undoBtn.addEventListener('click', () => stepCanvasHistory(-1));
+      const redoBtn = document.createElement('button');
+      redoBtn.type = 'button';
+      redoBtn.className = 'pixel-btn canvas-history-btn';
+      redoBtn.id = 'canvasRedoBtn';
+      redoBtn.innerHTML = SVG_REDO;
+      redoBtn.setAttribute('aria-label', '다시');
+      redoBtn.title = '다시';
+      redoBtn.addEventListener('click', () => stepCanvasHistory(1));
+      canvasUndoBtn = undoBtn;
+      canvasRedoBtn = redoBtn;
       const clearBtn = document.createElement('button');
       clearBtn.type = 'button';
       clearBtn.className = 'pixel-btn';
@@ -5328,7 +5543,7 @@
           saveBtn.classList.remove('active');
         }, 1000);
       });
-      actions.append(clearBtn, saveBtn);
+      actions.append(undoBtn, redoBtn, clearBtn, saveBtn);
       tools.appendChild(actions);
       wrap.appendChild(tools);
 
@@ -5354,12 +5569,14 @@
         editingCanvasCreatedAt = null;
         if (pixel.mode === 'free') {
           pixel.strokes = [];
+          pushFreeHistory();
           paintFreeCanvas();
           updatePixelRatio();
           flushPixelSave();
           setPixelStatus('그림을 비웠어요.');
         } else {
           pixel.cells = new Array(pixel.size * pixel.size).fill(null);
+          pushCellHistory();
           renderPixelTab();
           flushPixelSave();
           setPixelStatus('도안을 비웠어요.');
@@ -5555,6 +5772,7 @@
       syncEraserButton();
       renderCanvasPicks();
       renderCanvasGallery();
+      syncHistoryButtons();
     }
 
     document.getElementById('cancelColorModalBtn').addEventListener('click', () => { pendingCanvasColorPick = false; });
@@ -5573,6 +5791,7 @@
     ensureSeed();
     loadPixelCache();
     ensurePixelGrid();
+    resetCanvasHistory();
     render();
     window.__pnRender = render;
     window.__pnGetAllColors = getAllColors;
