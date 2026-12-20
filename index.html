@@ -2721,6 +2721,302 @@
       }
     }
 
+    /* v1.5.19: HEX 원탭 복사 · 조합 엽서 PNG · 관련 조합 · 톤 조절 · 휴지통 */
+    .color-block-hex {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .color-block-hex.copied {
+      font-family: 'ChosunIlboMyungjo', 'Pretendard', serif;
+      font-weight: 600;
+    }
+
+    .hex-pill {
+      position: relative;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .hex-pill::after {
+      content: '';
+      position: absolute;
+      inset: -10px -6px;
+    }
+
+    .hex-pill.copied {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .swatch-strip {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .swatch-strip:active {
+      opacity: 0.92;
+    }
+
+    .card.card-highlight {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* 색 수정 모달 아래 '이 색이 들어간 조합' */
+    .related-combos {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .related-combos[hidden] {
+      display: none;
+    }
+
+    .related-combos-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .related-combos-empty {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      padding: 4px 0 2px;
+    }
+
+    .related-combo-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .related-combo-row + .related-combo-row {
+      border-top: none;
+    }
+
+    .related-combo-row:active {
+      background: var(--surface-soft);
+    }
+
+    .related-combo-swatches {
+      display: flex;
+      flex: 0 0 auto;
+    }
+
+    .related-combo-swatches span {
+      width: 14px;
+      height: 22px;
+      display: block;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .related-combo-swatches span + span {
+      margin-left: -1px;
+    }
+
+    .related-combo-name {
+      flex: 1;
+      min-width: 0;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .related-combo-go {
+      flex: 0 0 auto;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dup-color-msg {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .dup-color-msg[hidden] {
+      display: none;
+    }
+
+    /* 조합 톤·명도 조절 창 */
+    #toneModalBackdrop .sheet {
+      padding-top: 24px;
+    }
+
+    .tone-blocks {
+      border: 1px solid var(--border);
+      border-radius: 0;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .tone-block {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      border-top: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .tone-block:first-child {
+      border-top: none;
+    }
+
+    .tone-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .tone-slider-label {
+      flex: 0 0 136px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .tone-slider {
+      flex: 1 1 auto;
+      min-width: 0;
+      accent-color: var(--text);
+    }
+
+    #toneModalBackdrop .tone-new-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--text) !important;
+    }
+
+    /* 휴지통 */
+    .trash-panel {
+      margin-top: 10px;
+    }
+
+    .trash-panel[hidden] {
+      display: none;
+    }
+
+    .trash-hint {
+      margin: 0 0 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .trash-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .trash-empty {
+      padding: 14px 10px;
+      border: 1px dashed var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .trash-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .trash-item-preview {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 28px;
+      display: flex;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .trash-item-preview span {
+      flex: 1;
+      min-width: 0;
+      display: block;
+    }
+
+    .trash-item-preview canvas {
+      width: 34px;
+      height: 28px;
+      display: block;
+    }
+
+    .trash-item-info {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .trash-item-name {
+      font-size: 12.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .trash-item-kind {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .trash-restore-btn {
+      flex: 0 0 auto;
+      height: 30px;
+      min-height: 0;
+      padding: 0 9px;
+      font-size: 11.5px;
+    }
+
+    .trash-actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 10px;
+    }
+
+    .trash-actions .btn-ghost {
+      min-height: 32px;
+      font-size: 12px;
+      color: var(--danger);
+    }
+
+    .trash-actions .btn-ghost:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .trash-status {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
     /* iOS Safari 입력 자동 확대 방지: 모든 입력 요소 글자를 16px 이상으로 */
     input,
     textarea,
@@ -2792,7 +3088,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.18</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.19</span>
     </footer>
   </div>
 
@@ -2834,6 +3130,11 @@
         <div class="field canvas-save-toggle" id="cSaveToggleWrap" hidden>
           <label><input type="checkbox" id="cSaveToColors" /> 내 색에도 저장</label>
         </div>
+        <div class="related-combos" id="relatedCombosSection" hidden>
+          <div class="related-combos-title">이 색이 들어간 조합 (<span id="relatedComboCount">0</span>)</div>
+          <div id="relatedComboList"></div>
+        </div>
+        <div class="dup-color-msg" id="dupColorMsg" role="alert" hidden>이미 저장되어 있는 색입니다.</div>
         <div class="sheet-footer">
           <button type="button" class="btn-cancel" id="cancelColorModalBtn">취소</button>
           <button type="button" class="btn-cancel" id="cModalStarBtn">☆</button>
@@ -2889,6 +3190,7 @@
           </div>
         </div>
         <div class="sheet-footer">
+          <button type="button" class="btn-cancel" id="duplicateModalBtn" hidden>복제</button>
           <button type="button" class="btn-cancel" id="cancelModalBtn">취소</button>
           <button type="submit" class="btn-save">저장</button>
         </div>
@@ -2928,6 +3230,7 @@
         <input type="text" id="photoMemo" placeholder="" />
       </div>
       <input type="file" accept="image/*" id="photoInput" hidden />
+      <div class="dup-color-msg" id="photoDupMsg" role="alert" hidden>이미 저장되어 있는 색입니다.</div>
       <div class="sheet-footer">
         <button type="button" class="btn-cancel" id="cancelPhotoModalBtn">취소</button>
         <button type="button" class="btn-save" id="savePhotoColorBtn">저장</button>
@@ -3012,6 +3315,23 @@
 
       <hr class="settings-divider" />
 
+      <div class="settings-section">
+        <button type="button" class="settings-accordion" id="trashToggleBtn" aria-expanded="false">
+          <span>휴지통 (<span id="trashCount">0</span>)</span>
+          <svg class="acc-arrow" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5 7.5 6 4 9.5" /></svg>
+        </button>
+        <div class="trash-panel" id="trashPanel" hidden>
+          <p class="trash-hint">지운 색·조합·그림을 여기서 복구하거나 비울 수 있어요.</p>
+          <div class="trash-list" id="trashList"></div>
+          <div class="trash-actions">
+            <button type="button" class="btn-ghost" id="emptyTrashBtn">비우기</button>
+          </div>
+          <div class="trash-status" id="trashStatus"></div>
+        </div>
+      </div>
+
+      <hr class="settings-divider" />
+
       <div class="sheet-footer">
         <button type="button" class="btn-cancel" id="closeSettingsFooterBtn">닫기</button>
         <button type="button" class="btn-save" id="settingsLogoutBtn">로그아웃</button>
@@ -3057,6 +3377,31 @@
       </div>
       <div class="sheet-footer">
         <button type="button" class="btn-cancel" id="doneTribarPickerBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Combo Tone Adjust Modal -->
+  <div class="backdrop" id="toneModalBackdrop" aria-hidden="true">
+    <div class="sheet tone-sheet" role="dialog" aria-modal="true" aria-labelledby="toneModalTitle">
+      <div class="sheet-head">
+        <h2 id="toneModalTitle">조합 · 톤 조절</h2>
+        <button class="icon-btn" id="closeToneModalBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="tone-blocks" id="toneBlocks"></div>
+      <div class="field">
+        <div class="tone-slider-row">
+          <span class="tone-slider-label">명도 (밝게 / 어둡게)</span>
+          <input type="range" class="tone-slider" id="toneLightSlider" min="-100" max="100" step="1" value="0" aria-label="명도 조절" />
+        </div>
+        <div class="tone-slider-row">
+          <span class="tone-slider-label">채도 (선명 / 톤다운)</span>
+          <input type="range" class="tone-slider" id="toneSatSlider" min="-100" max="100" step="1" value="0" aria-label="채도 조절" />
+        </div>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-cancel tone-new-btn" id="toneSaveNewBtn">새 조합으로 저장</button>
+        <button type="button" class="btn-save" id="toneApplyBtn">기존 조합에 적용</button>
       </div>
     </div>
   </div>
@@ -3130,7 +3475,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.18';
+    const APP_VERSION = 'v1.5.19';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -3138,6 +3483,8 @@
     const COLOR_SEED_KEY = 'color_seeded_v1';
     const TOMBSTONE_PREFIX = 'palette_tombstone_';
     const STORAGE_FULL_MESSAGE = '저장 공간이 가득 찼어요. 오래된 사진이나 그림을 정리해 주세요.';
+    const TRASH_KEY = 'palette_trash';
+    const TRASH_LIMIT = 30;
 
     // 첫 접속(localStorage가 비어 있을 때) 자동으로 채워 넣는 기본 값.
     // 미니앱에 저장돼 있던 최신 13개 값(색 9개 + 조합 4개)과 같습니다.
@@ -3295,6 +3642,12 @@
     }
 
     function deleteItem(id, fromSync = false) {
+      if (!fromSync) {
+        try {
+          const raw = localStorage.getItem(ITEM_PREFIX + id);
+          if (raw) moveToTrash('combo', JSON.parse(raw));
+        } catch (_) {}
+      }
       localStorage.removeItem(ITEM_PREFIX + id);
       if (!fromSync) {
         const deletedAt = writeTombstone(id);
@@ -3313,11 +3666,151 @@
     }
 
     function deleteColor(id, fromSync = false) {
+      if (!fromSync) {
+        try {
+          const raw = localStorage.getItem(COLOR_PREFIX + id);
+          if (raw) moveToTrash('color', JSON.parse(raw));
+        } catch (_) {}
+      }
       localStorage.removeItem(COLOR_PREFIX + id);
       if (!fromSync) {
         const deletedAt = writeTombstone(id);
         if (window.__pnPushDoc) window.__pnPushDoc('pn_c_' + id, 'palette_color', null, true, deletedAt);
       }
+    }
+
+    // --- 휴지통 (최근 삭제 30개까지 보관 후 복구/비우기) ---
+    function readTrash() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(TRASH_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed.filter(e => e && e.kind && e.item && e.item.id) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeTrash(list) {
+      let out = list.slice(0, TRASH_LIMIT);
+      while (out.length) {
+        if (writeLocal(TRASH_KEY, JSON.stringify(out))) return true;
+        out = out.slice(0, out.length - 1);
+      }
+      try { localStorage.removeItem(TRASH_KEY); } catch (_) {}
+      return false;
+    }
+
+    function moveToTrash(kind, item) {
+      if (!item || !item.id) return;
+      const list = readTrash().filter(e => !(e.kind === kind && e.item && e.item.id === item.id));
+      list.unshift({ kind, deletedAt: Date.now(), item: JSON.parse(JSON.stringify(item)) });
+      writeTrash(list);
+      if (typeof renderTrashPanel === 'function') renderTrashPanel();
+    }
+
+    function removeTrashEntry(entry) {
+      if (!entry) return;
+      const list = readTrash().filter(e => !(e.kind === entry.kind && e.deletedAt === entry.deletedAt && e.item && entry.item && e.item.id === entry.item.id));
+      writeTrash(list);
+    }
+
+    function emptyTrashAll() {
+      try { localStorage.removeItem(TRASH_KEY); } catch (_) {}
+    }
+
+    function restoreTrashEntry(entry) {
+      if (!entry || !entry.item || !entry.item.id) {
+        removeTrashEntry(entry);
+        renderTrashPanel();
+        return;
+      }
+      let ok = false;
+      if (entry.kind === 'color') ok = saveColor(entry.item);
+      else if (entry.kind === 'combo') ok = saveItem(entry.item);
+      else if (entry.kind === 'canvas') ok = saveCanvasItem(entry.item);
+      if (!ok) {
+        showShareToast('복구하지 못했어요. 저장 공간을 확인해 주세요.');
+        return;
+      }
+      removeTrashEntry(entry);
+      render();
+      renderTrashPanel();
+      showShareToast('복구했어요 ✓');
+    }
+
+    function trashKindLabel(entry) {
+      if (entry.kind === 'color') return '색';
+      if (entry.kind === 'combo') return '조합';
+      return '그림';
+    }
+
+    function renderTrashPanel() {
+      const listEl = document.getElementById('trashList');
+      const countEl = document.getElementById('trashCount');
+      const statusEl = document.getElementById('trashStatus');
+      const emptyBtn = document.getElementById('emptyTrashBtn');
+      const list = readTrash();
+      if (countEl) countEl.textContent = String(list.length);
+      if (emptyBtn) emptyBtn.disabled = list.length === 0;
+      if (!listEl) return;
+      listEl.innerHTML = '';
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'trash-empty';
+        empty.textContent = '휴지통이 비어 있어요.';
+        listEl.appendChild(empty);
+        return;
+      }
+      list.forEach(entry => {
+        const item = entry.item || {};
+        const row = document.createElement('div');
+        row.className = 'trash-item';
+        const preview = document.createElement('div');
+        preview.className = 'trash-item-preview';
+        if (entry.kind === 'color') {
+          const span = document.createElement('span');
+          span.style.background = normalizeHex(item.hex) || '#cccccc';
+          preview.appendChild(span);
+        } else if (entry.kind === 'combo') {
+          const cols = (Array.isArray(item.colors) && item.colors.length ? item.colors : ['#ebd8f2']).slice(0, 4);
+          cols.forEach(hex => {
+            const span = document.createElement('span');
+            span.style.background = normalizeHex(hex) || '#cccccc';
+            preview.appendChild(span);
+          });
+        } else {
+          const cv = document.createElement('canvas');
+          cv.width = 68;
+          cv.height = 56;
+          try { drawCanvasPreview(cv, item); } catch (_) {}
+          preview.appendChild(cv);
+        }
+        const info = document.createElement('div');
+        info.className = 'trash-item-info';
+        const name = document.createElement('div');
+        name.className = 'trash-item-name';
+        if (entry.kind === 'color') {
+          const memo = item.memo || item.name || '';
+          name.textContent = `${(normalizeHex(item.hex) || '#')}${memo ? ' · ' + memo : ''}`;
+        } else if (entry.kind === 'combo') {
+          name.textContent = item.title || '이름 없는 조합';
+        } else {
+          name.textContent = item.name ? `그림 · ${item.name}` : '그림';
+        }
+        const kind = document.createElement('div');
+        kind.className = 'trash-item-kind';
+        if (entry.kind === 'combo') kind.textContent = `조합 · 색 ${(item.colors || []).length}개`;
+        else if (entry.kind === 'canvas') kind.textContent = `그림 · ${typeof canvasModeLabel === 'function' ? canvasModeLabel(item) : ''}`;
+        else kind.textContent = '색';
+        info.append(name, kind);
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.className = 'btn-ghost trash-restore-btn';
+        restoreBtn.textContent = '복구';
+        restoreBtn.addEventListener('click', () => restoreTrashEntry(entry));
+        row.append(preview, info, restoreBtn);
+        listEl.appendChild(row);
+      });
+      if (statusEl) statusEl.textContent = '';
     }
 
     function ensureSeed() {
@@ -3401,6 +3894,39 @@
       return rgbToHsl(r, g, b);
     }
 
+    function hslToHex(h, s, l) {
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const hp = (((h % 360) + 360) % 360) / 60;
+      const x = c * (1 - Math.abs((hp % 2) - 1));
+      let r1 = 0, g1 = 0, b1 = 0;
+      if (hp < 1) [r1, g1, b1] = [c, x, 0];
+      else if (hp < 2) [r1, g1, b1] = [x, c, 0];
+      else if (hp < 3) [r1, g1, b1] = [0, c, x];
+      else if (hp < 4) [r1, g1, b1] = [0, x, c];
+      else if (hp < 5) [r1, g1, b1] = [x, 0, c];
+      else [r1, g1, b1] = [c, 0, x];
+      const m = l - c / 2;
+      return '#' + [r1, g1, b1].map(v => {
+        const n = Math.max(0, Math.min(255, Math.round((v + m) * 255)));
+        return n.toString(16).padStart(2, '0');
+      }).join('');
+    }
+
+    // 명도(lightDelta)·채도(satDelta)를 -1~1 범위로 받아 HEX를 조절한다.
+    function adjustToneHex(hex, lightDelta, satDelta) {
+      const norm = normalizeHex(hex) || '#7a227a';
+      const hsl = hexToHsl(norm);
+      let l = hsl.l;
+      let s = hsl.s;
+      if (lightDelta >= 0) l = l + (1 - l) * lightDelta;
+      else l = l * (1 + lightDelta);
+      if (satDelta >= 0) s = s + (1 - s) * satDelta;
+      else s = s * (1 + satDelta);
+      l = Math.max(0, Math.min(1, l));
+      s = Math.max(0, Math.min(1, s));
+      return hslToHex(hsl.h, s, l);
+    }
+
     const isNeutralHsl = hsl => hsl.s < 0.12 || hsl.l < 0.06 || hsl.l > 0.96;
 
     // 무채색은 맨 뒤로(밝은→어두운), 유채색은 빨→주→노→초→파→보→분홍 순(같은 구간은 밝기순)
@@ -3426,6 +3952,7 @@
     const SVG_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
     const SVG_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>`;
     const SVG_SHARE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>`;
+    const SVG_IMAGE_SAVE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
     const SVG_UNDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
     const SVG_REDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>`;
 
@@ -3495,6 +4022,58 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    // #HEX 원탭 복사: 클립보드 API 우선, 막힌 화면에서는 임시 textarea 폴백
+    function copyTextToClipboard(text) {
+      return new Promise(resolve => {
+        const fallback = () => {
+          let ok = false;
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '0';
+            ta.style.left = '-9999px';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            ok = document.execCommand('copy');
+            ta.remove();
+          } catch (_) {
+            ok = false;
+          }
+          resolve(ok);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(() => resolve(true), fallback);
+          return;
+        }
+        fallback();
+      });
+    }
+
+    function flashCopiedLabel(el, original, copiedText) {
+      if (!el) return;
+      clearTimeout(el._copiedTimer);
+      el.textContent = copiedText;
+      el.classList.add('copied');
+      el._copiedTimer = setTimeout(() => {
+        el.textContent = original;
+        el.classList.remove('copied');
+      }, 1500);
+    }
+
+    function copyHexValue(rawHex, labelEl, copiedText = '복사됨 ✓') {
+      const hex = (normalizeHex(rawHex) || String(rawHex || '')).toLowerCase();
+      if (!hex) return;
+      copyTextToClipboard(hex).then(ok => {
+        if (ok) flashCopiedLabel(labelEl, hex, copiedText);
+        else showShareToast('복사가 막혔어요. 길게 눌러 선택해 주세요.');
+      });
     }
 
     function render() {
@@ -3590,6 +4169,7 @@
         const hexEl = document.createElement('span');
         hexEl.className = 'color-block-hex';
         hexEl.textContent = c.hex.toLowerCase();
+        hexEl.title = '눌러서 복사';
 
         row.appendChild(hexEl);
 
@@ -3599,16 +4179,19 @@
         let startX = 0;
         let startY = 0;
 
-        function swapAtPoint(clientX, clientY) {
-          const siblings = Array.from(stack.children);
-          for (const sib of siblings) {
-            if (sib === row) continue;
+        // 끌고 있는 색을 대상 칸의 왼쪽/오른쪽 절반 기준으로 그 자리에 끼워 넣는다.
+        // 사이에 있던 색들은 1→2→3→4 순서대로 한 칸씩 밀린다(맞바꾸기 아님).
+        function shiftAtPoint(clientX, clientY) {
+          const sibs = Array.from(stack.children).filter(el => el !== row);
+          for (let i = 0; i < sibs.length; i += 1) {
+            const sib = sibs[i];
             const rect = sib.getBoundingClientRect();
             if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) {
-              if (row.compareDocumentPosition(sib) & Node.DOCUMENT_POSITION_PRECEDING) {
-                stack.insertBefore(row, sib);
-              } else {
-                stack.insertBefore(sib, row);
+              const after = clientX > rect.left + rect.width / 2;
+              const insertAt = i + (after ? 1 : 0);
+              const wantedNext = sibs[insertAt] || null;
+              if (row.nextElementSibling !== wantedNext) {
+                stack.insertBefore(row, wantedNext);
               }
               break;
             }
@@ -3678,7 +4261,7 @@
             return;
           }
           e.preventDefault();
-          swapAtPoint(t.clientX, t.clientY);
+          shiftAtPoint(t.clientX, t.clientY);
         }, { passive: false });
 
         function endTouch(isCancel) {
@@ -3688,7 +4271,7 @@
             const selText = window.getSelection ? window.getSelection().toString() : '';
             touchedHex = false;
             if (wasQuickTap && !selText) {
-              openColorModal(c);
+              copyHexValue(c.hex, hexEl, '복사됨 ✓');
             }
             return;
           }
@@ -3759,7 +4342,7 @@
             beginPointerDrag(ptrId);
           }
           e.preventDefault();
-          swapAtPoint(e.clientX, e.clientY);
+          shiftAtPoint(e.clientX, e.clientY);
         }
 
         function finishPointer(e, isCancel) {
@@ -3782,12 +4365,9 @@
           }
           if (isCancel || wasMoved || elapsed > 260) return;
           if (wasOnHex) {
-            // 더블클릭으로 글자를 고를 시간을 조금 준 뒤, 선택된 글자가 없을 때만 연다.
-            hexOpenTimer = setTimeout(() => {
-              hexOpenTimer = null;
-              const selText = window.getSelection ? window.getSelection().toString() : '';
-              if (!selText) openColorModal(c);
-            }, 240);
+            // HEX 글자를 선택하지 않은 짧은 클릭은 클립보드로 복사한다.
+            const selText = window.getSelection ? window.getSelection().toString() : '';
+            if (!selText) copyHexValue(c.hex, hexEl, '복사됨 ✓');
             return;
           }
           openColorModal(c);
@@ -3864,9 +4444,20 @@
       items.forEach(item => {
         const card = document.createElement('article');
         card.className = 'card';
+        card.dataset.id = item.id;
 
         const strip = document.createElement('div');
         strip.className = 'swatch-strip' + (paletteGrayscale ? ' gray-preview' : '');
+        strip.tabIndex = 0;
+        strip.setAttribute('aria-label', `${item.title || '조합'} 톤 조절`);
+        strip.addEventListener('click', () => openToneModal(item));
+        strip.addEventListener('keydown', e => {
+          if (e.target !== strip) return;
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+            e.preventDefault();
+            openToneModal(item);
+          }
+        });
         (item.colors || ['#ebd8f2', '#fffabc']).forEach(hex => {
           const col = document.createElement('div');
           col.className = 'swatch-col';
@@ -3875,6 +4466,20 @@
           const pill = document.createElement('span');
           pill.className = 'hex-pill';
           pill.textContent = hex.toLowerCase();
+          pill.title = '눌러서 복사';
+          pill.setAttribute('role', 'button');
+          pill.setAttribute('tabindex', '0');
+          pill.addEventListener('click', e => {
+            e.stopPropagation();
+            copyHexValue(hex, pill, '복사됨');
+          });
+          pill.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+              e.preventDefault();
+              e.stopPropagation();
+              copyHexValue(hex, pill, '복사됨');
+            }
+          });
           col.appendChild(pill);
           strip.appendChild(col);
         });
@@ -3936,7 +4541,15 @@
           copyShareUrl(buildShareUrl(item));
         });
 
-        actions.append(canvasBtn, starBtn, shareBtn, editBtn, delBtn);
+        const imgBtn = document.createElement('button');
+        imgBtn.type = 'button';
+        imgBtn.className = 'icon-btn';
+        imgBtn.innerHTML = SVG_IMAGE_SAVE;
+        imgBtn.title = '이미지 저장 (엽서 PNG)';
+        imgBtn.setAttribute('aria-label', `${item.title || '조합'} 엽서 이미지로 저장`);
+        imgBtn.addEventListener('click', () => exportComboPostcard(item));
+
+        actions.append(canvasBtn, starBtn, shareBtn, imgBtn, editBtn, delBtn);
         top.append(titleWrap, actions);
         body.appendChild(top);
 
@@ -3981,6 +4594,7 @@
             deleteItem(item.id);
             pendingDeleteId = null;
             render();
+            showShareToast('조합을 휴지통에 넣었어요.');
           });
           const noBtn = document.createElement('button');
           noBtn.className = 'btn-del-no';
@@ -4563,6 +5177,14 @@
       mHueThumb.style.background = `hsl(${modalHsv.h}, 100%, 50%)`;
       cPicker.value = hex;
       if (!skipTextInput) cHex.value = hex;
+      onModalHexLive(hex);
+    }
+
+    function onModalHexLive(hex) {
+      const dupMsg = document.getElementById('dupColorMsg');
+      if (dupMsg) dupMsg.hidden = true;
+      const sec = document.getElementById('relatedCombosSection');
+      if (sec && !sec.hidden) renderRelatedCombos(hex);
     }
 
     function setModalColorFromHex(hex, skipTextInput = false) {
@@ -4680,6 +5302,7 @@
       closeDeleteColorModal();
       closeColorModal();
       render();
+      showShareToast('색을 휴지통에 넣었어요.');
     });
 
     cModalDelBtn.addEventListener('click', () => {
@@ -4719,6 +5342,7 @@
       closeDeleteCanvasModal();
       renderCanvasGallery();
       setPixelStatus('그림을 지웠어요.');
+      showShareToast('그림을 휴지통에 넣었어요.');
     });
 
     // 그림 저장 모달: 저장명 입력 + '이미지 다운로드 시 저장명 넣기'
@@ -4830,6 +5454,11 @@
       if (saveToggleBox) saveToggleBox.checked = false;
       const hex = (c && normalizeHex(c.hex)) || '#7a227a';
       setModalColorFromHex(hex);
+      const dupMsg = document.getElementById('dupColorMsg');
+      if (dupMsg) dupMsg.hidden = true;
+      const relatedSection = document.getElementById('relatedCombosSection');
+      if (relatedSection) relatedSection.hidden = !isEdit;
+      if (isEdit) renderRelatedCombos(hex);
       colorBackdrop.classList.add('open');
       colorBackdrop.setAttribute('aria-hidden', 'false');
     }
@@ -4837,6 +5466,62 @@
     function closeColorModal() {
       colorBackdrop.classList.remove('open');
       colorBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    function renderRelatedCombos(rawHex) {
+      const listEl = document.getElementById('relatedComboList');
+      const countEl = document.getElementById('relatedComboCount');
+      if (!listEl) return;
+      const norm = normalizeHex(rawHex);
+      const items = norm ? getAllItems().filter(it => (it.colors || []).some(h => normalizeHex(h) === norm)) : [];
+      if (countEl) countEl.textContent = String(items.length);
+      listEl.innerHTML = '';
+      if (!items.length) {
+        const empty = document.createElement('div');
+        empty.className = 'related-combos-empty';
+        empty.textContent = '이 색이 들어간 조합이 없어요';
+        listEl.appendChild(empty);
+        return;
+      }
+      items.forEach(it => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'related-combo-row';
+        const sw = document.createElement('span');
+        sw.className = 'related-combo-swatches';
+        (it.colors || []).forEach(h => {
+          const dot = document.createElement('span');
+          dot.style.background = normalizeHex(h) || h;
+          sw.appendChild(dot);
+        });
+        const nm = document.createElement('span');
+        nm.className = 'related-combo-name';
+        nm.textContent = it.title || '이름 없는 조합';
+        const go = document.createElement('span');
+        go.className = 'related-combo-go';
+        go.textContent = '보기 ›';
+        row.append(sw, nm, go);
+        row.addEventListener('click', () => jumpToCombo(it.id));
+        listEl.appendChild(row);
+      });
+    }
+
+    function jumpToCombo(id) {
+      closeColorModal();
+      searchQuery = '';
+      if (searchInputEl) searchInputEl.value = '';
+      starOnly = false;
+      const starBtn = document.getElementById('starFilterBtn');
+      if (starBtn) starBtn.classList.remove('active');
+      const comboTab = document.getElementById('tabCombos');
+      if (comboTab) activateMainTab(comboTab);
+      requestAnimationFrame(() => {
+        const card = contentArea.querySelector(`.card[data-id="${id}"]`);
+        if (!card) return;
+        if (card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.classList.add('card-highlight');
+        setTimeout(() => card.classList.remove('card-highlight'), 1800);
+      });
     }
 
     document.getElementById('closeColorModalBtn').addEventListener('click', closeColorModal);
@@ -4873,6 +5558,12 @@
         closeColorModal();
         render();
         applyCanvasColorPick(hex);
+        return;
+      }
+      // 새 색 추가 중 이미 저장된 HEX라면 저장하지 않고 빨간 안내를 보여 준다. (색 수정은 허용)
+      if (!existing && all.some(x => normalizeHex(x.hex) === hex)) {
+        const dupMsg = document.getElementById('dupColorMsg');
+        if (dupMsg) dupMsg.hidden = false;
         return;
       }
       const saved = saveColor({
@@ -4916,6 +5607,8 @@
       photoSwatch.style.background = hex;
       photoBubble.style.background = hex;
       photoHexEl.value = hex;
+      const dupMsg = document.getElementById('photoDupMsg');
+      if (dupMsg) dupMsg.hidden = true;
     }
 
     function layoutPhotoCanvas() {
@@ -4985,6 +5678,8 @@
     }
 
     function openPhotoModal() {
+      const dupMsg = document.getElementById('photoDupMsg');
+      if (dupMsg) dupMsg.hidden = true;
       photoBackdrop.classList.add('open');
       photoBackdrop.setAttribute('aria-hidden', 'false');
     }
@@ -5083,6 +5778,11 @@
       const hex = normalizeHex(photoHexEl.value) || photoPickedHex || '#7a227a';
       const memo = photoMemoEl.value.trim();
       const all = getAllColors();
+      if (all.some(x => normalizeHex(x.hex) === hex)) {
+        const dupMsg = document.getElementById('photoDupMsg');
+        if (dupMsg) dupMsg.hidden = false;
+        return;
+      }
       all.forEach((item, idx) => {
         if (typeof item.sortOrder !== 'number') {
           item.sortOrder = idx;
@@ -5180,8 +5880,11 @@
     }
 
     function openModal(item = null) {
-      document.getElementById('modalTitle').textContent = (item && item.id) ? '조합 수정' : '새 조합';
-      document.getElementById('editId').value = (item && item.id) ? item.id : '';
+      const isEdit = Boolean(item && item.id);
+      document.getElementById('modalTitle').textContent = isEdit ? '조합 수정' : '새 조합';
+      document.getElementById('editId').value = isEdit ? item.id : '';
+      const duplicateBtn = document.getElementById('duplicateModalBtn');
+      if (duplicateBtn) duplicateBtn.hidden = !isEdit;
       document.getElementById('fTitle').value = (item && item.title) ? item.title : '';
       document.getElementById('fBase').value = (item && item.base) ? item.base : '';
       document.getElementById('fAccent').value = (item && item.accent) ? item.accent : '';
@@ -5278,6 +5981,252 @@
       closeModal();
       render();
     });
+
+    // 조합 복제: 현재 입력값 그대로 새 조합 저장
+    const duplicateModalBtnEl = document.getElementById('duplicateModalBtn');
+    if (duplicateModalBtnEl) {
+      duplicateModalBtnEl.addEventListener('click', () => {
+        const editId = document.getElementById('editId').value;
+        const existing = editId ? getAllItems().find(x => x.id === editId) : null;
+        const title = document.getElementById('fTitle').value.trim() || (existing && existing.title) || '조합';
+        const colors = Array.from(colorRowsEl.querySelectorAll('.color-row input[type="color"]')).map(el => el.value.toLowerCase());
+        const item = {
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          title: `${title} (복사)`,
+          category: existing ? (existing.category || '조합') : '조합',
+          colors,
+          base: document.getElementById('fBase').value.trim(),
+          accent: document.getElementById('fAccent').value.trim(),
+          memo: document.getElementById('fMemo').value.trim(),
+          photo: currentPhotoData,
+          starred: false,
+          updatedAt: Math.floor(Date.now() / 1000)
+        };
+        if (!saveItem(item)) return;
+        closeModal();
+        render();
+        showShareToast('조합을 복제했어요 ✓');
+      });
+    }
+
+    // --- 조합 카드: 세로 겹겹이 톤·명도 조절 ---
+    const toneModalBackdrop = document.getElementById('toneModalBackdrop');
+    const toneLightSlider = document.getElementById('toneLightSlider');
+    const toneSatSlider = document.getElementById('toneSatSlider');
+    let toneState = null;
+
+    function renderToneBlocks() {
+      if (!toneState) return;
+      const box = document.getElementById('toneBlocks');
+      if (!box) return;
+      box.innerHTML = '';
+      toneState.adjusted.forEach(hex => {
+        const block = document.createElement('div');
+        block.className = 'tone-block';
+        block.style.background = hex;
+        block.style.color = contrastTextColor(hex);
+        block.textContent = hex.toLowerCase();
+        box.appendChild(block);
+      });
+    }
+
+    function updateToneFromSliders() {
+      if (!toneState) return;
+      const lightDelta = Number(toneLightSlider.value) / 100;
+      const satDelta = Number(toneSatSlider.value) / 100;
+      const baseColors = (toneState.item.colors || ['#ebd8f2', '#fffabc']);
+      toneState.adjusted = baseColors.map(h => adjustToneHex(h, lightDelta, satDelta));
+      renderToneBlocks();
+    }
+
+    function openToneModal(item) {
+      if (!item) return;
+      toneState = {
+        item,
+        adjusted: (item.colors || ['#ebd8f2', '#fffabc']).map(h => (normalizeHex(h) || h).toLowerCase())
+      };
+      document.getElementById('toneModalTitle').textContent = `${item.title || '조합'} · 톤 조절`;
+      if (toneLightSlider) toneLightSlider.value = '0';
+      if (toneSatSlider) toneSatSlider.value = '0';
+      renderToneBlocks();
+      toneModalBackdrop.classList.add('open');
+      toneModalBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeToneModal() {
+      toneModalBackdrop.classList.remove('open');
+      toneModalBackdrop.setAttribute('aria-hidden', 'true');
+      toneState = null;
+    }
+
+    if (toneLightSlider) toneLightSlider.addEventListener('input', updateToneFromSliders);
+    if (toneSatSlider) toneSatSlider.addEventListener('input', updateToneFromSliders);
+    document.getElementById('closeToneModalBtn').addEventListener('click', closeToneModal);
+    toneModalBackdrop.addEventListener('click', e => {
+      if (e.target === toneModalBackdrop) closeToneModal();
+    });
+    document.getElementById('toneSaveNewBtn').addEventListener('click', () => {
+      if (!toneState) return;
+      const baseTitle = (toneState.item.title || '조합').trim();
+      let title = `${baseTitle} (톤 조절)`;
+      const titles = new Set(getAllItems().map(x => String(x.title || '').trim()));
+      if (titles.has(title)) {
+        let n = 2;
+        while (titles.has(`${baseTitle} (톤 조절 ${n})`)) n += 1;
+        title = `${baseTitle} (톤 조절 ${n})`;
+      }
+      const src = toneState.item;
+      const item = {
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        category: src.category || '조합',
+        colors: toneState.adjusted.slice(),
+        base: src.base || '',
+        accent: src.accent || '',
+        memo: src.memo || '',
+        photo: src.photo || '',
+        starred: false,
+        updatedAt: Math.floor(Date.now() / 1000)
+      };
+      if (!saveItem(item)) return;
+      closeToneModal();
+      render();
+      showShareToast('새 조합으로 저장했어요 ✓');
+    });
+    document.getElementById('toneApplyBtn').addEventListener('click', () => {
+      if (!toneState) return;
+      const id = toneState.item && toneState.item.id;
+      const target = getAllItems().find(x => x.id === id) || toneState.item;
+      if (!target || !target.id) return;
+      target.colors = toneState.adjusted.slice();
+      target.updatedAt = Math.floor(Date.now() / 1000);
+      if (!saveItem(target)) return;
+      closeToneModal();
+      render();
+      showShareToast('기존 조합에 적용했어요 ✓');
+    });
+
+    // --- 조합 카드 엽서형 PNG 저장/공유 ---
+    function exportComboPostcard(item) {
+      if (!item) return;
+      const W = 1080;
+      const pad = 72;
+      const contentW = W - pad * 2;
+      const serif = '"ChosunIlboMyungjo", "Pretendard", serif';
+      const mono = '"JetBrains Mono", Menlo, Consolas, monospace';
+      const colors = (item.colors && item.colors.length ? item.colors : ['#ebd8f2', '#fffabc'])
+        .map(h => normalizeHex(h))
+        .filter(Boolean);
+      if (!colors.length) colors.push('#ebd8f2');
+
+      const perRow = colors.length <= 4 ? colors.length : 3;
+      const rows = [];
+      for (let i = 0; i < colors.length; i += perRow) rows.push(colors.slice(i, i + perRow));
+      const blockH = 250;
+      const blockGap = 24;
+      const hexFont = 26;
+      const hexTop = 20;
+      const rowGap = 30;
+      const rowH = blockH + hexTop + hexFont + rowGap;
+
+      const titleCenterY = pad + 28;
+      const blocksTop = pad + 88;
+      const afterRows = blocksTop + rows.length * rowH - rowGap;
+      const footerCenterY = afterRows + 50;
+      const H = footerCenterY + 30 + pad;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#dedee3';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, W - 2, H - 2);
+
+      // 제목 (가운데 정렬, 너무 길면 말줄임)
+      let title = String(item.title || '조합').trim();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#161618';
+      ctx.font = `400 44px ${serif}`;
+      if (ctx.measureText(title).width > contentW) {
+        while (title.length > 1 && ctx.measureText(title + '…').width > contentW) title = title.slice(0, -1);
+        title += '…';
+      }
+      ctx.fillText(title, W / 2, titleCenterY + 1);
+
+      // 색 블록 + #HEX (가운데 정렬)
+      rows.forEach((rowColors, rIdx) => {
+        const n = rowColors.length;
+        const gap = blockGap;
+        const bw = (contentW - gap * (n - 1)) / n;
+        const rowW = bw * n + gap * (n - 1);
+        let x = (W - rowW) / 2;
+        const y = blocksTop + rIdx * rowH;
+        rowColors.forEach(hex => {
+          ctx.fillStyle = hex;
+          ctx.fillRect(x, y, bw, blockH);
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.14)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(x + 1, y + 1, bw - 2, blockH - 2);
+          ctx.fillStyle = '#3c3c42';
+          ctx.font = `400 ${hexFont}px ${mono}`;
+          ctx.fillText(hex.toLowerCase(), x + bw / 2, y + blockH + hexTop + hexFont / 2 + 1);
+          x += bw + gap;
+        });
+      });
+
+      // 하단 가운데 '팔레트 노트'
+      ctx.fillStyle = '#9a9aa2';
+      ctx.font = `400 28px ${serif}`;
+      ctx.fillText('팔레트 노트', W / 2, footerCenterY + 1);
+      ctx.textAlign = 'left';
+
+      const d = new Date();
+      const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+      const safeTitle = String(item.title || '조합').replace(/[\\/:*?"<>|]/g, '').trim().replace(/\s+/g, '-') || '조합';
+      const fileName = `팔레트-${safeTitle}-${stamp}.png`;
+      const download = blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      };
+      const saveOrShare = async blob => {
+        if (!blob) return;
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          try {
+            await navigator.share({ files: [file] });
+            showShareToast('엽서 PNG를 공유했어요 ✓');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        download(blob);
+        showShareToast('엽서 PNG로 저장했어요 ✓');
+      };
+      if (canvas.toBlob) {
+        canvas.toBlob(saveOrShare, 'image/png');
+      } else {
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showShareToast('엽서 PNG로 저장했어요 ✓');
+      }
+    }
 
     // --- 노트 설정 · 닉네임 · 상단 3색 띠 · 백업 ---
     const DEFAULT_TRIBAR = ['#7a227a', '#fffabc', '#123d40'];
@@ -5427,6 +6376,11 @@
         backupStatus.style.display = 'none';
         backupStatus.textContent = '';
       }
+      const trashPanel = document.getElementById('trashPanel');
+      const trashToggle = document.getElementById('trashToggleBtn');
+      if (trashPanel) trashPanel.hidden = true;
+      if (trashToggle) trashToggle.setAttribute('aria-expanded', 'false');
+      renderTrashPanel();
       renderTribarEdit();
       settingsBackdrop.classList.add('open');
       settingsBackdrop.setAttribute('aria-hidden', 'false');
@@ -5462,6 +6416,21 @@
       const open = actions.hidden;
       actions.hidden = !open;
       document.getElementById('backupToggleBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    document.getElementById('trashToggleBtn').addEventListener('click', () => {
+      const panel = document.getElementById('trashPanel');
+      if (!panel) return;
+      const open = panel.hidden;
+      panel.hidden = !open;
+      document.getElementById('trashToggleBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) renderTrashPanel();
+    });
+
+    document.getElementById('emptyTrashBtn').addEventListener('click', () => {
+      emptyTrashAll();
+      renderTrashPanel();
+      showShareToast('휴지통을 비웠어요.');
     });
 
     // --- 상단 3색 띠 색 고르기 ---
@@ -6053,6 +7022,12 @@
     }
 
     function deleteCanvasItem(id, fromSync = false) {
+      if (!fromSync) {
+        try {
+          const raw = localStorage.getItem(CANVAS_PREFIX + id);
+          if (raw) moveToTrash('canvas', JSON.parse(raw));
+        } catch (_) {}
+      }
       localStorage.removeItem(CANVAS_PREFIX + id);
       if (editingCanvasId === id) {
         editingCanvasId = null;
@@ -7763,6 +8738,7 @@
     resetCanvasHistory();
     canvasDraft = readCanvasDraft();
     canvasDraftPrompt = Boolean(canvasDraft);
+    renderTrashPanel();
     render();
     handleShareHash();
     window.addEventListener('hashchange', handleShareHash);
