@@ -2363,6 +2363,72 @@
       color: var(--bg);
     }
 
+    /* 클립보드 복사가 막힌 화면(피클 미니앱 등)에서 주소를 직접 선택해 복사하는 시트 */
+    .share-manual-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 330;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .share-manual-backdrop[hidden] {
+      display: none;
+    }
+
+    .share-manual-sheet {
+      width: 100%;
+      max-width: 340px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .share-manual-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .share-manual-url {
+      width: 100%;
+      height: 42px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: 'JetBrains Mono', 'ChosunIlboMyungjo', monospace, serif;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .share-manual-hint {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .share-manual-close {
+      height: 40px;
+      border: 1px solid var(--text);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
     /* iOS Safari 입력 자동 확대 방지: 모든 입력 요소 글자를 16px 이상으로 */
     input,
     textarea,
@@ -3647,7 +3713,10 @@
     }
 
     function copyShareUrl(url) {
-      const done = ok => showShareToast(ok ? '링크 복사됨 ✓' : '링크를 복사하지 못했어요');
+      const done = ok => {
+        if (ok) showShareToast('링크 복사됨 ✓');
+        else openShareManual(url);
+      };
       const fallback = () => {
         let ok = false;
         try {
@@ -3674,6 +3743,49 @@
         return;
       }
       fallback();
+    }
+
+    function openShareManual(url) {
+      let back = document.getElementById('shareManual');
+      if (!back) {
+        back = document.createElement('div');
+        back.id = 'shareManual';
+        back.className = 'share-manual-backdrop';
+        back.hidden = true;
+        const sheet = document.createElement('div');
+        sheet.className = 'share-manual-sheet';
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-modal', 'true');
+        sheet.setAttribute('aria-label', '공유 링크 직접 복사');
+        const title = document.createElement('h2');
+        title.className = 'share-manual-title';
+        title.textContent = '링크를 직접 복사해 주세요';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = 'shareManualUrl';
+        input.className = 'share-manual-url';
+        input.readOnly = true;
+        input.spellcheck = false;
+        input.setAttribute('aria-label', '공유 링크 주소');
+        const hint = document.createElement('p');
+        hint.className = 'share-manual-hint';
+        hint.textContent = '주소를 길게 눌러 전체 선택한 뒤 복사해 주세요.';
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'share-manual-close';
+        closeBtn.textContent = '닫기';
+        closeBtn.addEventListener('click', () => { back.hidden = true; });
+        sheet.append(title, input, hint, closeBtn);
+        back.appendChild(sheet);
+        back.addEventListener('click', e => { if (e.target === back) back.hidden = true; });
+        document.body.appendChild(back);
+      }
+      const field = back.querySelector('#shareManualUrl');
+      field.value = url;
+      back.hidden = false;
+      setTimeout(() => {
+        try { field.focus(); field.select(); } catch (_) {}
+      }, 30);
     }
 
     function parseShareHash(hash) {
