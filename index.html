@@ -2094,14 +2094,14 @@
     select {
       font-size: 16px !important;
     }
-    /* 플레이스홀더 안내 문구만 13px로 작게 (입력칸 자체는 16px 유지) */
+    /* 플레이스홀더 안내 문구만 11.5px로 작게 (입력칸 자체는 16px 유지) */
     input::placeholder,
     textarea::placeholder {
-      font-size: 13px;
+      font-size: 11.5px;
     }
     input::-webkit-input-placeholder,
     textarea::-webkit-input-placeholder {
-      font-size: 13px;
+      font-size: 11.5px;
     }
   </style>
 </head>
@@ -2158,7 +2158,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.13</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.14</span>
     </footer>
   </div>
 
@@ -2472,7 +2472,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.13';
+    const APP_VERSION = 'v1.5.14';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4817,7 +4817,7 @@
     }
 
     function exportCanvasItem(item) {
-      // 엽서형 PNG: 흰 여백 + 캔버스 그림 + 사용한 색 칩(#hex, 여러 줄 줄바꿈) + 날짜 · 팔레트 노트
+      // 엽서형 PNG: 흰 여백 + 캔버스 그림 + 사용한 색 칩(#hex, 여러 줄 줄바꿈) + 팔레트 노트
       // 흑백 미리보기 토글과 상관없이 항상 원래 컬러 그림과 컬러 색 칩으로 저장한다.
       const W = 1080;
       const pad = 60;
@@ -4857,8 +4857,9 @@
       const frameBottom = pad + drawSize;
       const chipsTop = frameBottom + 46;
       const chipsH = rows.length * chipLineH;
-      const footerCenterY = (rows.length ? chipsTop + chipsH : frameBottom) + 44;
-      const H = footerCenterY + 20 + pad;
+      const footerCenterY = (rows.length ? chipsTop + chipsH : frameBottom) + 40;
+      // 왼쪽 날짜가 없어진 만큼 아래 여백을 위쪽 pad와 같게 맞춘다 (글자 아래 ~14px + pad)
+      const H = footerCenterY + 14 + pad;
 
       const canvas = document.createElement('canvas');
       canvas.width = W;
@@ -4914,41 +4915,59 @@
         cy += chipLineH;
       });
 
-      // 날짜(MM/DD) 왼쪽 · 팔레트 노트 오른쪽
+      // 오른쪽에만 팔레트 노트 (왼쪽 날짜는 넣지 않는다)
       const d = new Date(Number(item.createdAt) || Date.now());
-      const dateStr = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
       ctx.fillStyle = '#9a9aa2';
-      ctx.font = `400 28px ${mono}`;
-      ctx.textAlign = 'left';
-      ctx.fillText(dateStr, fx, footerCenterY);
       ctx.font = `400 28px ${serif}`;
       ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
       ctx.fillText('팔레트 노트', fx + fs, footerCenterY + 1);
       ctx.textAlign = 'left';
 
       const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
       const label = item.mode === 'free' ? '무지' : `${item.size}x${item.size}`;
       const fileName = `팔레트-그림-${label}-${stamp}.png`;
-      const download = url => {
+      const download = blob => {
+        const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
         a.download = fileName;
         document.body.appendChild(a);
         a.click();
         a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      };
+
+      // iOS 공유 시트(navigator.share) 우선, 미지원 데스크톱은 <a download> 폴백
+      const saveOrShare = async blob => {
+        if (!blob) return;
+        const file = new File([blob], fileName, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          try {
+            await navigator.share({ files: [file] });
+            setPixelStatus('색 칩을 담은 엽서(PNG)를 공유 시트로 내보냈어요.');
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return; // 공유 시트를 닫은 경우
+            // 그 밖의 오류는 다운로드로 폴백
+          }
+        }
+        download(blob);
+        setPixelStatus('색 칩을 담은 엽서(PNG)로 저장했어요.');
       };
 
       if (canvas.toBlob) {
-        canvas.toBlob(blob => {
-          if (!blob) return;
-          const url = URL.createObjectURL(blob);
-          download(url);
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-        }, 'image/png');
+        canvas.toBlob(saveOrShare, 'image/png');
       } else {
-        download(canvas.toDataURL('image/png'));
+        const url = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setPixelStatus('색 칩을 담은 엽서(PNG)로 저장했어요.');
       }
-      setPixelStatus('색 칩을 담은 엽서(PNG)로 저장했어요.');
     }
 
     function buildCanvasCard(item) {
