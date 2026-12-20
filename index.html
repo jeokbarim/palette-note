@@ -351,6 +351,64 @@
       margin-bottom: 16px;
     }
 
+    /* 배색 비율 제목 줄 + 흑백(명도) 미리보기 토글 */
+    .pixel-ratio-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pixel-ratio-head .pixel-section-title {
+      margin-bottom: 0;
+    }
+
+    .pixel-ratio-head .btn-gray-toggle {
+      height: 26px;
+      padding: 0 9px;
+      font-size: 11.5px;
+    }
+
+    /* 흑백 토글 (팔레트 툴바 · 캔버스 배색 비율) */
+    .btn-gray-toggle {
+      flex-shrink: 0;
+      height: 38px;
+      padding: 0 9px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .btn-gray-toggle.active {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .gray-preview {
+      filter: grayscale(100%);
+      -webkit-filter: grayscale(100%);
+    }
+
+    @media (max-width: 400px) {
+      .search-row {
+        gap: 6px;
+      }
+
+      .search-row .btn-gray-toggle {
+        padding: 0 7px;
+        font-size: 11.5px;
+      }
+    }
+
     .pixel-ratio-bar {
       display: flex;
       height: 22px;
@@ -2074,6 +2132,7 @@
         <input type="text" id="searchInput" placeholder="색 코드 · 메모 검색" aria-label="색 코드 · 메모 검색" />
       </div>
       <button class="btn-sort" id="sortBtn" type="button">기본순</button>
+      <button class="btn-gray-toggle" id="paletteGrayBtn" type="button" aria-pressed="false" title="흑백(명도) 미리보기" style="display:none;">흑백</button>
       <button class="btn-star-filter" id="starFilterBtn">★</button>
       <label class="btn-add" id="openPhotoBtn" for="photoInput" role="button" tabindex="0" aria-label="사진에서 색 뽑기" title="사진에서 색 뽑기">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" width="19" height="19" aria-hidden="true">
@@ -2099,7 +2158,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.12</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.13</span>
     </footer>
   </div>
 
@@ -2413,7 +2472,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.12';
+    const APP_VERSION = 'v1.5.13';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -2645,6 +2704,8 @@
     let activeTab = 'colors';
     let starOnly = false;
     let searchQuery = '';
+    let paletteGrayscale = false;
+    let canvasGrayscale = false;
     let pendingDeleteId = null;
     let currentPhotoData = '';
 
@@ -2741,6 +2802,11 @@
       if (searchRowEl) searchRowEl.style.display = pixelMode ? 'none' : 'flex';
       if (pixelMode) hexPreviewBar.classList.remove('show');
       if (sortBtnEl) sortBtnEl.style.display = activeTab === 'colors' ? '' : 'none';
+      if (paletteGrayBtn) {
+        paletteGrayBtn.style.display = activeTab === 'combos' ? '' : 'none';
+        paletteGrayBtn.classList.toggle('active', paletteGrayscale);
+        paletteGrayBtn.setAttribute('aria-pressed', paletteGrayscale ? 'true' : 'false');
+      }
     }
 
     function contrastTextColor(hex) {
@@ -2946,7 +3012,7 @@
         card.className = 'card';
 
         const strip = document.createElement('div');
-        strip.className = 'swatch-strip';
+        strip.className = 'swatch-strip' + (paletteGrayscale ? ' gray-preview' : '');
         (item.colors || ['#ebd8f2', '#fffabc']).forEach(hex => {
           const col = document.createElement('div');
           col.className = 'swatch-col';
@@ -3103,6 +3169,15 @@
       e.currentTarget.classList.toggle('active', starOnly);
       render();
     });
+
+    // 팔레트 탭 흑백(명도) 미리보기 토글 — 켜도 저장된 색 데이터는 그대로다.
+    const paletteGrayBtn = document.getElementById('paletteGrayBtn');
+    if (paletteGrayBtn) {
+      paletteGrayBtn.addEventListener('click', () => {
+        paletteGrayscale = !paletteGrayscale;
+        render();
+      });
+    }
 
     // 정렬 전환: 기본순 → 색감순 → 명도순
     const sortBtnEl = document.getElementById('sortBtn');
@@ -4722,22 +4797,135 @@
       drawGridCellsTo(ctx, normalizePixelCells(item.cells, n), n, w);
     }
 
-    function exportCanvasItem(item) {
-      const size = 1024;
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      ctx.fillStyle = CANVAS_BG;
-      ctx.fillRect(0, 0, size, size);
+    // 그림에 실제로 남은 색을 많이 쓴 순서로 돌려준다 (엽서 색 칩 줄용).
+    function canvasItemColorList(item) {
+      const counts = new Map();
       if (item.mode === 'free') {
-        drawFreeStrokesTo(ctx, normalizeCanvasStrokes(item.strokes), size, size, size / CANVAS_REF_WIDTH);
+        const res = freeStrokeRatioCounts(item.strokes);
+        res.counts.forEach((n, hex) => counts.set(hex, n));
       } else {
         const n = PIXEL_SIZES.includes(Number(item.size)) ? Number(item.size) : 12;
-        drawGridCellsTo(ctx, normalizePixelCells(item.cells, n), n, size);
+        normalizePixelCells(item.cells, n).forEach(v => {
+          if (!v) return;
+          counts.set(v, (counts.get(v) || 0) + 1);
+        });
       }
+      return Array.from(counts.entries())
+        .filter(([, n]) => n > 0)
+        .sort((a, b) => b[1] - a[1])
+        .map(([hex]) => hex);
+    }
 
+    function exportCanvasItem(item) {
+      // 엽서형 PNG: 흰 여백 + 캔버스 그림 + 사용한 색 칩(#hex, 여러 줄 줄바꿈) + 날짜 · 팔레트 노트
+      // 흑백 미리보기 토글과 상관없이 항상 원래 컬러 그림과 컬러 색 칩으로 저장한다.
+      const W = 1080;
+      const pad = 60;
+      const drawSize = W - pad * 2;
+      const colors = canvasItemColorList(item);
+
+      const mono = '"JetBrains Mono", Menlo, Consolas, monospace';
+      const serif = '"ChosunIlboMyungjo", "Pretendard", serif';
+      const chipSq = 34;
+      const chipTextGap = 14;
+      const chipGapX = 34;
+      const chipFont = 30;
+      const chipLineH = 56;
+      const contentW = drawSize;
+
+      const measureCtx = document.createElement('canvas').getContext('2d');
+      measureCtx.font = `400 ${chipFont}px ${mono}`;
+
+      // 색 칩을 한 줄에 다 못 담으면 여러 줄로 자연스럽게 접는다.
+      const rows = [];
+      let row = [];
+      let rowW = 0;
+      colors.forEach(hex => {
+        const label = hex.toLowerCase();
+        const tw = Math.ceil(measureCtx.measureText(label).width);
+        const itemW = chipSq + chipTextGap + tw;
+        if (row.length && rowW + chipGapX + itemW > contentW) {
+          rows.push(row);
+          row = [];
+          rowW = 0;
+        }
+        rowW += row.length ? chipGapX + itemW : itemW;
+        row.push({ hex: label, tw });
+      });
+      if (row.length) rows.push(row);
+
+      const frameBottom = pad + drawSize;
+      const chipsTop = frameBottom + 46;
+      const chipsH = rows.length * chipLineH;
+      const footerCenterY = (rows.length ? chipsTop + chipsH : frameBottom) + 44;
+      const H = footerCenterY + 20 + pad;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // 엽서 흰 바탕 + 얕은 테두리
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#dedee3';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, W - 2, H - 2);
+
+      // 캔버스 그림 (무지·픽셀 모두 원래 컬러 그대로)
+      const fx = pad;
+      const fy = pad;
+      const fs = drawSize;
+      ctx.save();
+      ctx.fillStyle = CANVAS_BG;
+      ctx.fillRect(fx, fy, fs, fs);
+      ctx.beginPath();
+      ctx.rect(fx, fy, fs, fs);
+      ctx.clip();
+      ctx.translate(fx, fy);
+      if (item.mode === 'free') {
+        drawFreeStrokesTo(ctx, normalizeCanvasStrokes(item.strokes), fs, fs, fs / CANVAS_REF_WIDTH);
+      } else {
+        const n = PIXEL_SIZES.includes(Number(item.size)) ? Number(item.size) : 12;
+        drawGridCellsTo(ctx, normalizePixelCells(item.cells, n), n, fs);
+      }
+      ctx.restore();
+      ctx.strokeStyle = '#e2e2e6';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(fx + 1, fy + 1, fs - 2, fs - 2);
+
+      // 사용한 색 칩 줄 ■ #hex
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      let cy = chipsTop;
+      rows.forEach(chipRow => {
+        let cx = fx;
+        chipRow.forEach(({ hex, tw }) => {
+          ctx.fillStyle = hex;
+          ctx.fillRect(cx, cy, chipSq, chipSq);
+          ctx.strokeStyle = 'rgba(0, 0, 0, 0.16)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(cx + 1, cy + 1, chipSq - 2, chipSq - 2);
+          ctx.fillStyle = '#3c3c42';
+          ctx.font = `400 ${chipFont}px ${mono}`;
+          ctx.fillText(hex, cx + chipSq + chipTextGap, cy + chipSq / 2 + 1);
+          cx += chipSq + chipTextGap + tw + chipGapX;
+        });
+        cy += chipLineH;
+      });
+
+      // 날짜(MM/DD) 왼쪽 · 팔레트 노트 오른쪽
       const d = new Date(Number(item.createdAt) || Date.now());
+      const dateStr = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+      ctx.fillStyle = '#9a9aa2';
+      ctx.font = `400 28px ${mono}`;
+      ctx.textAlign = 'left';
+      ctx.fillText(dateStr, fx, footerCenterY);
+      ctx.font = `400 28px ${serif}`;
+      ctx.textAlign = 'right';
+      ctx.fillText('팔레트 노트', fx + fs, footerCenterY + 1);
+      ctx.textAlign = 'left';
+
       const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
       const label = item.mode === 'free' ? '무지' : `${item.size}x${item.size}`;
       const fileName = `팔레트-그림-${label}-${stamp}.png`;
@@ -4760,7 +4948,7 @@
       } else {
         download(canvas.toDataURL('image/png'));
       }
-      setPixelStatus('사진(PNG)으로 저장했어요.');
+      setPixelStatus('색 칩을 담은 엽서(PNG)로 저장했어요.');
     }
 
     function buildCanvasCard(item) {
@@ -4910,11 +5098,12 @@
     }
 
     // --- 모눈 도안 · 무지 모드 배색 비율 ---
-    function freeStrokeRatioCounts() {
+    function freeStrokeRatioCounts(strokesArg) {
       const size = 120;
+      const strokes = Array.isArray(strokesArg) ? strokesArg : pixel.strokes;
       const colors = [];
       const seen = new Set();
-      pixel.strokes.forEach(s => {
+      strokes.forEach(s => {
         const hex = normalizeHex(s && s.c);
         if (!hex || hex === CANVAS_BG || seen.has(hex)) return;
         seen.add(hex);
@@ -4929,7 +5118,7 @@
       const ctx = off.getContext('2d');
       ctx.fillStyle = CANVAS_BG;
       ctx.fillRect(0, 0, size, size);
-      drawFreeStrokesTo(ctx, pixel.strokes, size, size, size / CANVAS_REF_WIDTH);
+      drawFreeStrokesTo(ctx, strokes, size, size, size / CANVAS_REF_WIDTH);
 
       const bg = hexToRgb(CANVAS_BG);
       const rgbs = colors.map(hex => hexToRgb(hex));
@@ -4966,6 +5155,19 @@
       return { counts, total };
     }
 
+    function syncCanvasGrayscale() {
+      const btn = document.getElementById('canvasGrayBtn');
+      if (btn) {
+        btn.classList.toggle('active', canvasGrayscale);
+        btn.setAttribute('aria-pressed', canvasGrayscale ? 'true' : 'false');
+      }
+      const stage = document.querySelector('.canvas-wrap .pixel-stage');
+      if (stage) stage.classList.toggle('gray-preview', canvasGrayscale);
+      document.querySelectorAll('#pixelRatioBox .pixel-ratio-bar, #pixelRatioBox .pixel-legend').forEach(el => {
+        el.classList.toggle('gray-preview', canvasGrayscale);
+      });
+    }
+
     function updatePixelRatio() {
       const box = document.getElementById('pixelRatioBox');
       if (!box) return;
@@ -4984,12 +5186,30 @@
       }
 
       box.innerHTML = '';
+      const head = document.createElement('div');
+      head.className = 'pixel-ratio-head';
       const title = document.createElement('div');
       title.className = 'pixel-section-title';
       title.textContent = '배색 비율';
-      box.appendChild(title);
+      head.appendChild(title);
+      const grayBtn = document.createElement('button');
+      grayBtn.type = 'button';
+      grayBtn.className = 'btn-gray-toggle' + (canvasGrayscale ? ' active' : '');
+      grayBtn.id = 'canvasGrayBtn';
+      grayBtn.textContent = '흑백';
+      grayBtn.setAttribute('aria-pressed', canvasGrayscale ? 'true' : 'false');
+      grayBtn.title = '흑백(명도) 미리보기';
+      grayBtn.addEventListener('click', () => {
+        canvasGrayscale = !canvasGrayscale;
+        syncCanvasGrayscale();
+      });
+      head.appendChild(grayBtn);
+      box.appendChild(head);
 
-      if (total === 0) return;
+      if (total === 0) {
+        syncCanvasGrayscale();
+        return;
+      }
 
       const entries = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
       const percentages = entries.map(([hex, n]) => [hex, Math.round((n / total) * 100)]);
@@ -5022,6 +5242,7 @@
         legend.appendChild(item);
       });
       box.appendChild(legend);
+      syncCanvasGrayscale();
     }
 
     function pixelIndexAt(clientX, clientY) {
