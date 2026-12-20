@@ -546,6 +546,7 @@
     .canvas-brush-mode {
       position: relative;
       display: inline-flex;
+      margin-left: auto;
     }
 
     .canvas-brush-mode[hidden] {
@@ -576,13 +577,19 @@
       border-bottom: 1px solid var(--border);
       border-radius: 0;
       background: var(--surface);
-      color: var(--text);
+      color: #111111;
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 500;
+      font-weight: 600;
       white-space: nowrap;
       text-align: left;
       cursor: pointer;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .canvas-brush-option {
+        color: var(--text);
+      }
     }
 
     .canvas-brush-option:last-child {
@@ -596,6 +603,35 @@
 
     .canvas-brush-option.active {
       font-weight: 700;
+    }
+
+    /* 브러시 선택 버튼: 선택한 브러시 이름 + 아래쪽 화살표 */
+    .canvas-brush-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .canvas-brush-chevron {
+      flex: 0 0 auto;
+      display: block;
+      width: 10px;
+      height: 10px;
+    }
+
+    /* 캔버스 저장 버튼: '저장됨 ✓' 동안 흰 바탕 + 진한 테두리, 폭은 그대로 */
+    #canvasSaveBtn {
+      min-width: 72px;
+      padding: 0 8px;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    #canvasSaveBtn.saved {
+      border-color: var(--text);
+      background: var(--surface);
+      color: var(--text);
     }
 
     .canvas-actions {
@@ -626,30 +662,36 @@
       cursor: default;
     }
 
-    /* 좁은 화면(360~390px)에서도 툴바 5버튼이 한 줄에 들어가도록 간격을 줄인다. */
+    /* 좁은 화면(360~390px)에서도 툴바 버튼이 한 줄에 들어가도록 간격·글자 크기를 줄인다. */
     @media (max-width: 400px) {
       .canvas-tools,
       .canvas-modes,
       .canvas-actions {
-        gap: 4px;
+        gap: 3px;
       }
 
       .canvas-tool-divider {
-        margin: 0 8px;
+        margin: 0 4px;
       }
 
       .canvas-tools .pixel-btn {
-        padding: 0 9px;
+        padding: 0 6px;
+        font-size: 11.5px;
       }
 
       .canvas-tools .canvas-history-btn {
-        width: 28px;
+        width: 26px;
         padding: 0;
       }
 
       .canvas-tools .canvas-history-btn svg {
-        width: 16px;
-        height: 16px;
+        width: 15px;
+        height: 15px;
+      }
+
+      #canvasSaveBtn {
+        min-width: 60px;
+        padding: 0 5px;
       }
 
       .canvas-brush-row {
@@ -657,7 +699,7 @@
       }
 
       .canvas-brush-row .pixel-btn {
-        padding: 0 9px;
+        padding: 0 8px;
       }
 
       .canvas-brush-slider-wrap {
@@ -693,6 +735,7 @@
 
     .canvas-brush-slider-wrap {
       flex: 1 1 auto;
+      max-width: 172px;
       min-width: 0;
       display: flex;
       align-items: center;
@@ -815,6 +858,12 @@
     .canvas-divider {
       height: 1px;
       margin: 2px 0 14px;
+      background: var(--border);
+    }
+
+    .canvas-ratio-divider {
+      height: 1px;
+      margin: 0 0 14px;
       background: var(--border);
     }
 
@@ -2158,7 +2207,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.14</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.15</span>
     </footer>
   </div>
 
@@ -2472,7 +2521,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.14';
+    const APP_VERSION = 'v1.5.15';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4895,12 +4944,13 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(fx + 1, fy + 1, fs - 2, fs - 2);
 
-      // 사용한 색 칩 줄 ■ #hex
+      // 사용한 색 칩 줄 ■ #hex — 여러 줄이어도 각 줄을 가운데 정렬
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'left';
       let cy = chipsTop;
       rows.forEach(chipRow => {
-        let cx = fx;
+        const rowW = chipRow.reduce((sum, { tw }, i) => sum + chipSq + chipTextGap + tw + (i ? chipGapX : 0), 0);
+        let cx = fx + (contentW - rowW) / 2;
         chipRow.forEach(({ hex, tw }) => {
           ctx.fillStyle = hex;
           ctx.fillRect(cx, cy, chipSq, chipSq);
@@ -4915,13 +4965,13 @@
         cy += chipLineH;
       });
 
-      // 오른쪽에만 팔레트 노트 (왼쪽 날짜는 넣지 않는다)
+      // 하단 가운데에 팔레트 노트
       const d = new Date(Number(item.createdAt) || Date.now());
       ctx.fillStyle = '#9a9aa2';
       ctx.font = `400 28px ${serif}`;
-      ctx.textAlign = 'right';
+      ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('팔레트 노트', fx + fs, footerCenterY + 1);
+      ctx.fillText('팔레트 노트', W / 2, footerCenterY + 1);
       ctx.textAlign = 'left';
 
       const stamp = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
@@ -5786,15 +5836,18 @@
       clearBtn.textContent = '비우기';
       const saveBtn = document.createElement('button');
       saveBtn.type = 'button';
+      saveBtn.id = 'canvasSaveBtn';
       saveBtn.className = 'pixel-btn';
       saveBtn.textContent = '저장';
       saveBtn.addEventListener('click', () => {
         if (!saveCanvasToGallery()) return;
-        saveBtn.classList.add('active');
+        saveBtn.textContent = '저장됨 ✓';
+        saveBtn.classList.add('saved');
         clearTimeout(canvasSaveFlashTimer);
         canvasSaveFlashTimer = setTimeout(() => {
-          saveBtn.classList.remove('active');
-        }, 1000);
+          saveBtn.classList.remove('saved');
+          saveBtn.textContent = '저장';
+        }, 2000);
       });
       actions.append(undoBtn, redoBtn, clearBtn, saveBtn);
       tools.appendChild(actions);
@@ -5913,16 +5966,18 @@
       brushWrap.className = 'canvas-brush-mode';
       const brushBtn = document.createElement('button');
       brushBtn.type = 'button';
-      brushBtn.className = 'pixel-btn';
+      brushBtn.className = 'pixel-btn canvas-brush-btn';
       brushBtn.setAttribute('aria-haspopup', 'menu');
       brushBtn.setAttribute('aria-expanded', 'false');
+      brushBtn.innerHTML = '<span class="canvas-brush-label"></span><svg class="canvas-brush-chevron" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2.5 4.25L6 7.75L9.5 4.25" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      const brushBtnLabel = brushBtn.querySelector('.canvas-brush-label');
       const brushMenu = document.createElement('div');
       brushMenu.className = 'canvas-brush-menu';
       brushMenu.setAttribute('role', 'menu');
       brushMenu.hidden = true;
       const syncBrushTypeUi = () => {
         const tex = normalizeBrushType(pixel.brushType);
-        brushBtn.textContent = tex === 'pen' ? '브러시' : brushTypeLabel(tex);
+        brushBtnLabel.textContent = brushTypeLabel(tex);
         brushBtn.classList.toggle('active', tex !== 'pen');
         brushMenu.querySelectorAll('.canvas-brush-option').forEach(opt => {
           const on = opt.dataset.tex === tex;
@@ -5996,6 +6051,12 @@
       ratioBox.className = 'pixel-ratio';
       ratioBox.id = 'pixelRatioBox';
       wrap.appendChild(ratioBox);
+
+      // 배색 비율 아래 · 색 고르기 팔레트 위 구분선
+      const ratioDivider = document.createElement('div');
+      ratioDivider.className = 'canvas-ratio-divider';
+      ratioDivider.setAttribute('aria-hidden', 'true');
+      wrap.appendChild(ratioDivider);
 
       const picksBox = document.createElement('div');
       picksBox.className = 'canvas-picks';
