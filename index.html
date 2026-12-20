@@ -369,7 +369,7 @@
 
     .pixel-section-title {
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       color: var(--text-muted);
       margin-bottom: 8px;
     }
@@ -647,9 +647,15 @@
       height: 10px;
     }
 
-    /* 캔버스 저장 버튼: '저장됨 ✓' 동안 흰 바탕 + 진한 테두리, 폭은 그대로 */
+    /* 캔버스 비우기·저장 버튼: 두 버튼 폭을 서로 균형 있게 맞춘다 ('저장됨 ✓' 동안에도 폭 그대로) */
+    #canvasClearBtn {
+      min-width: 66px;
+      padding: 0 10px;
+      text-align: center;
+    }
+
     #canvasSaveBtn {
-      min-width: 72px;
+      min-width: 66px;
       padding: 0 8px;
       white-space: nowrap;
       text-align: center;
@@ -716,8 +722,16 @@
         height: 15px;
       }
 
+      #canvasClearBtn,
       #canvasSaveBtn {
-        min-width: 60px;
+        min-width: 55px;
+      }
+
+      #canvasClearBtn {
+        padding: 0 8px;
+      }
+
+      #canvasSaveBtn {
         padding: 0 5px;
       }
 
@@ -935,7 +949,7 @@
 
     .canvas-gallery-title {
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 400;
       color: var(--text);
       margin-bottom: 10px;
     }
@@ -975,11 +989,23 @@
       align-items: center;
       justify-content: flex-end;
       gap: 5px;
+      width: 100%;
       margin: 7px 0 6px;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
       font-family: 'JetBrains Mono', monospace;
       font-size: 11.5px;
       color: var(--text-muted);
       text-align: right;
+      -webkit-appearance: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .canvas-card-meta:active {
+      opacity: 0.65;
     }
 
     .canvas-card-name {
@@ -990,8 +1016,15 @@
       white-space: nowrap;
       font-family: 'ChosunIlboMyungjo', 'Pretendard', serif;
       font-size: 12.5px;
+      font-weight: 400;
       color: var(--text);
       text-align: left;
+    }
+
+    .canvas-card-name-empty {
+      color: var(--text-muted);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     .canvas-card-date {
@@ -1000,7 +1033,7 @@
 
     .canvas-card-actions {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 5px;
     }
 
@@ -1630,7 +1663,7 @@
     .card-title {
       margin: 0;
       font-size: 16px;
-      font-weight: 700;
+      font-weight: 400;
       word-break: keep-all;
       overflow-wrap: break-word;
     }
@@ -2212,6 +2245,7 @@
     .nickname-preview-title {
       font-family: 'ChosunIlboMyungjo', serif;
       font-size: 17px;
+      font-weight: 400;
     }
 
     .delete-color-preview {
@@ -2429,6 +2463,40 @@
       border: 2px solid var(--text);
     }
 
+    /* 공유 화면 위쪽 이름 입력칸 */
+    .share-name-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .share-name-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .share-name-input:focus {
+      outline: none;
+      border-color: var(--text);
+    }
+
+    /* 아직 색을 고르지 않은 빈 칸: 투명 바탕 + 점선 테두리 */
+    .share-block-swatch.is-empty {
+      background: transparent;
+      border: 1.5px dashed #a8a8a0;
+    }
+
+    .share-block.selected .share-block-swatch.is-empty {
+      border: 2px dashed var(--text);
+    }
+
     .share-swatch-hint {
       font-size: 11.5px;
       color: var(--text-muted);
@@ -2555,6 +2623,16 @@
       cursor: pointer;
     }
 
+    .share-disclaimer {
+      width: 100%;
+      margin: 0;
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      text-align: left;
+      word-break: keep-all;
+    }
+
     /* 공유 팔레트 색 고르기 모달 */
     .share-picker-backdrop {
       position: fixed;
@@ -2673,7 +2751,7 @@
     .share-manual-title {
       margin: 0;
       font-size: 15px;
-      font-weight: 700;
+      font-weight: 400;
     }
 
     .share-manual-url {
@@ -2776,7 +2854,7 @@
 
     .related-combos-title {
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       color: var(--text-muted);
       margin-bottom: 8px;
     }
@@ -3047,7 +3125,7 @@
     </header>
 
     <div class="main-tabs" id="mainTabs" role="tablist" aria-label="노트 구역">
-      <button class="main-tab active" id="tabColors" data-tab="colors" role="tab" aria-selected="true" aria-controls="contentArea" tabindex="0">코드</button>
+      <button class="main-tab active" id="tabColors" data-tab="colors" role="tab" aria-selected="true" aria-controls="contentArea" tabindex="0">색 코드</button>
       <button class="main-tab" id="tabCombos" data-tab="combos" role="tab" aria-selected="false" aria-controls="contentArea" tabindex="-1">팔레트</button>
       <button class="main-tab" id="tabPixel" data-tab="pixel" role="tab" aria-selected="false" aria-controls="contentArea" tabindex="-1">캔버스</button>
     </div>
@@ -3088,7 +3166,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.19</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.20</span>
     </footer>
   </div>
 
@@ -3450,7 +3528,7 @@
         <button class="icon-btn" id="closeCanvasSaveBtn" aria-label="닫기">✕</button>
       </div>
       <div class="field">
-        <label for="canvasSaveName">저장명</label>
+        <label for="canvasSaveName">저장명 (선택)</label>
         <input type="text" id="canvasSaveName" maxlength="40" autocomplete="off" placeholder="" />
       </div>
       <div class="canvas-save-check">
@@ -3475,7 +3553,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.19';
+    const APP_VERSION = 'v1.5.20';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4804,8 +4882,8 @@
         }
       });
       if (!pVal) return null;
-      // 빈 팔레트 링크: 흰 칸 2개(#ffffff) + [+]로 시작한다.
-      if (pVal === 'new') return { blank: true, colors: ['#ffffff', '#ffffff'], title: '' };
+      // 빈 팔레트 링크: 빈 칸 2개 + [+]로 시작한다. (&t=이름이 붙어 있으면 함께 읽는다)
+      if (pVal === 'new') return { blank: true, colors: ['#ffffff', '#ffffff'], title: tVal.trim() };
       const colors = pVal.split('-').map(s => normalizeHex(s)).filter(Boolean);
       if (!colors.length) return null;
       return { blank: false, colors, title: tVal.trim() };
@@ -4859,7 +4937,27 @@
       openLink.textContent = '팔레트 노트 열기';
       openLink.addEventListener('click', closeShareView);
       foot.append(footNote, openLink);
-      card.append(title, hint, blocks, actions, foot);
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.id = 'shareNameInput';
+      nameInput.className = 'share-name-input';
+      nameInput.maxLength = 40;
+      nameInput.autocomplete = 'off';
+      nameInput.placeholder = '이름을 적어 주세요';
+      nameInput.setAttribute('aria-label', '이름을 적어 주세요');
+      nameInput.addEventListener('input', () => {
+        if (!shareState) return;
+        shareState.copyTitle = nameInput.value;
+        if (!shareState.blank) {
+          const titleEl = view.querySelector('#shareViewTitle');
+          if (titleEl) titleEl.textContent = nameInput.value.trim() || '공유된 팔레트';
+        }
+      });
+      const disclaimer = document.createElement('p');
+      disclaimer.className = 'share-disclaimer';
+      disclaimer.id = 'shareViewDisclaimer';
+      disclaimer.textContent = '※ 화면과 실제 색상은 다를 수 있습니다.';
+      card.append(title, hint, nameInput, blocks, actions, foot, disclaimer);
       view.appendChild(card);
       document.body.appendChild(view);
       return view;
@@ -4872,7 +4970,7 @@
       const titleEl = view.querySelector('#shareViewTitle');
       const hintEl = view.querySelector('#shareViewHint');
       const blocks = view.querySelector('#shareViewBlocks');
-      titleEl.textContent = st.blank ? '원하는 색 고르기' : (st.copyTitle || '공유된 팔레트');
+      titleEl.textContent = st.blank ? '원하는 색 고르기' : (String(st.copyTitle || '').trim() || '공유된 팔레트');
       hintEl.textContent = st.blank
         ? '빈 칸을 눌러 색을 고르고, +로 최대 4개까지 추가해요'
         : '색을 누르면 수정하고, +로 최대 4개까지 추가해요';
@@ -4880,20 +4978,24 @@
 
       st.colors.forEach((entry, idx) => {
         const hex = normalizeHex(entry.hex) || '#ffffff';
+        const isEmpty = Boolean(entry.placeholder);
         const block = document.createElement('div');
-        block.className = 'share-block' + (st.selected === idx ? ' selected' : '');
+        block.className = 'share-block' + (st.selected === idx ? ' selected' : '') + (isEmpty ? ' is-empty' : '');
         const wrap = document.createElement('div');
         wrap.className = 'share-swatch-wrap';
         const swatch = document.createElement('button');
         swatch.type = 'button';
-        swatch.className = 'share-block-swatch';
-        swatch.style.background = hex;
-        swatch.setAttribute('aria-label', `${hex} 색 고르기`);
-        if (entry.placeholder) {
+        swatch.className = 'share-block-swatch' + (isEmpty ? ' is-empty' : '');
+        if (isEmpty) {
+          swatch.style.background = 'transparent';
+          swatch.setAttribute('aria-label', '빈 색 칸 고르기');
           const hint = document.createElement('span');
           hint.className = 'share-swatch-hint';
           hint.textContent = '색 선택';
           swatch.appendChild(hint);
+        } else {
+          swatch.style.background = hex;
+          swatch.setAttribute('aria-label', `${hex} 색 고르기`);
         }
         swatch.addEventListener('click', () => openSharePicker(idx));
         wrap.appendChild(swatch);
@@ -4902,7 +5004,7 @@
           del.type = 'button';
           del.className = 'share-block-del';
           del.textContent = '×';
-          del.setAttribute('aria-label', `${hex} 색 삭제`);
+          del.setAttribute('aria-label', isEmpty ? '빈 색 칸 삭제' : `${hex} 색 삭제`);
           del.addEventListener('click', e => {
             e.stopPropagation();
             removeShareColor(idx);
@@ -4911,7 +5013,8 @@
         }
         const code = document.createElement('span');
         code.className = 'share-block-hex';
-        code.textContent = hex;
+        // 아직 고르지 않은 빈 칸 아래에는 글씨(미선택·#ffffff)를 넣지 않는다.
+        code.textContent = isEmpty ? '' : hex;
         block.append(wrap, code);
         blocks.appendChild(block);
       });
@@ -4952,6 +5055,9 @@
       if (!shareState) return;
       shareState.colors = shareState.initial.map(c => ({ ...c }));
       shareState.selected = -1;
+      shareState.copyTitle = shareState.initialTitle || '';
+      const nameInput = document.getElementById('shareNameInput');
+      if (nameInput) nameInput.value = shareState.copyTitle;
       renderShareView();
     }
 
@@ -4961,7 +5067,8 @@
         .map(c => normalizeHex(c.hex) || '#ffffff')
         .map(hex => hex.slice(1));
       let url = location.href.split('#')[0] + '#p=' + codes.join('-');
-      if (!shareState.blank && shareState.copyTitle) url += '&t=' + encodeURIComponent(shareState.copyTitle);
+      const title = String(shareState.copyTitle || '').trim();
+      if (title) url += '&t=' + encodeURIComponent(title);
       copyShareUrl(url);
     }
 
@@ -5113,12 +5220,15 @@
         : data.colors.map(hex => ({ hex, placeholder: false }));
       shareState = {
         blank: Boolean(data.blank),
-        copyTitle: data.blank ? '' : (data.title || ''),
+        initialTitle: data.title || '',
+        copyTitle: data.title || '',
         initial,
         colors: initial.map(c => ({ ...c })),
         selected: -1
       };
       const v = renderShareView();
+      const nameInput = v.querySelector('#shareNameInput');
+      if (nameInput) nameInput.value = shareState.copyTitle;
       v.hidden = false;
       document.body.style.overflow = 'hidden';
     }
@@ -5396,10 +5506,21 @@
       showShareToast('그림을 휴지통에 넣었어요.');
     });
 
-    // 그림 저장 모달: 저장명 입력 + '이미지 다운로드 시 저장명 넣기'
+    // 그림 저장·이름 수정 모달: 저장명 입력 + '이미지 다운로드 시 저장명 넣기'
     const canvasSaveBackdrop = document.getElementById('canvasSaveBackdrop');
     const canvasSaveNameInput = document.getElementById('canvasSaveName');
     const canvasSaveNameInImageBox = document.getElementById('canvasSaveNameInImage');
+    const canvasSaveTitleEl = document.getElementById('canvasSaveTitle');
+    const canvasSaveConfirmBtn = document.getElementById('confirmCanvasSaveBtn');
+    let canvasSaveMode = 'save'; // 'save' = 캔버스의 그림 저장(불러온 그림은 덮어쓰기) · 'rename' = 보관함 그림의 이름만 수정
+    let canvasSaveTargetId = null;
+
+    function setCanvasSaveModalMode(mode, targetId) {
+      canvasSaveMode = mode;
+      canvasSaveTargetId = targetId || null;
+      if (canvasSaveTitleEl) canvasSaveTitleEl.textContent = mode === 'rename' ? '이름 수정' : '그림 저장';
+      if (canvasSaveConfirmBtn) canvasSaveConfirmBtn.textContent = mode === 'rename' ? '이름 저장' : '저장';
+    }
 
     function openCanvasSaveModal() {
       ensurePixelGrid();
@@ -5422,10 +5543,41 @@
           }
         } catch (_) {}
       }
+      setCanvasSaveModalMode('save', null);
       canvasSaveNameInput.value = name;
       canvasSaveNameInImageBox.checked = includeName;
       canvasSaveBackdrop.classList.add('open');
       canvasSaveBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    // 보관함 카드에서 이름만 바로 수정한다. 캔버스에 그려 둔 그림은 건드리지 않는다.
+    function openCanvasRenameModal(item) {
+      if (!item || !item.id) return;
+      setCanvasSaveModalMode('rename', item.id);
+      canvasSaveNameInput.value = typeof item.name === 'string' ? item.name : '';
+      canvasSaveNameInImageBox.checked = item.nameInImage !== false;
+      canvasSaveBackdrop.classList.add('open');
+      canvasSaveBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    // 보관함에 저장된 그림의 저장명·'이미지 다운로드 시 저장명 넣기'만 바꿔 덮어쓴다.
+    function updateCanvasItemMeta(id, meta) {
+      let item = null;
+      for (let i = 0; i < localStorage.length; i += 1) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(CANVAS_PREFIX)) continue;
+        try {
+          const parsed = JSON.parse(localStorage.getItem(k));
+          if (parsed && parsed.id === id) { item = parsed; break; }
+        } catch (_) {}
+      }
+      if (!item) return false;
+      const name = String((meta && meta.name) || '').trim();
+      if (name) item.name = name;
+      else delete item.name;
+      item.nameInImage = !meta || meta.includeName !== false;
+      item.updatedAt = Date.now();
+      return saveCanvasItem(item);
     }
 
     function closeCanvasSaveModal() {
@@ -5453,6 +5605,15 @@
     document.getElementById('confirmCanvasSaveBtn').addEventListener('click', () => {
       const name = canvasSaveNameInput.value.trim();
       const includeName = canvasSaveNameInImageBox.checked;
+      if (canvasSaveMode === 'rename' && canvasSaveTargetId) {
+        const ok = updateCanvasItemMeta(canvasSaveTargetId, { name, includeName });
+        closeCanvasSaveModal();
+        if (ok) {
+          renderCanvasGallery();
+          showShareToast(name ? '이름을 저장했어요 ✓' : '이름을 지웠어요');
+        }
+        return;
+      }
       if (!saveCanvasToGallery({ name, includeName })) {
         setPixelStatus('먼저 그림을 그려 주세요.');
         return;
@@ -6771,7 +6932,9 @@
         color: normalizeHex(raw.color || '') || '',
         brush: normalizePixelBrush(raw.brush),
         brushType: normalizeBrushType(raw.brushType),
-        updatedAt: Number(raw.updatedAt) || 0
+        updatedAt: Number(raw.updatedAt) || 0,
+        editingId: typeof raw.editingId === 'string' ? raw.editingId : '',
+        editingCreatedAt: Number(raw.editingCreatedAt) || 0
       };
     }
 
@@ -6817,7 +6980,10 @@
         color: pixel.color || '',
         brush: pixel.brush,
         brushType: normalizeBrushType(pixel.brushType),
-        updatedAt: Date.now()
+        updatedAt: Date.now(),
+        // 보관함의 저장한 그림을 고치던 중이면, 이어 그릴 때도 같은 그림을 덮어쓰도록 id를 기억한다.
+        editingId: editingCanvasId || '',
+        editingCreatedAt: editingCanvasCreatedAt || 0
       };
       try {
         let text = JSON.stringify(draft);
@@ -6851,6 +7017,16 @@
       pixel.eraser = false;
       editingCanvasId = null;
       editingCanvasCreatedAt = null;
+      if (draft.editingId) {
+        try {
+          const rawExisting = localStorage.getItem(CANVAS_PREFIX + draft.editingId);
+          const existing = rawExisting ? JSON.parse(rawExisting) : null;
+          if (existing && existing.id === draft.editingId) {
+            editingCanvasId = draft.editingId;
+            editingCanvasCreatedAt = draft.editingCreatedAt || existing.createdAt || null;
+          }
+        } catch (_) {}
+      }
       dismissCanvasDraftBanner();
       resetCanvasHistory();
       flushPixelSave();
@@ -7597,12 +7773,21 @@
       drawCanvasPreview(preview, item);
       previewBtn.addEventListener('click', () => openCanvasLightbox(item));
 
-      const meta = document.createElement('div');
+      // 제목·날짜 줄을 누르면 캔버스를 다시 불러오지 않고 이름만 바꿀 수 있다.
+      const meta = document.createElement('button');
+      meta.type = 'button';
       meta.className = 'canvas-card-meta';
+      meta.setAttribute('aria-label', item.name ? `${item.name} 이름 수정` : '그림 이름 붙이기');
+      meta.addEventListener('click', () => openCanvasRenameModal(item));
       if (item.name) {
         const nameEl = document.createElement('span');
         nameEl.className = 'canvas-card-name';
         nameEl.textContent = item.name;
+        meta.appendChild(nameEl);
+      } else {
+        const nameEl = document.createElement('span');
+        nameEl.className = 'canvas-card-name canvas-card-name-empty';
+        nameEl.textContent = '이름 붙이기';
         meta.appendChild(nameEl);
       }
       const dateEl = document.createElement('span');
@@ -7620,6 +7805,12 @@
         const wrapEl = document.querySelector('.canvas-wrap');
         if (wrapEl && wrapEl.scrollIntoView) wrapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
+      const renameBtn = document.createElement('button');
+      renameBtn.type = 'button';
+      renameBtn.className = 'canvas-rename-btn';
+      renameBtn.textContent = '이름';
+      renameBtn.setAttribute('aria-label', item.name ? `${item.name} 이름 수정` : '그림 이름 붙이기');
+      renameBtn.addEventListener('click', () => openCanvasRenameModal(item));
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
       dlBtn.className = 'canvas-save-btn';
@@ -7630,7 +7821,7 @@
       delBtn.className = 'canvas-del';
       delBtn.textContent = '삭제';
       delBtn.addEventListener('click', () => openDeleteCanvasModal(item));
-      actions.append(editBtn, dlBtn, delBtn);
+      actions.append(editBtn, renameBtn, dlBtn, delBtn);
 
       card.append(previewBtn, meta, actions);
       return card;
@@ -8514,6 +8705,7 @@
       canvasRedoBtn = redoBtn;
       const clearBtn = document.createElement('button');
       clearBtn.type = 'button';
+      clearBtn.id = 'canvasClearBtn';
       clearBtn.className = 'pixel-btn';
       clearBtn.textContent = '비우기';
       const saveBtn = document.createElement('button');
