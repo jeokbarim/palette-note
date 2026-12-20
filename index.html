@@ -108,6 +108,12 @@
       cursor: pointer;
     }
 
+    @media (prefers-color-scheme: dark) {
+      .sync-btn {
+        color: var(--text);
+      }
+    }
+
     #googleLoginBtn {
       width: 100%;
       height: 46px;
@@ -780,7 +786,7 @@
 
     .canvas-brush-slider::-webkit-slider-runnable-track {
       height: 4px;
-      border-radius: 2px;
+      border-radius: 0;
       background: linear-gradient(to right, var(--text) 0%, var(--text) var(--brush-pct, 24%), #d8d8d2 var(--brush-pct, 24%), #d8d8d2 100%);
     }
 
@@ -798,13 +804,13 @@
 
     .canvas-brush-slider::-moz-range-track {
       height: 4px;
-      border-radius: 2px;
+      border-radius: 0;
       background: #d8d8d2;
     }
 
     .canvas-brush-slider::-moz-range-progress {
       height: 4px;
-      border-radius: 2px;
+      border-radius: 0;
       background: var(--text);
     }
 
@@ -1198,7 +1204,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 10px 12px;
-      border-radius: 6px;
+      border-radius: 0;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       margin-bottom: 14px;
@@ -1206,6 +1212,16 @@
 
     .hex-preview-bar.show {
       display: flex;
+    }
+
+    /* HEX 미리보기 바의 '+ 저장' / '+ 조합에 넣기' 버튼은 한 줄로, 글자는 정가운데에 */
+    #useHexBtn {
+      width: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .hex-preview-left {
@@ -1218,7 +1234,7 @@
     .hex-preview-swatch {
       width: 36px;
       height: 36px;
-      border-radius: 4px;
+      border-radius: 0;
       border: 1px solid var(--border);
       flex-shrink: 0;
     }
@@ -1342,7 +1358,7 @@
     .hue-bar {
       position: relative;
       height: 4px;
-      border-radius: 999px;
+      border-radius: 0;
       background: linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
     }
 
@@ -1363,7 +1379,7 @@
       align-items: center;
       justify-content: space-between;
       border: 1px solid var(--border);
-      border-radius: 5px;
+      border-radius: 0;
       padding: 2px 6px;
       background: var(--surface);
       gap: 6px;
@@ -1413,7 +1429,7 @@
       background: transparent;
       color: var(--text-muted);
       padding: 5px;
-      border-radius: 4px;
+      border-radius: 0;
       cursor: pointer;
       line-height: 1;
       display: inline-flex;
@@ -1494,6 +1510,8 @@
       padding: 13px 14px 14px;
       display: flex;
       flex-direction: column;
+      justify-content: center;
+      flex: 1;
       gap: 9px;
       min-width: 0;
     }
@@ -1524,7 +1542,7 @@
       width: 100%;
       max-height: 180px;
       object-fit: cover;
-      border-radius: 4px;
+      border-radius: 0;
       border: 1px solid var(--border);
     }
 
@@ -1533,7 +1551,7 @@
       flex-direction: column;
       gap: 5px;
       background: var(--surface-soft);
-      border-radius: 6px;
+      border-radius: 0;
       padding: 9px 11px;
       font-size: 13px;
     }
@@ -1571,7 +1589,7 @@
       gap: 8px;
       padding: 8px 10px;
       margin-top: 8px;
-      border-radius: 6px;
+      border-radius: 0;
       background: rgba(200, 62, 77, 0.08);
       font-size: 12.5px;
       color: var(--danger);
@@ -1579,7 +1597,7 @@
 
     .delete-confirm button {
       border: none;
-      border-radius: 4px;
+      border-radius: 0;
       padding: 4px 10px;
       font-family: inherit;
       font-size: 12px;
@@ -1604,7 +1622,7 @@
       padding: 40px 20px;
       color: var(--text-muted);
       border: 1px dashed var(--border);
-      border-radius: 6px;
+      border-radius: 0;
       font-size: 13.5px;
     }
 
@@ -1637,14 +1655,14 @@
       max-height: 90vh;
       overflow-y: auto;
       background: var(--surface);
-      border-radius: 14px 14px 0 0;
+      border-radius: 0;
       padding: 18px 16px calc(22px + env(safe-area-inset-bottom));
       box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
     }
 
     @media (min-width: 680px) {
       .sheet {
-        border-radius: 10px;
+        border-radius: 0;
         padding: 20px;
       }
     }
@@ -1704,7 +1722,7 @@
     .field textarea {
       width: 100%;
       padding: 9px 11px;
-      border-radius: 6px;
+      border-radius: 0;
       border: 1px solid var(--border);
       background: var(--surface-soft);
       color: var(--text);
@@ -1741,7 +1759,7 @@
       height: 36px;
       padding: 0;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 0;
       background: none;
       cursor: pointer;
       flex-shrink: 0;
@@ -1759,7 +1777,7 @@
       font-size: 12.5px;
       font-weight: 600;
       padding: 6px 10px;
-      border-radius: 6px;
+      border-radius: 0;
       cursor: pointer;
     }
 
@@ -1774,7 +1792,7 @@
       width: 60px;
       height: 60px;
       object-fit: cover;
-      border-radius: 4px;
+      border-radius: 0;
       border: 1px solid var(--border);
     }
 
@@ -1807,7 +1825,7 @@
     .sheet-footer button {
       flex: 1;
       padding: 11px;
-      border-radius: 6px;
+      border-radius: 0;
       font-family: inherit;
       font-size: 14px;
       font-weight: 600;
@@ -2137,6 +2155,40 @@
     #nicknameModalBackdrop {
       z-index: 70;
     }
+    /* 조합 색 6개 초과 안내 */
+    .color-limit-msg {
+      margin-top: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .color-limit-msg[hidden] {
+      display: none;
+    }
+
+    /* localStorage 용량 초과 안내 */
+    .storage-alert {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 120;
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      padding: 10px 14px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .storage-alert[hidden] {
+      display: none;
+    }
+
     /* iOS Safari 입력 자동 확대 방지: 모든 입력 요소 글자를 16px 이상으로 */
     input,
     textarea,
@@ -2160,7 +2212,7 @@
       <div class="header-tribar" aria-hidden="true">
         <span style="background:#7a227a"></span>
         <span style="background:#fffabc"></span>
-        <span style="background:#0c3d4b"></span>
+        <span style="background:#123d40"></span>
       </div>
       <h1>팔레트 노트</h1>
       <button type="button" class="sync-btn" id="syncBtn">로그인</button>
@@ -2207,7 +2259,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.15</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.16</span>
     </footer>
   </div>
 
@@ -2280,6 +2332,7 @@
               <button type="button" class="btn-mini" id="addColorBtn">+ 색 추가</button>
             </div>
             <div class="saved-color-picks" id="savedColorPicks"></div>
+            <div class="color-limit-msg" id="colorLimitMsg" role="alert" hidden>색은 최대 6개까지 넣을 수 있어요</div>
           </div>
         </div>
         <div class="field">
@@ -2519,17 +2572,21 @@
     </div>
   </div>
 
+  <div class="storage-alert" id="storageAlert" role="alert" hidden>저장 공간이 가득 찼어요. 오래된 사진이나 그림을 정리해 주세요.</div>
+
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.15';
+    const APP_VERSION = 'v1.5.16';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
     const SEED_KEY = 'palette_seeded_v1';
     const COLOR_SEED_KEY = 'color_seeded_v1';
+    const TOMBSTONE_PREFIX = 'palette_tombstone_';
+    const STORAGE_FULL_MESSAGE = '저장 공간이 가득 찼어요. 오래된 사진이나 그림을 정리해 주세요.';
 
     // 첫 접속(localStorage가 비어 있을 때) 자동으로 채워 넣는 기본 값.
-    // 미니앱에 저장돼 있던 최신 15개 값(색 9개 + 조합 4개)과 같습니다.
+    // 미니앱에 저장돼 있던 최신 13개 값(색 9개 + 조합 4개)과 같습니다.
     const DEFAULT_COLORS = [
       { id: 'c_plum', name: '보라', memo: '보라', hex: '#7a227a', starred: true, updatedAt: 1797356512, sortOrder: 0 },
       { id: 'c_grape', name: '보라', memo: '보라', hex: '#7d3b96', starred: true, updatedAt: 1797356264, sortOrder: 1 },
@@ -2622,33 +2679,100 @@
       });
     };
 
+    function isQuotaExceededError(err) {
+      return Boolean(err && (
+        err.name === 'QuotaExceededError' ||
+        err.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+        err.code === 22 ||
+        err.code === 1014
+      ));
+    }
+
+    function showStorageFullNotice() {
+      const el = document.getElementById('storageAlert');
+      if (!el) return;
+      el.textContent = STORAGE_FULL_MESSAGE;
+      el.hidden = false;
+      clearTimeout(showStorageFullNotice._timer);
+      showStorageFullNotice._timer = setTimeout(() => { el.hidden = true; }, 6000);
+    }
+
+    function writeLocal(key, value) {
+      try {
+        localStorage.setItem(key, value);
+        return true;
+      } catch (err) {
+        if (isQuotaExceededError(err)) showStorageFullNotice();
+        else console.warn('localStorage write failed:', err);
+        return false;
+      }
+    }
+
+    function getTombstone(id) {
+      try {
+        const raw = localStorage.getItem(TOMBSTONE_PREFIX + id);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed.deletedAt === 'number') ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function writeTombstone(id, deletedAt = Date.now()) {
+      try {
+        localStorage.setItem(TOMBSTONE_PREFIX + id, JSON.stringify({ id, deletedAt }));
+      } catch (_) {}
+      return deletedAt;
+    }
+
+    function clearTombstone(id) {
+      try { localStorage.removeItem(TOMBSTONE_PREFIX + id); } catch (_) {}
+    }
+
     function saveItem(item, fromSync = false) {
-      localStorage.setItem(ITEM_PREFIX + item.id, JSON.stringify(item));
-      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_p_' + item.id, 'palette_combo', item, false);
+      if (!fromSync) {
+        item.t = Date.now();
+        clearTombstone(item.id);
+      }
+      if (!writeLocal(ITEM_PREFIX + item.id, JSON.stringify(item))) return false;
+      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_p_' + item.id, 'palette_combo', item, false, item.t);
+      return true;
     }
 
     function deleteItem(id, fromSync = false) {
       localStorage.removeItem(ITEM_PREFIX + id);
-      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_p_' + id, 'palette_combo', null, true);
+      if (!fromSync) {
+        const deletedAt = writeTombstone(id);
+        if (window.__pnPushDoc) window.__pnPushDoc('pn_p_' + id, 'palette_combo', null, true, deletedAt);
+      }
     }
 
     function saveColor(c, fromSync = false) {
-      localStorage.setItem(COLOR_PREFIX + c.id, JSON.stringify(c));
-      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_c_' + c.id, 'palette_color', c, false);
+      if (!fromSync) {
+        c.t = Date.now();
+        clearTombstone(c.id);
+      }
+      if (!writeLocal(COLOR_PREFIX + c.id, JSON.stringify(c))) return false;
+      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_c_' + c.id, 'palette_color', c, false, c.t);
+      return true;
     }
 
     function deleteColor(id, fromSync = false) {
       localStorage.removeItem(COLOR_PREFIX + id);
-      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_c_' + id, 'palette_color', null, true);
+      if (!fromSync) {
+        const deletedAt = writeTombstone(id);
+        if (window.__pnPushDoc) window.__pnPushDoc('pn_c_' + id, 'palette_color', null, true, deletedAt);
+      }
     }
 
     function ensureSeed() {
       if (!localStorage.getItem(SEED_KEY)) {
-        if (getAllItems().length === 0) DEFAULT_PALETTES.forEach(saveItem);
+        if (getAllItems().length === 0) DEFAULT_PALETTES.forEach(item => saveItem(item));
         localStorage.setItem(SEED_KEY, '1');
       }
       if (!localStorage.getItem(COLOR_SEED_KEY)) {
-        if (getAllColors().length === 0) DEFAULT_COLORS.forEach(saveColor);
+        if (getAllColors().length === 0) DEFAULT_COLORS.forEach(c => saveColor(c));
         localStorage.setItem(COLOR_SEED_KEY, '1');
       }
     }
@@ -2932,10 +3056,21 @@
 
         function saveOrderFromDom() {
           const orderedIds = Array.from(stack.children).map(el => el.dataset.id);
-          const allMap = new Map(getAllColors().map(x => [x.id, x]));
-          orderedIds.forEach((id, idx) => {
-            const item = allMap.get(id);
-            if (item) {
+          const all = getAllColors();
+          const byId = new Map(all.map(x => [x.id, x]));
+          const visibleIds = new Set(orderedIds);
+          // 필터·검색으로 보이는 항목이 원래 차지하던 order 슬롯만 오름차순으로 모아
+          // 새 DOM 순서대로 다시 배정한다. 숨겨진 항목의 상대 순서는 그대로 둔다.
+          const slots = [];
+          all.forEach((item, idx) => { if (visibleIds.has(item.id)) slots.push(idx); });
+          const next = all.slice();
+          orderedIds.forEach((id, i) => {
+            const item = byId.get(id);
+            if (item && i < slots.length) next[slots[i]] = item;
+          });
+          // 전체를 0..N-1로 중복 없이 다시 매긴다.
+          next.forEach((item, idx) => {
+            if (item.sortOrder !== idx) {
               item.sortOrder = idx;
               saveColor(item);
             }
@@ -3015,11 +3150,120 @@
         });
         row.addEventListener('touchcancel', () => endTouch(true));
 
-        // Desktop mouse fallback
+        // 아이패드·PC(마우스·트랙패드·펜)에서도 드래그로 순서를 바꾼다.
+        // 짧은 클릭은 색 수정 모달을 열고, HEX 글자 선택과는 겹치지 않게 한다.
+        let ptrActive = false;
+        let ptrId = null;
+        let ptrOnHex = false;
+        let ptrStartTime = 0;
+        let ptrMoved = false;
+        let ptrDragging = false;
+        let hexOpenTimer = null;
+
+        function cancelHexOpen() {
+          if (hexOpenTimer) {
+            clearTimeout(hexOpenTimer);
+            hexOpenTimer = null;
+          }
+        }
+
+        function beginPointerDrag(pointerId) {
+          if (ptrDragging) return;
+          ptrDragging = true;
+          row.classList.add('dragging');
+          if (ptrOnHex) {
+            const sel = window.getSelection ? window.getSelection() : null;
+            if (sel && sel.removeAllRanges) sel.removeAllRanges();
+          }
+          try { row.setPointerCapture(pointerId); } catch (_) {}
+        }
+
+        function onPointerMove(e) {
+          if (!ptrActive || e.pointerId !== ptrId) return;
+          const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+          if (!ptrDragging) {
+            if (dist <= 8) return;
+            if (!canReorder) {
+              ptrMoved = true;
+              return;
+            }
+            if (ptrOnHex) {
+              // HEX 글자를 끌어 선택하는 동작은 순서 변경으로 바꾸지 않는다.
+              clearTimeout(pressTimer);
+              ptrMoved = true;
+              return;
+            }
+            ptrMoved = true;
+            clearTimeout(pressTimer);
+            beginPointerDrag(ptrId);
+          }
+          e.preventDefault();
+          swapAtPoint(e.clientX, e.clientY);
+        }
+
+        function finishPointer(e, isCancel) {
+          if (!ptrActive || (e && e.pointerId !== ptrId)) return;
+          ptrActive = false;
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('pointerup', onPointerUp);
+          window.removeEventListener('pointercancel', onPointerCancel);
+          clearTimeout(pressTimer);
+          const wasDragging = ptrDragging;
+          const wasMoved = ptrMoved;
+          const wasOnHex = ptrOnHex;
+          const elapsed = Date.now() - ptrStartTime;
+          ptrDragging = false;
+          if (wasDragging) {
+            row.classList.remove('dragging');
+            try { row.releasePointerCapture(ptrId); } catch (_) {}
+            if (!isCancel) saveOrderFromDom();
+            return;
+          }
+          if (isCancel || wasMoved || elapsed > 260) return;
+          if (wasOnHex) {
+            // 더블클릭으로 글자를 고를 시간을 조금 준 뒤, 선택된 글자가 없을 때만 연다.
+            hexOpenTimer = setTimeout(() => {
+              hexOpenTimer = null;
+              const selText = window.getSelection ? window.getSelection().toString() : '';
+              if (!selText) openColorModal(c);
+            }, 240);
+            return;
+          }
+          openColorModal(c);
+        }
+
+        function onPointerUp(e) { finishPointer(e, false); }
+        function onPointerCancel(e) { finishPointer(e, true); }
+
+        row.addEventListener('pointerdown', e => {
+          if (e.pointerType === 'touch') return;
+          if (e.button !== undefined && e.button !== 0) return;
+          cancelHexOpen();
+          ptrActive = true;
+          ptrId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          ptrMoved = false;
+          ptrDragging = false;
+          ptrOnHex = Boolean(e.target.closest('.color-block-hex'));
+          ptrStartTime = Date.now();
+          clearTimeout(pressTimer);
+          if (canReorder && ptrOnHex) {
+            // HEX 글자 위에서는 길게 누른 뒤 움직여야 순서 변경으로 들어간다.
+            pressTimer = setTimeout(() => {
+              if (!ptrActive) return;
+              beginPointerDrag(ptrId);
+            }, 220);
+          }
+          window.addEventListener('pointermove', onPointerMove, { passive: false });
+          window.addEventListener('pointerup', onPointerUp);
+          window.addEventListener('pointercancel', onPointerCancel);
+        });
+
         row.addEventListener('click', e => {
           if (e.target.closest('.color-block-hex')) return;
-          if ('ontouchstart' in window) return;
-          openColorModal(c);
+          // 포인터 핸들러가 처리한 클릭 외에 키보드·보조기기 활성화(detail 0)만 연다.
+          if (e.detail === 0) openColorModal(c);
         });
 
         stack.appendChild(row);
@@ -3520,7 +3764,7 @@
         applyCanvasColorPick(hex);
         return;
       }
-      saveColor({
+      const saved = saveColor({
         id,
         name: memo,
         memo,
@@ -3529,6 +3773,10 @@
         updatedAt: existing ? existing.updatedAt : Math.floor(Date.now() / 1000),
         sortOrder
       });
+      if (!saved) {
+        pendingCanvasColorPick = pickToCanvas;
+        return;
+      }
       closeColorModal();
       render();
       if (pickToCanvas) applyCanvasColorPick(hex);
@@ -3713,7 +3961,7 @@
       });
       const sortOrder = all.reduce((mx, x) => Math.max(mx, typeof x.sortOrder === 'number' ? x.sortOrder : -1), -1) + 1;
 
-      saveColor({
+      if (!saveColor({
         id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
         name: memo,
         memo,
@@ -3721,7 +3969,7 @@
         starred: false,
         updatedAt: Math.floor(Date.now() / 1000),
         sortOrder
-      });
+      })) return;
       closePhotoModal();
       render();
     });
@@ -3733,8 +3981,22 @@
     const photoPreviewWrap = document.getElementById('photoPreviewWrap');
     const photoPreviewImg = document.getElementById('photoPreviewImg');
 
+    function showColorLimitMsg() {
+      const msg = document.getElementById('colorLimitMsg');
+      if (msg) msg.hidden = false;
+    }
+
+    function hideColorLimitMsg() {
+      const msg = document.getElementById('colorLimitMsg');
+      if (msg) msg.hidden = true;
+    }
+
     function addColorRow(hex = '#ebd8f2') {
-      if (colorRowsEl.children.length >= 6) return;
+      if (colorRowsEl.children.length >= 6) {
+        showColorLimitMsg();
+        return;
+      }
+      hideColorLimitMsg();
       const row = document.createElement('div');
       row.className = 'color-row';
 
@@ -3763,7 +4025,10 @@
       rm.setAttribute('aria-label', '색 빼기');
       rm.style.minWidth = '34px';
       rm.addEventListener('click', () => {
-        if (colorRowsEl.children.length > 1) row.remove();
+        if (colorRowsEl.children.length > 1) {
+          row.remove();
+          hideColorLimitMsg();
+        }
       });
 
       row.append(picker, text, rm);
@@ -3793,6 +4058,7 @@
       document.getElementById('fMemo').value = (item && item.memo) ? item.memo : '';
 
       colorRowsEl.innerHTML = '';
+      hideColorLimitMsg();
       const cols = (item && item.colors && item.colors.length) ? item.colors : ['#7a227a', '#fffabc', '#123d40'];
       cols.forEach(c => addColorRow(c));
       renderSavedColorPicks();
@@ -3813,6 +4079,7 @@
     function closeModal() {
       backdrop.classList.remove('open');
       backdrop.setAttribute('aria-hidden', 'true');
+      hideColorLimitMsg();
     }
 
     openAddBtn.addEventListener('click', () => {
@@ -3835,8 +4102,9 @@
       reader.onload = ev => {
         const img = new Image();
         img.onload = () => {
-          const maxW = 560;
-          const scale = img.width > maxW ? maxW / img.width : 1;
+          const maxSide = 560;
+          const longest = Math.max(img.width, img.height);
+          const scale = longest > maxSide ? maxSide / longest : 1;
           const canvas = document.createElement('canvas');
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
@@ -3876,13 +4144,13 @@
         updatedAt: Math.floor(Date.now() / 1000)
       };
 
-      saveItem(item);
+      if (!saveItem(item)) return;
       closeModal();
       render();
     });
 
     // --- 노트 설정 · 닉네임 · 상단 3색 띠 · 백업 ---
-    const DEFAULT_TRIBAR = ['#7a227a', '#fffabc', '#0c3d4b'];
+    const DEFAULT_TRIBAR = ['#7a227a', '#fffabc', '#123d40'];
     const TRIBAR_CACHE_KEY = 'palette_tribar_v1';
     const settingsBackdrop = document.getElementById('settingsModalBackdrop');
     const appVersionEl = document.getElementById('appVersion');
@@ -4525,21 +4793,22 @@
     }
 
     function saveCanvasItem(item, fromSync = false) {
-      let payload = item;
-      try {
-        let text = JSON.stringify(payload);
-        // 아주 긴 자유 그림은 점을 솎아 문서 크기를 줄인다.
-        let steps = 0;
-        while (text.length > 600000 && payload.mode === 'free' && steps < 6) {
-          payload = { ...payload, strokes: payload.strokes.map(s => ({ ...s, p: s.p.filter((_, i) => i % 2 === 0 || i === s.p.length - 1) })) };
-          text = JSON.stringify(payload);
-          steps += 1;
-        }
-        localStorage.setItem(CANVAS_PREFIX + item.id, text);
-        if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_g_' + item.id, 'palette_canvas', JSON.parse(text), false);
-      } catch (_) {
-        try { localStorage.setItem(CANVAS_PREFIX + item.id, JSON.stringify(item)); } catch (__) {}
+      if (!fromSync) {
+        item.t = Date.now();
+        clearTombstone(item.id);
       }
+      let payload = item;
+      let text = JSON.stringify(payload);
+      // 아주 긴 자유 그림은 점을 솎아 문서 크기를 줄인다.
+      let steps = 0;
+      while (text.length > 600000 && payload.mode === 'free' && steps < 6) {
+        payload = { ...payload, strokes: payload.strokes.map(s => ({ ...s, p: s.p.filter((_, i) => i % 2 === 0 || i === s.p.length - 1) })) };
+        text = JSON.stringify(payload);
+        steps += 1;
+      }
+      if (!writeLocal(CANVAS_PREFIX + item.id, text)) return false;
+      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_g_' + item.id, 'palette_canvas', JSON.parse(text), false, item.t);
+      return true;
     }
 
     function deleteCanvasItem(id, fromSync = false) {
@@ -4548,7 +4817,10 @@
         editingCanvasId = null;
         editingCanvasCreatedAt = null;
       }
-      if (!fromSync && window.__pnPushDoc) window.__pnPushDoc('pn_g_' + id, 'palette_canvas', null, true);
+      if (!fromSync) {
+        const deletedAt = writeTombstone(id);
+        if (window.__pnPushDoc) window.__pnPushDoc('pn_g_' + id, 'palette_canvas', null, true, deletedAt);
+      }
     }
 
     function canvasModeLabel(item) {
@@ -5136,7 +5408,7 @@
       ensurePixelGrid();
       const item = currentCanvasItem();
       if (!item) return false;
-      saveCanvasItem(item);
+      if (!saveCanvasItem(item)) return false;
       editingCanvasId = item.id;
       editingCanvasCreatedAt = item.createdAt;
       renderCanvasGallery();
@@ -6111,6 +6383,10 @@
     window.__pnGetAllColors = getAllColors;
     window.__pnGetAllItems = getAllItems;
     window.__pnGetAllCanvas = getAllCanvasItems;
+    window.__pnGetTombstone = getTombstone;
+    window.__pnWriteTombstone = writeTombstone;
+    window.__pnClearTombstone = clearTombstone;
+    window.__pnWriteLocal = writeLocal;
   </script>
 
   <script type="module">
@@ -6175,14 +6451,14 @@
       if (e.target === loginBackdrop) closeLoginModal();
     });
 
-    window.__pnPushDoc = async (docId, kind, payload, isDelete) => {
+    window.__pnPushDoc = async (docId, kind, payload, isDelete, ts) => {
       if (!currentUser) return;
       try {
         const ref = doc(db, 'users', currentUser.uid, 'items', docId);
         await setDoc(ref, {
           k: kind,
           d: payload ? JSON.stringify(payload) : '',
-          t: Date.now(),
+          t: Number(ts) || Date.now(),
           x: Boolean(isDelete)
         }, { merge: true });
       } catch (err) {
@@ -6225,53 +6501,79 @@
         const remoteIds = new Set();
         let changed = false;
 
+        const kindInfo = kind => {
+          if (kind === 'palette_color') return { prefix: 'color_item_', strip: /^pn_c_/ };
+          if (kind === 'palette_canvas') return { prefix: 'canvas_item_', strip: /^pn_g_/ };
+          return { prefix: 'palette_item_', strip: /^pn_p_/ };
+        };
+        const localTimeOf = item => {
+          if (!item) return 0;
+          const t = Number(item.t);
+          if (t) return t;
+          const u = Number(item.updatedAt);
+          if (!u) return 0;
+          return u < 1e12 ? u * 1000 : u;
+        };
+        const pushLocal = (docId, kind, item) => {
+          if (window.__pnPushDoc) window.__pnPushDoc(docId, kind, item, false, localTimeOf(item) || Date.now());
+        };
+
         snap.forEach(d => {
           const data = d.data();
           if (!data || (data.k !== 'palette_color' && data.k !== 'palette_combo' && data.k !== 'palette_canvas')) return;
           remoteIds.add(d.id);
+          const info = kindInfo(data.k);
+          const rawId = d.id.replace(info.strip, '');
+          const lsKey = info.prefix + rawId;
+          const serverT = Number(data.t) || 0;
+          const tomb = window.__pnGetTombstone ? window.__pnGetTombstone(rawId) : null;
+          let rawLocal = null;
+          try { rawLocal = localStorage.getItem(lsKey); } catch (_) {}
+          let localItem = null;
+          if (rawLocal) {
+            try { localItem = JSON.parse(rawLocal); } catch (_) {}
+          }
+          const localT = localTimeOf(localItem);
 
-          if (data.k === 'palette_color') {
-            const rawId = d.id.replace(/^pn_c_/, '');
-            const lsKey = 'color_item_' + rawId;
-            if (data.x) {
-              if (localStorage.getItem(lsKey) !== null) {
-                localStorage.removeItem(lsKey);
-                changed = true;
-              }
-            } else if (data.d) {
-              if (localStorage.getItem(lsKey) !== data.d) {
-                localStorage.setItem(lsKey, data.d);
-                changed = true;
-              }
+          // 로그아웃 중의 삭제 기록이 서버 항목보다 최신이면 되살리지 않고 서버에도 삭제를 반영한다.
+          if (tomb && tomb.deletedAt > serverT) {
+            if (rawLocal !== null) {
+              localStorage.removeItem(lsKey);
+              changed = true;
             }
-          } else if (data.k === 'palette_canvas') {
-            const rawId = d.id.replace(/^pn_g_/, '');
-            const lsKey = 'canvas_item_' + rawId;
-            if (data.x) {
-              if (localStorage.getItem(lsKey) !== null) {
-                localStorage.removeItem(lsKey);
-                changed = true;
-              }
-            } else if (data.d) {
-              if (localStorage.getItem(lsKey) !== data.d) {
-                localStorage.setItem(lsKey, data.d);
-                changed = true;
-              }
+            if (!(data.x && serverT >= tomb.deletedAt)) {
+              window.__pnPushDoc(d.id, data.k, null, true, tomb.deletedAt);
             }
-          } else if (data.k === 'palette_combo') {
-            const rawId = d.id.replace(/^pn_p_/, '');
-            const lsKey = 'palette_item_' + rawId;
-            if (data.x) {
-              if (localStorage.getItem(lsKey) !== null) {
-                localStorage.removeItem(lsKey);
-                changed = true;
-              }
-            } else if (data.d) {
-              if (localStorage.getItem(lsKey) !== data.d) {
-                localStorage.setItem(lsKey, data.d);
-                changed = true;
-              }
+            return;
+          }
+          if (tomb && tomb.deletedAt <= serverT) {
+            if (window.__pnClearTombstone) window.__pnClearTombstone(rawId);
+          }
+
+          if (data.x) {
+            // 서버에서 삭제됨. 로컬에 그보다 최신 수정이 있으면 로컬을 유지하고 서버로 다시 알린다.
+            if (localItem && localT > serverT) {
+              pushLocal(d.id, data.k, localItem);
+            } else if (rawLocal !== null) {
+              localStorage.removeItem(lsKey);
+              changed = true;
             }
+            return;
+          }
+          if (!data.d) return;
+
+          if (localItem) {
+            if (localT > serverT) {
+              // 로컬이 더 최신이면 로컬을 유지하고 서버에도 반영한다.
+              pushLocal(d.id, data.k, localItem);
+            } else if (rawLocal !== data.d) {
+              const ok = window.__pnWriteLocal ? window.__pnWriteLocal(lsKey, data.d) : false;
+              if (ok) changed = true;
+            }
+          } else if (rawLocal !== data.d) {
+            // 로컬에 없다면(삭제 기록이 서버보다 오래됐거나 기록이 없으면) 서버 항목을 되살린다.
+            const ok = window.__pnWriteLocal ? window.__pnWriteLocal(lsKey, data.d) : false;
+            if (ok) changed = true;
           }
         });
 
@@ -6279,17 +6581,17 @@
           initialSynced = true;
           (window.__pnGetAllColors ? window.__pnGetAllColors() : []).forEach(c => {
             if (!remoteIds.has('pn_c_' + c.id)) {
-              window.__pnPushDoc('pn_c_' + c.id, 'palette_color', c, false);
+              window.__pnPushDoc('pn_c_' + c.id, 'palette_color', c, false, localTimeOf(c) || Date.now());
             }
           });
           (window.__pnGetAllItems ? window.__pnGetAllItems() : []).forEach(it => {
             if (!remoteIds.has('pn_p_' + it.id)) {
-              window.__pnPushDoc('pn_p_' + it.id, 'palette_combo', it, false);
+              window.__pnPushDoc('pn_p_' + it.id, 'palette_combo', it, false, localTimeOf(it) || Date.now());
             }
           });
           (window.__pnGetAllCanvas ? window.__pnGetAllCanvas() : []).forEach(g => {
             if (!remoteIds.has('pn_g_' + g.id)) {
-              window.__pnPushDoc('pn_g_' + g.id, 'palette_canvas', g, false);
+              window.__pnPushDoc('pn_g_' + g.id, 'palette_canvas', g, false, localTimeOf(g) || Date.now());
             }
           });
         }
