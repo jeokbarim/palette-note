@@ -5013,7 +5013,7 @@
         }
         const code = document.createElement('span');
         code.className = 'share-block-hex';
-        // 아직 고르지 않은 빈 칸 아래에는 글씨(미선택·#ffffff)를 넣지 않는다.
+        // 아직 고르지 않은 빈 칸 아래에는 아무 글씨도 넣지 않는다.
         code.textContent = isEmpty ? '' : hex;
         block.append(wrap, code);
         blocks.appendChild(block);
