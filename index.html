@@ -4072,8 +4072,59 @@
       if (!hex) return;
       copyTextToClipboard(hex).then(ok => {
         if (ok) flashCopiedLabel(labelEl, hex, copiedText);
+        else if (typeof openHexCopyManual === 'function') openHexCopyManual(hex);
         else showShareToast('복사가 막혔어요. 길게 눌러 선택해 주세요.');
       });
+    }
+
+    // 클립보드가 막힌 화면(피클 미니앱 등)에서는 색 코드를 직접 선택해 복사하는 시트를 띄운다.
+    function openHexCopyManual(hex) {
+      let back = document.getElementById('hexCopyManual');
+      if (!back) {
+        back = document.createElement('div');
+        back.id = 'hexCopyManual';
+        back.className = 'share-manual-backdrop';
+        back.hidden = true;
+        const sheet = document.createElement('div');
+        sheet.className = 'share-manual-sheet';
+        sheet.setAttribute('role', 'dialog');
+        sheet.setAttribute('aria-modal', 'true');
+        sheet.setAttribute('aria-label', '색 코드 직접 복사');
+        const title = document.createElement('h2');
+        title.className = 'share-manual-title';
+        title.textContent = '색 코드를 직접 복사해 주세요';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = 'hexCopyManualValue';
+        input.className = 'share-manual-url';
+        input.readOnly = true;
+        input.spellcheck = false;
+        input.setAttribute('aria-label', '색 코드');
+        const hint = document.createElement('p');
+        hint.className = 'share-manual-hint';
+        hint.textContent = '코드를 길게 눌러 전체 선택한 뒤 복사해 주세요.';
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'share-manual-close';
+        closeBtn.textContent = '닫기';
+        closeBtn.addEventListener('click', () => { back.hidden = true; });
+        back.addEventListener('click', e => { if (e.target === back) back.hidden = true; });
+        sheet.append(title, input, hint, closeBtn);
+        back.appendChild(sheet);
+        document.body.appendChild(back);
+      }
+      const input = back.querySelector('#hexCopyManualValue');
+      if (input) {
+        input.value = hex;
+        back.hidden = false;
+        setTimeout(() => {
+          try {
+            input.focus();
+            input.select();
+            input.setSelectionRange(0, hex.length);
+          } catch (_) {}
+        }, 30);
+      }
     }
 
     function render() {
