@@ -2032,6 +2032,15 @@
     select {
       font-size: 16px !important;
     }
+    /* 플레이스홀더 안내 문구만 13px로 작게 (입력칸 자체는 16px 유지) */
+    input::placeholder,
+    textarea::placeholder {
+      font-size: 13px;
+    }
+    input::-webkit-input-placeholder,
+    textarea::-webkit-input-placeholder {
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -2086,7 +2095,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 버전">
-      <span id="appVersion">v1.5.9</span>
+      <span id="appVersion">v1.5.10</span>
     </footer>
   </div>
 
@@ -2400,7 +2409,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.9';
+    const APP_VERSION = 'v1.5.10';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
