@@ -183,6 +183,27 @@
       }
     }
 
+    /* 팔레트 탭의 손님용 빈 링크(#p=new) 복사 버튼 */
+    .btn-blank-link {
+      flex-shrink: 0;
+      height: 38px;
+      padding: 0 7px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .btn-blank-link:active {
+      background: var(--surface-soft);
+    }
+
     /* Minimal Tabs */
     .main-tabs {
       display: grid;
@@ -741,7 +762,7 @@
 
     .canvas-brush-slider-wrap {
       flex: 1 1 auto;
-      max-width: 172px;
+      max-width: 146px;
       min-width: 0;
       display: flex;
       align-items: center;
@@ -840,6 +861,45 @@
       background: currentColor;
     }
 
+    /* 조합 색을 캔버스로 불러왔을 때만 보이는 [조합 이름] · [내 색 전체] 전환 줄 */
+    .canvas-combo-switch {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .canvas-combo-switch[hidden] {
+      display: none;
+    }
+
+    .canvas-combo-tab {
+      flex: 0 1 auto;
+      max-width: 100%;
+      min-width: 0;
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+
+    .canvas-combo-tab.active {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--bg);
+    }
+
     .canvas-picks {
       display: flex;
       flex-wrap: wrap;
@@ -922,6 +982,22 @@
       text-align: right;
     }
 
+    .canvas-card-name {
+      margin-right: auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: 'ChosunIlboMyungjo', 'Pretendard', serif;
+      font-size: 12.5px;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .canvas-card-date {
+      flex: 0 0 auto;
+    }
+
     .canvas-card-actions {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -993,6 +1069,28 @@
 
     .pixel-pick.temp {
       border: 1px dashed var(--text);
+    }
+
+    /* 그림 저장 모달: 저장명 + 이미지 다운로드 시 저장명 넣기 */
+    .canvas-save-check {
+      margin: 2px 0 0;
+    }
+
+    .canvas-save-check label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .canvas-save-check input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--text);
     }
 
     .canvas-save-toggle[hidden] {
@@ -1524,11 +1622,17 @@
       min-width: 0;
     }
 
+    .card-title-wrap {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
     .card-title {
       margin: 0;
       font-size: 16px;
       font-weight: 700;
       word-break: keep-all;
+      overflow-wrap: break-word;
     }
 
     .card-actions {
@@ -1536,6 +1640,28 @@
       align-items: center;
       gap: 2px;
       flex-shrink: 0;
+    }
+
+    /* 조합 카드 제목 줄의 '캔버스로' 버튼 (★·공유·수정·삭제 왼쪽) */
+    .card-canvas-btn {
+      flex: 0 0 auto;
+      height: 24px;
+      padding: 0 7px;
+      margin-right: 2px;
+      border: 1px solid var(--text);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .card-canvas-btn:active {
+      background: var(--surface-soft);
     }
 
     .card-photo {
@@ -2213,7 +2339,7 @@
       opacity: 1;
     }
 
-    /* 공유된 팔레트 보기 전용 화면 (#p=...) */
+    /* 손님용 공유 팔레트 화면 (#p=... · #p=new) — 색 수정·추가·삭제 */
     .share-view {
       position: fixed;
       inset: 0;
@@ -2222,7 +2348,7 @@
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      padding: calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
       overflow-y: auto;
     }
 
@@ -2236,11 +2362,11 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 0;
-      padding: 26px 20px 22px;
+      padding: 22px 16px 12px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 10px;
     }
 
     .share-title {
@@ -2251,28 +2377,102 @@
       word-break: keep-all;
     }
 
+    .share-hint {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+      text-align: center;
+      word-break: keep-all;
+    }
+
     .share-blocks {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
       width: 100%;
+      margin: 4px 0;
     }
 
     .share-block {
       flex: 1 1 0;
-      min-width: 72px;
+      min-width: 56px;
       max-width: 116px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+    }
+
+    .share-swatch-wrap {
+      position: relative;
+      width: 100%;
     }
 
     .share-block-swatch {
+      display: flex;
+      align-items: center;
+      justify-content: center;
       width: 100%;
       aspect-ratio: 1 / 1;
+      margin: 0;
+      padding: 0;
       border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .share-block.selected .share-block-swatch {
+      border: 2px solid var(--text);
+    }
+
+    .share-swatch-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .share-block-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .share-block-plus {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      margin: 0;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
     }
 
     .share-block-hex {
@@ -2281,28 +2481,107 @@
       color: var(--text);
     }
 
-    .share-view-note {
-      margin: 2px 0 0;
-      font-size: 12.5px;
+    .share-block-add-label {
+      font-family: inherit;
       color: var(--text-muted);
     }
 
-    .share-open-btn {
+    .share-actions {
+      display: flex;
+      gap: 8px;
       width: 100%;
-      max-width: 240px;
+      margin-top: 2px;
+    }
+
+    .share-action-btn {
       height: 42px;
-      border: 1px solid var(--text);
+      padding: 0 6px;
       border-radius: 0;
-      background: var(--surface);
-      color: var(--text);
       font-family: inherit;
       font-size: 14px;
       font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
       cursor: pointer;
     }
 
-    .share-open-btn:active {
+    .share-action-copy {
+      flex: 1.45 1 0;
+      border: 1px solid var(--text);
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .share-action-copy:active {
+      opacity: 0.85;
+    }
+
+    .share-action-reset {
+      flex: 1 1 0;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .share-action-reset:active {
       background: var(--surface-soft);
+    }
+
+    .share-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .share-foot-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    .share-foot-link {
+      flex: 0 0 auto;
+      padding: 2px 0;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    /* 공유 팔레트 색 고르기 모달 */
+    .share-picker-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 340;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px 0 0;
+    }
+
+    .share-picker-backdrop[hidden] {
+      display: none;
+    }
+
+    @media (min-width: 680px) {
+      .share-picker-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .share-picker-preview {
+      height: 54px;
+      border: 1px solid var(--border);
+      background: #ffffff;
     }
 
     /* 캔버스: 저장 안 한 그림 복구 안내 배너 */
@@ -2482,6 +2761,7 @@
           <circle cx="17.7" cy="10.1" r="0.55" fill="currentColor" stroke="none" />
         </svg>
       </label>
+      <button class="btn-blank-link" id="blankLinkBtn" type="button" title="손님용 빈 팔레트 링크 복사" style="display:none;">빈 링크</button>
       <button class="btn-add" id="openAddBtn" aria-label="새 색 추가">+</button>
     </div>
 
@@ -2499,7 +2779,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.17</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.18</span>
     </footer>
   </div>
 
@@ -2804,6 +3084,27 @@
     </div>
   </div>
 
+  <!-- Canvas Save Modal -->
+  <div class="backdrop" id="canvasSaveBackdrop" aria-hidden="true">
+    <div class="sheet canvas-save-sheet" role="dialog" aria-modal="true" aria-labelledby="canvasSaveTitle">
+      <div class="sheet-head">
+        <h2 id="canvasSaveTitle">그림 저장</h2>
+        <button class="icon-btn" id="closeCanvasSaveBtn" aria-label="닫기">✕</button>
+      </div>
+      <div class="field">
+        <label for="canvasSaveName">저장명</label>
+        <input type="text" id="canvasSaveName" maxlength="40" autocomplete="off" placeholder="" />
+      </div>
+      <div class="canvas-save-check">
+        <label><input type="checkbox" id="canvasSaveNameInImage" checked /> 이미지 다운로드 시 저장명 넣기</label>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn-cancel" id="cancelCanvasSaveBtn">취소</button>
+        <button type="button" class="btn-save" id="confirmCanvasSaveBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Canvas Lightbox -->
   <div class="canvas-lightbox" id="canvasLightbox" role="dialog" aria-modal="true" aria-label="저장한 그림 크게 보기" aria-hidden="true">
     <button type="button" class="canvas-lightbox-close" id="closeCanvasLightboxBtn" aria-label="닫기">✕</button>
@@ -2816,7 +3117,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.17';
+    const APP_VERSION = 'v1.5.18';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -3224,6 +3525,9 @@
       // 사진(카메라) 버튼은 코드 탭에서만 보인다.
       const photoBtnEl = document.getElementById('openPhotoBtn');
       if (photoBtnEl) photoBtnEl.style.display = activeTab === 'colors' ? '' : 'none';
+      // 손님용 빈 팔레트 링크 복사 버튼은 팔레트 탭에서만 보인다.
+      const blankLinkBtnEl = document.getElementById('blankLinkBtn');
+      if (blankLinkBtnEl) blankLinkBtnEl.style.display = activeTab === 'combos' ? '' : 'none';
     }
 
     function contrastTextColor(hex) {
@@ -3570,10 +3874,19 @@
         top.className = 'card-top';
 
         const titleWrap = document.createElement('div');
+        titleWrap.className = 'card-title-wrap';
         titleWrap.innerHTML = `<h2 class="card-title">${escapeHtml(item.title)}</h2>`;
 
         const actions = document.createElement('div');
         actions.className = 'card-actions';
+
+        const canvasBtn = document.createElement('button');
+        canvasBtn.type = 'button';
+        canvasBtn.className = 'card-canvas-btn';
+        canvasBtn.textContent = '캔버스로';
+        canvasBtn.title = '이 조합의 색을 캔버스 칩 줄로 불러오기';
+        canvasBtn.setAttribute('aria-label', `${item.title || '조합'} 색을 캔버스로 불러오기`);
+        canvasBtn.addEventListener('click', () => loadComboToCanvas(item));
 
         const starBtn = document.createElement('button');
         starBtn.className = 'icon-btn' + (item.starred ? ' starred' : '');
@@ -3610,7 +3923,7 @@
           copyShareUrl(buildShareUrl(item));
         });
 
-        actions.append(starBtn, shareBtn, editBtn, delBtn);
+        actions.append(canvasBtn, starBtn, shareBtn, editBtn, delBtn);
         top.append(titleWrap, actions);
         body.appendChild(top);
 
@@ -3676,9 +3989,13 @@
       contentArea.appendChild(grid);
     }
 
-    // --- 팔레트 공유 링크(#p=...)·보기 전용 화면 ---
+    // --- 팔레트 공유 링크(#p=...) 손님 화면: 색 수정·추가·삭제 + 빈 팔레트 링크(#p=new) ---
+    const SHARE_MAX_COLORS = 4;
     let shareToastTimer = null;
     let shareToastEl = null;
+    let shareState = null; // { blank, copyTitle, initial: [{hex, placeholder}], colors: [...], selected }
+    let sharePickerIdx = -1;
+    let sharePickerEls = null;
 
     function buildShareUrl(item) {
       const codes = (item.colors || [])
@@ -3689,6 +4006,11 @@
       const title = String(item.title || '').trim();
       if (title) url += '&t=' + encodeURIComponent(title);
       return url;
+    }
+
+    // 손님용 빈 팔레트 링크: 고정 주소라 한 번만 걸어 두면 손님이 각자 색을 골라 보낼 수 있다.
+    function buildBlankShareUrl() {
+      return location.href.split('#')[0] + '#p=new';
     }
 
     function ensureShareToast() {
@@ -3804,9 +4126,11 @@
         }
       });
       if (!pVal) return null;
+      // 빈 팔레트 링크: 흰 칸 2개(#ffffff) + [+]로 시작한다.
+      if (pVal === 'new') return { blank: true, colors: ['#ffffff', '#ffffff'], title: '' };
       const colors = pVal.split('-').map(s => normalizeHex(s)).filter(Boolean);
       if (!colors.length) return null;
-      return { colors, title: tVal.trim() };
+      return { blank: false, colors, title: tVal.trim() };
     }
 
     function ensureShareView() {
@@ -3818,54 +4142,273 @@
       view.hidden = true;
       view.setAttribute('role', 'dialog');
       view.setAttribute('aria-modal', 'true');
-      view.setAttribute('aria-label', '공유된 팔레트 보기');
+      view.setAttribute('aria-label', '손님용 팔레트 공유 화면');
       const card = document.createElement('div');
       card.className = 'share-card';
       const title = document.createElement('h2');
       title.className = 'share-title';
       title.id = 'shareViewTitle';
+      const hint = document.createElement('p');
+      hint.className = 'share-hint';
+      hint.id = 'shareViewHint';
       const blocks = document.createElement('div');
       blocks.className = 'share-blocks';
       blocks.id = 'shareViewBlocks';
-      const note = document.createElement('p');
-      note.className = 'share-view-note';
-      note.textContent = '공유된 팔레트 · 보기 전용';
-      const openBtn = document.createElement('button');
-      openBtn.type = 'button';
-      openBtn.className = 'share-open-btn';
-      openBtn.id = 'shareOpenBtn';
-      openBtn.textContent = '팔레트 노트 열기';
-      openBtn.addEventListener('click', closeShareView);
-      card.append(title, blocks, note, openBtn);
+      const actions = document.createElement('div');
+      actions.className = 'share-actions';
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'share-action-btn share-action-copy';
+      copyBtn.id = 'shareCopyEditedBtn';
+      copyBtn.textContent = '수정한 링크 복사하기';
+      copyBtn.addEventListener('click', copyEditedShareLink);
+      const resetBtn = document.createElement('button');
+      resetBtn.type = 'button';
+      resetBtn.className = 'share-action-btn share-action-reset';
+      resetBtn.id = 'shareResetBtn';
+      resetBtn.textContent = '처음으로';
+      resetBtn.addEventListener('click', resetShareColors);
+      actions.append(copyBtn, resetBtn);
+      const foot = document.createElement('div');
+      foot.className = 'share-foot';
+      const footNote = document.createElement('span');
+      footNote.className = 'share-foot-note';
+      footNote.textContent = '복사한 링크를 보내 주세요.';
+      const openLink = document.createElement('button');
+      openLink.type = 'button';
+      openLink.className = 'share-foot-link';
+      openLink.id = 'shareOpenBtn';
+      openLink.textContent = '팔레트 노트 열기';
+      openLink.addEventListener('click', closeShareView);
+      foot.append(footNote, openLink);
+      card.append(title, hint, blocks, actions, foot);
       view.appendChild(card);
       document.body.appendChild(view);
       return view;
     }
 
-    function renderShareView(data) {
+    function renderShareView() {
       const view = ensureShareView();
+      const st = shareState;
+      if (!st) return view;
       const titleEl = view.querySelector('#shareViewTitle');
+      const hintEl = view.querySelector('#shareViewHint');
       const blocks = view.querySelector('#shareViewBlocks');
-      titleEl.textContent = data.title || '공유된 팔레트';
+      titleEl.textContent = st.blank ? '원하는 색 고르기' : (st.copyTitle || '공유된 팔레트');
+      hintEl.textContent = st.blank
+        ? '빈 칸을 눌러 색을 고르고, +로 최대 4개까지 추가해요'
+        : '색을 누르면 수정하고, +로 최대 4개까지 추가해요';
       blocks.innerHTML = '';
-      data.colors.forEach(hex => {
+
+      st.colors.forEach((entry, idx) => {
+        const hex = normalizeHex(entry.hex) || '#ffffff';
         const block = document.createElement('div');
-        block.className = 'share-block';
-        const swatch = document.createElement('div');
+        block.className = 'share-block' + (st.selected === idx ? ' selected' : '');
+        const wrap = document.createElement('div');
+        wrap.className = 'share-swatch-wrap';
+        const swatch = document.createElement('button');
+        swatch.type = 'button';
         swatch.className = 'share-block-swatch';
         swatch.style.background = hex;
+        swatch.setAttribute('aria-label', `${hex} 색 고르기`);
+        if (entry.placeholder) {
+          const hint = document.createElement('span');
+          hint.className = 'share-swatch-hint';
+          hint.textContent = '색 선택';
+          swatch.appendChild(hint);
+        }
+        swatch.addEventListener('click', () => openSharePicker(idx));
+        wrap.appendChild(swatch);
+        if (st.colors.length > 1) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'share-block-del';
+          del.textContent = '×';
+          del.setAttribute('aria-label', `${hex} 색 삭제`);
+          del.addEventListener('click', e => {
+            e.stopPropagation();
+            removeShareColor(idx);
+          });
+          wrap.appendChild(del);
+        }
         const code = document.createElement('span');
         code.className = 'share-block-hex';
-        code.textContent = hex.toLowerCase();
-        block.append(swatch, code);
+        code.textContent = hex;
+        block.append(wrap, code);
         blocks.appendChild(block);
       });
+
+      if (st.colors.length < SHARE_MAX_COLORS) {
+        const addBlock = document.createElement('div');
+        addBlock.className = 'share-block share-block-add';
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'share-block-plus';
+        addBtn.textContent = '+';
+        addBtn.setAttribute('aria-label', '색 추가');
+        addBtn.addEventListener('click', addShareColor);
+        const addLabel = document.createElement('span');
+        addLabel.className = 'share-block-hex share-block-add-label';
+        addLabel.textContent = '색 추가';
+        addBlock.append(addBtn, addLabel);
+        blocks.appendChild(addBlock);
+      }
       return view;
     }
 
+    function removeShareColor(idx) {
+      if (!shareState || shareState.colors.length <= 1) return;
+      shareState.colors.splice(idx, 1);
+      shareState.selected = -1;
+      renderShareView();
+    }
+
+    function addShareColor() {
+      if (!shareState || shareState.colors.length >= SHARE_MAX_COLORS) return;
+      shareState.colors.push({ hex: '#ffffff', placeholder: true });
+      renderShareView();
+      openSharePicker(shareState.colors.length - 1);
+    }
+
+    function resetShareColors() {
+      if (!shareState) return;
+      shareState.colors = shareState.initial.map(c => ({ ...c }));
+      shareState.selected = -1;
+      renderShareView();
+    }
+
+    function copyEditedShareLink() {
+      if (!shareState) return;
+      const codes = shareState.colors
+        .map(c => normalizeHex(c.hex) || '#ffffff')
+        .map(hex => hex.slice(1));
+      let url = location.href.split('#')[0] + '#p=' + codes.join('-');
+      if (!shareState.blank && shareState.copyTitle) url += '&t=' + encodeURIComponent(shareState.copyTitle);
+      copyShareUrl(url);
+    }
+
+    // 공유 화면에서 색 칸을 눌렀을 때 뜨는 컬러피커 모달
+    function ensureSharePicker() {
+      if (sharePickerEls && sharePickerEls.backdrop.isConnected) return sharePickerEls;
+      const backdrop = document.createElement('div');
+      backdrop.id = 'sharePickerBackdrop';
+      backdrop.className = 'share-picker-backdrop';
+      backdrop.hidden = true;
+      const sheet = document.createElement('div');
+      sheet.className = 'sheet share-picker-sheet';
+      sheet.setAttribute('role', 'dialog');
+      sheet.setAttribute('aria-modal', 'true');
+      sheet.setAttribute('aria-labelledby', 'sharePickerTitle');
+      const head = document.createElement('div');
+      head.className = 'sheet-head';
+      const title = document.createElement('h2');
+      title.id = 'sharePickerTitle';
+      title.textContent = '색 고르기';
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'icon-btn';
+      closeBtn.setAttribute('aria-label', '닫기');
+      closeBtn.textContent = '✕';
+      closeBtn.addEventListener('click', closeSharePicker);
+      head.append(title, closeBtn);
+      const previewField = document.createElement('div');
+      previewField.className = 'field';
+      const preview = document.createElement('div');
+      preview.className = 'share-picker-preview';
+      preview.id = 'sharePickerPreview';
+      previewField.appendChild(preview);
+      const field = document.createElement('div');
+      field.className = 'field';
+      const label = document.createElement('label');
+      label.setAttribute('for', 'sharePickerHex');
+      label.textContent = 'HEX 코드';
+      const row = document.createElement('div');
+      row.className = 'color-row';
+      const colorInput = document.createElement('input');
+      colorInput.type = 'color';
+      colorInput.id = 'sharePickerColor';
+      colorInput.value = '#ffffff';
+      const hexInput = document.createElement('input');
+      hexInput.type = 'text';
+      hexInput.id = 'sharePickerHex';
+      hexInput.maxLength = 7;
+      hexInput.spellcheck = false;
+      hexInput.value = '#ffffff';
+      row.append(colorInput, hexInput);
+      field.append(label, row);
+      const footer = document.createElement('div');
+      footer.className = 'sheet-footer';
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'btn-cancel';
+      cancelBtn.textContent = '취소';
+      cancelBtn.addEventListener('click', closeSharePicker);
+      const applyBtn = document.createElement('button');
+      applyBtn.type = 'button';
+      applyBtn.className = 'btn-save';
+      applyBtn.textContent = '적용';
+      applyBtn.addEventListener('click', applySharePicker);
+      footer.append(cancelBtn, applyBtn);
+      sheet.append(head, previewField, field, footer);
+      backdrop.appendChild(sheet);
+      backdrop.addEventListener('click', e => { if (e.target === backdrop) closeSharePicker(); });
+      document.body.appendChild(backdrop);
+      const syncColor = hex => {
+        const norm = normalizeHex(hex) || '#ffffff';
+        colorInput.value = norm;
+        hexInput.value = norm;
+        preview.style.background = norm;
+      };
+      colorInput.addEventListener('input', () => syncColor(colorInput.value));
+      hexInput.addEventListener('input', () => {
+        const norm = normalizeHex(hexInput.value);
+        if (!norm) return;
+        colorInput.value = norm;
+        preview.style.background = norm;
+      });
+      hexInput.addEventListener('blur', () => {
+        const norm = normalizeHex(hexInput.value) || normalizeHex(colorInput.value) || '#ffffff';
+        hexInput.value = norm;
+      });
+      sharePickerEls = { backdrop, colorInput, hexInput, preview, syncColor };
+      return sharePickerEls;
+    }
+
+    function openSharePicker(idx) {
+      if (!shareState) return;
+      const entry = shareState.colors[idx];
+      if (!entry) return;
+      sharePickerIdx = idx;
+      shareState.selected = idx;
+      renderShareView();
+      const els = ensureSharePicker();
+      els.syncColor(normalizeHex(entry.hex) || '#ffffff');
+      els.backdrop.hidden = false;
+    }
+
+    function closeSharePicker() {
+      if (sharePickerEls) sharePickerEls.backdrop.hidden = true;
+      sharePickerIdx = -1;
+    }
+
+    function applySharePicker() {
+      if (!shareState || sharePickerIdx < 0) return;
+      const els = ensureSharePicker();
+      const hex = normalizeHex(els.hexInput.value) || normalizeHex(els.colorInput.value) || '#ffffff';
+      const entry = shareState.colors[sharePickerIdx];
+      if (entry) {
+        entry.hex = hex;
+        entry.placeholder = false;
+      }
+      closeSharePicker();
+      renderShareView();
+    }
+
     function closeShareView() {
+      closeSharePicker();
       const view = document.getElementById('shareView');
       if (view) view.hidden = true;
+      shareState = null;
       document.body.style.overflow = '';
       if (parseShareHash()) {
         try {
@@ -3879,15 +4422,32 @@
 
     function handleShareHash() {
       const data = parseShareHash();
+      const view = document.getElementById('shareView');
       if (!data) {
-        const view = document.getElementById('shareView');
         if (view) view.hidden = true;
+        shareState = null;
+        closeSharePicker();
         document.body.style.overflow = '';
         return;
       }
-      const view = renderShareView(data);
-      view.hidden = false;
+      const initial = data.blank
+        ? [{ hex: '#ffffff', placeholder: true }, { hex: '#ffffff', placeholder: true }]
+        : data.colors.map(hex => ({ hex, placeholder: false }));
+      shareState = {
+        blank: Boolean(data.blank),
+        copyTitle: data.blank ? '' : (data.title || ''),
+        initial,
+        colors: initial.map(c => ({ ...c })),
+        selected: -1
+      };
+      const v = renderShareView();
+      v.hidden = false;
       document.body.style.overflow = 'hidden';
+    }
+
+    const blankLinkBtnEl = document.getElementById('blankLinkBtn');
+    if (blankLinkBtnEl) {
+      blankLinkBtnEl.addEventListener('click', () => copyShareUrl(buildBlankShareUrl()));
     }
 
     // Tab switching
@@ -4148,6 +4708,77 @@
       setPixelStatus('그림을 지웠어요.');
     });
 
+    // 그림 저장 모달: 저장명 입력 + '이미지 다운로드 시 저장명 넣기'
+    const canvasSaveBackdrop = document.getElementById('canvasSaveBackdrop');
+    const canvasSaveNameInput = document.getElementById('canvasSaveName');
+    const canvasSaveNameInImageBox = document.getElementById('canvasSaveNameInImage');
+
+    function openCanvasSaveModal() {
+      ensurePixelGrid();
+      if (!currentCanvasItem()) {
+        setPixelStatus('먼저 그림을 그려 주세요.');
+        return;
+      }
+      let name = '';
+      let includeName = true;
+      // 보관함의 그림을 '수정'으로 불러온 상태면 기존 저장명·체크 상태를 기본값으로 채운다.
+      if (editingCanvasId) {
+        try {
+          const raw = localStorage.getItem(CANVAS_PREFIX + editingCanvasId);
+          if (raw) {
+            const ex = JSON.parse(raw);
+            if (ex && ex.id === editingCanvasId) {
+              name = typeof ex.name === 'string' ? ex.name : '';
+              includeName = ex.nameInImage !== false;
+            }
+          }
+        } catch (_) {}
+      }
+      canvasSaveNameInput.value = name;
+      canvasSaveNameInImageBox.checked = includeName;
+      canvasSaveBackdrop.classList.add('open');
+      canvasSaveBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeCanvasSaveModal() {
+      canvasSaveBackdrop.classList.remove('open');
+      canvasSaveBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    function flashCanvasSavedButton() {
+      const btn = document.getElementById('canvasSaveBtn');
+      if (!btn) return;
+      btn.textContent = '저장됨 ✓';
+      btn.classList.add('saved');
+      clearTimeout(canvasSaveFlashTimer);
+      canvasSaveFlashTimer = setTimeout(() => {
+        btn.classList.remove('saved');
+        btn.textContent = '저장';
+      }, 2000);
+    }
+
+    document.getElementById('closeCanvasSaveBtn').addEventListener('click', closeCanvasSaveModal);
+    document.getElementById('cancelCanvasSaveBtn').addEventListener('click', closeCanvasSaveModal);
+    canvasSaveBackdrop.addEventListener('click', e => {
+      if (e.target === canvasSaveBackdrop) closeCanvasSaveModal();
+    });
+    document.getElementById('confirmCanvasSaveBtn').addEventListener('click', () => {
+      const name = canvasSaveNameInput.value.trim();
+      const includeName = canvasSaveNameInImageBox.checked;
+      if (!saveCanvasToGallery({ name, includeName })) {
+        setPixelStatus('먼저 그림을 그려 주세요.');
+        return;
+      }
+      closeCanvasSaveModal();
+      flashCanvasSavedButton();
+    });
+    canvasSaveNameInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('confirmCanvasSaveBtn').click();
+      }
+    });
+
     // 저장한 그림 카드 썸네일을 누르면 흰 배경 라이트박스로 크게 본다.
     const canvasLightbox = document.getElementById('canvasLightbox');
     const canvasLightboxCanvas = document.getElementById('canvasLightboxCanvas');
@@ -4224,9 +4855,8 @@
 
       const pickToCanvas = pendingCanvasColorPick;
       pendingCanvasColorPick = false;
-      const saveToggleBox = document.getElementById('cSaveToColors');
-      if (pickToCanvas && saveToggleBox && !saveToggleBox.checked) {
-        // 캔버스에서 고른 색은 기본으로 내 색에 넣지 않고 그 그림에만 쓰인다.
+      // 캔버스 칩 줄의 '+'로 고른 색: 이미 '내 색'에 같은 HEX가 있으면 중복 저장하지 않고 그 색을 고른다.
+      if (pickToCanvas && all.some(x => normalizeHex(x.hex) === hex)) {
         closeColorModal();
         render();
         applyCanvasColorPick(hex);
@@ -4247,7 +4877,10 @@
       }
       closeColorModal();
       render();
-      if (pickToCanvas) applyCanvasColorPick(hex);
+      if (pickToCanvas) {
+        // '내 색'에 없던 HEX라면 코드 탭(내 색)에도 바로 자동 저장된 상태다.
+        applyCanvasColorPick(hex);
+      }
     });
 
     // Photo Color Picker
@@ -4990,6 +5623,8 @@
     let canvasBrushMenuOutsideHandler = null;
     let canvasDraft = null;
     let canvasDraftPrompt = false;
+    // 팔레트 탭 카드의 '캔버스로'로 불러온 조합 색 (null이면 '내 색 전체'가 기본)
+    let canvasCombo = null; // { title, colors: [...], view: 'combo' | 'mine' }
 
     function normalizeBrushType(t) {
       return BRUSH_TEXTURES.some(b => b.id === t) ? t : 'pen';
@@ -5768,10 +6403,16 @@
       });
       if (row.length) rows.push(row);
 
+      // 저장명이 있고 '이미지 다운로드 시 저장명 넣기'가 켜져 있으면 엽서 하단에 함께 그린다.
+      const savedName = String(item.name || '').trim();
+      const showSavedName = Boolean(savedName) && item.nameInImage !== false;
+
       const frameBottom = pad + drawSize;
       const chipsTop = frameBottom + 46;
       const chipsH = rows.length * chipLineH;
-      const footerCenterY = (rows.length ? chipsTop + chipsH : frameBottom) + 40;
+      const afterChips = rows.length ? chipsTop + chipsH : frameBottom;
+      const nameCenterY = afterChips + 44;
+      const footerCenterY = showSavedName ? nameCenterY + 46 : afterChips + 40;
       // 왼쪽 날짜가 없어진 만큼 아래 여백을 위쪽 pad와 같게 맞춘다 (글자 아래 ~14px + pad)
       const H = footerCenterY + 14 + pad;
 
@@ -5829,6 +6470,23 @@
         });
         cy += chipLineH;
       });
+
+      // 하단 가운데에 저장명(있으면) → 그 아래 팔레트 노트
+      if (showSavedName) {
+        let nameLabel = savedName;
+        ctx.font = `400 34px ${serif}`;
+        if (ctx.measureText(nameLabel).width > contentW) {
+          while (nameLabel.length > 1 && ctx.measureText(nameLabel + '…').width > contentW) {
+            nameLabel = nameLabel.slice(0, -1);
+          }
+          nameLabel += '…';
+        }
+        ctx.fillStyle = '#2c2c31';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(nameLabel, W / 2, nameCenterY + 1);
+        ctx.textAlign = 'left';
+      }
 
       // 하단 가운데에 팔레트 노트
       const d = new Date(Number(item.createdAt) || Date.now());
@@ -5902,7 +6560,14 @@
 
       const meta = document.createElement('div');
       meta.className = 'canvas-card-meta';
+      if (item.name) {
+        const nameEl = document.createElement('span');
+        nameEl.className = 'canvas-card-name';
+        nameEl.textContent = item.name;
+        meta.appendChild(nameEl);
+      }
       const dateEl = document.createElement('span');
+      dateEl.className = 'canvas-card-date';
       dateEl.textContent = canvasDateLabel(item.createdAt);
       meta.appendChild(dateEl);
 
@@ -5957,7 +6622,7 @@
       box.appendChild(grid);
     }
 
-    function currentCanvasItem() {
+    function currentCanvasItem(meta) {
       const now = Date.now();
       let id = 'g_' + now + '_' + Math.random().toString(36).slice(2, 6);
       let createdAt = now;
@@ -5976,6 +6641,13 @@
           editingCanvasCreatedAt = null;
         }
       }
+      // 저장명과 '이미지 다운로드 시 저장명 넣기' 설정 (저장 모달에서 넘어온다)
+      const extra = {};
+      if (meta) {
+        const name = String(meta.name || '').trim();
+        if (name) extra.name = name;
+        extra.nameInImage = meta.includeName !== false;
+      }
       if (pixel.mode === 'free') {
         if (!pixel.strokes.length) return null;
         return {
@@ -5983,7 +6655,8 @@
           mode: 'free',
           strokes: JSON.parse(JSON.stringify(pixel.strokes)),
           createdAt,
-          updatedAt: now
+          updatedAt: now,
+          ...extra
         };
       }
       if (!pixel.cells.some(Boolean)) return null;
@@ -5993,13 +6666,14 @@
         size: pixel.size,
         cells: pixel.cells.slice(),
         createdAt,
-        updatedAt: now
+        updatedAt: now,
+        ...extra
       };
     }
 
-    function saveCanvasToGallery() {
+    function saveCanvasToGallery(meta) {
       ensurePixelGrid();
-      const item = currentCanvasItem();
+      const item = currentCanvasItem(meta);
       if (!item) return false;
       if (!saveCanvasItem(item)) return false;
       clearCanvasDraft();
@@ -6489,38 +7163,73 @@
       canvas.addEventListener('pointercancel', e => { if (e.pointerType === 'touch') return; end(); });
     }
 
+    // 조합 카드의 '캔버스로' — 그 조합의 색들을 캔버스 칩 줄로 불러온다.
+    function loadComboToCanvas(item) {
+      if (!item) return;
+      const hexes = [];
+      (item.colors || []).forEach(h => {
+        const norm = normalizeHex(h);
+        if (norm && !hexes.includes(norm)) hexes.push(norm);
+      });
+      if (!hexes.length) {
+        setPixelStatus('불러올 색이 없는 조합이에요.');
+        return;
+      }
+      const title = String(item.title || '').trim() || '조합 색';
+      canvasCombo = { title, colors: hexes, view: 'combo' };
+      if (pixel.eraser || !hexes.includes(pixel.color)) {
+        pixel.color = hexes[0];
+        pixel.eraser = false;
+        queuePixelSave();
+      }
+      const tabBtn = document.querySelector('.main-tab[data-tab="pixel"]');
+      if (tabBtn) activateMainTab(tabBtn);
+      setPixelStatus(`'${title}' 조합 색을 캔버스로 불러왔어요.`);
+    }
+
     // --- 색상 칩 줄 ---
     function renderCanvasPicks() {
       const box = document.getElementById('canvasPicksBox');
       if (!box) return;
       box.innerHTML = '';
 
-      const list = getAllColors()
-        .map(c => ({ color: c, hex: normalizeHex(c.hex) }))
-        .filter(x => x.hex);
-
-      const savedHexes = list.map(x => x.hex);
-      if (!pixel.eraser && pixel.color && !savedHexes.includes(pixel.color)) {
-        const temp = document.createElement('button');
-        temp.type = 'button';
-        temp.className = 'pixel-pick temp active';
-        temp.style.background = pixel.color;
-        temp.title = `${pixel.color} (내 색에 저장하지 않은 색)`;
-        temp.setAttribute('aria-label', `${pixel.color} 지금 고른 색`);
-        temp.addEventListener('click', () => {
-          pixel.eraser = false;
-          syncEraserButton();
-          renderCanvasPicks();
-        });
-        box.appendChild(temp);
+      // 조합 색을 불러온 상태일 때만 칩 줄 바로 위에 [조합 이름] · [내 색 전체] 전환 줄을 보여 준다.
+      const sw = document.getElementById('canvasComboSwitch');
+      if (sw) {
+        sw.innerHTML = '';
+        sw.hidden = !canvasCombo;
+        if (canvasCombo) {
+          const comboBtn = document.createElement('button');
+          comboBtn.type = 'button';
+          comboBtn.className = 'canvas-combo-tab' + (canvasCombo.view === 'combo' ? ' active' : '');
+          comboBtn.textContent = canvasCombo.title;
+          comboBtn.title = canvasCombo.title;
+          comboBtn.setAttribute('aria-pressed', canvasCombo.view === 'combo' ? 'true' : 'false');
+          comboBtn.addEventListener('click', () => {
+            if (!canvasCombo || canvasCombo.view === 'combo') return;
+            canvasCombo.view = 'combo';
+            renderCanvasPicks();
+          });
+          const mineBtn = document.createElement('button');
+          mineBtn.type = 'button';
+          mineBtn.className = 'canvas-combo-tab' + (canvasCombo.view === 'mine' ? ' active' : '');
+          mineBtn.textContent = '내 색 전체';
+          mineBtn.setAttribute('aria-pressed', canvasCombo.view === 'mine' ? 'true' : 'false');
+          mineBtn.addEventListener('click', () => {
+            if (!canvasCombo || canvasCombo.view === 'mine') return;
+            canvasCombo.view = 'mine';
+            renderCanvasPicks();
+          });
+          sw.append(comboBtn, mineBtn);
+        }
       }
 
-      list.forEach(({ color, hex }) => {
+      const addChipToBox = (hex, label) => {
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.className = 'pixel-pick' + (!pixel.eraser && pixel.color === hex ? ' active' : '');
         chip.style.background = hex;
-        chip.title = `${color.memo || color.name || hex} ${hex}`;
+        chip.title = label || hex;
         chip.setAttribute('aria-label', `${hex} 색으로 칠하기`);
         chip.addEventListener('click', () => {
           pixel.color = hex;
@@ -6530,7 +7239,39 @@
           queuePixelSave();
         });
         box.appendChild(chip);
-      });
+      };
+
+      if (canvasCombo && canvasCombo.view === 'combo') {
+        // 조합 색은 '내 색'에 없어도 그대로 칩으로 보여 준다.
+        canvasCombo.colors.forEach(hexRaw => {
+          const hex = normalizeHex(hexRaw);
+          if (hex) addChipToBox(hex, `${hex} (조합 색)`);
+        });
+      } else {
+        const list = getAllColors()
+          .map(c => ({ color: c, hex: normalizeHex(c.hex) }))
+          .filter(x => x.hex);
+
+        const savedHexes = list.map(x => x.hex);
+        if (!pixel.eraser && pixel.color && !savedHexes.includes(pixel.color)) {
+          const temp = document.createElement('button');
+          temp.type = 'button';
+          temp.className = 'pixel-pick temp active';
+          temp.style.background = pixel.color;
+          temp.title = `${pixel.color} (내 색에 저장하지 않은 색)`;
+          temp.setAttribute('aria-label', `${pixel.color} 지금 고른 색`);
+          temp.addEventListener('click', () => {
+            pixel.eraser = false;
+            syncEraserButton();
+            renderCanvasPicks();
+          });
+          box.appendChild(temp);
+        }
+
+        list.forEach(({ color, hex }) => {
+          addChipToBox(hex, `${color.memo || color.name || hex} ${hex}`);
+        });
+      }
 
       const add = document.createElement('button');
       add.type = 'button';
@@ -6540,10 +7281,6 @@
       add.addEventListener('click', () => {
         openColorModal(null);
         pendingCanvasColorPick = true;
-        const wrap = document.getElementById('cSaveToggleWrap');
-        if (wrap) wrap.hidden = false;
-        const box = document.getElementById('cSaveToColors');
-        if (box) box.checked = false;
       });
       box.appendChild(add);
     }
@@ -6554,6 +7291,10 @@
       pixel.color = norm;
       pixel.eraser = false;
       syncEraserButton();
+      // 조합 모드(예: '레몬 테린느')를 보던 중이면 그 조합 임시 칩 목록에도 함께 보여 준다.
+      if (canvasCombo && canvasCombo.view === 'combo' && !canvasCombo.colors.includes(norm)) {
+        canvasCombo.colors.push(norm);
+      }
       renderCanvasPicks();
       queuePixelSave();
       setPixelStatus(`${norm} 색을 골랐어요.`);
@@ -6741,16 +7482,7 @@
       saveBtn.id = 'canvasSaveBtn';
       saveBtn.className = 'pixel-btn';
       saveBtn.textContent = '저장';
-      saveBtn.addEventListener('click', () => {
-        if (!saveCanvasToGallery()) return;
-        saveBtn.textContent = '저장됨 ✓';
-        saveBtn.classList.add('saved');
-        clearTimeout(canvasSaveFlashTimer);
-        canvasSaveFlashTimer = setTimeout(() => {
-          saveBtn.classList.remove('saved');
-          saveBtn.textContent = '저장';
-        }, 2000);
-      });
+      saveBtn.addEventListener('click', openCanvasSaveModal);
       actions.append(undoBtn, redoBtn, clearBtn, saveBtn);
       tools.appendChild(actions);
       wrap.appendChild(tools);
@@ -6960,6 +7692,13 @@
       ratioDivider.className = 'canvas-ratio-divider';
       ratioDivider.setAttribute('aria-hidden', 'true');
       wrap.appendChild(ratioDivider);
+
+      // 조합 색을 캔버스로 불러왔을 때만 보이는 전환 줄 자리 (renderCanvasPicks 가 채운다)
+      const comboSwitch = document.createElement('div');
+      comboSwitch.className = 'canvas-combo-switch';
+      comboSwitch.id = 'canvasComboSwitch';
+      comboSwitch.hidden = true;
+      wrap.appendChild(comboSwitch);
 
       const picksBox = document.createElement('div');
       picksBox.className = 'canvas-picks';
