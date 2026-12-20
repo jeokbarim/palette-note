@@ -2189,6 +2189,180 @@
       display: none;
     }
 
+    /* 조합 카드 공유 링크 복사 피드백 */
+    .share-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 320;
+      padding: 10px 16px;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      border-radius: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .share-toast.show {
+      opacity: 1;
+    }
+
+    /* 공유된 팔레트 보기 전용 화면 (#p=...) */
+    .share-view {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: var(--bg);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: calc(22px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+      overflow-y: auto;
+    }
+
+    .share-view[hidden] {
+      display: none;
+    }
+
+    .share-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      padding: 26px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .share-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 400;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .share-blocks {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .share-block {
+      flex: 1 1 0;
+      min-width: 72px;
+      max-width: 116px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .share-block-swatch {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--border);
+    }
+
+    .share-block-hex {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .share-view-note {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .share-open-btn {
+      width: 100%;
+      max-width: 240px;
+      height: 42px;
+      border: 1px solid var(--text);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .share-open-btn:active {
+      background: var(--surface-soft);
+    }
+
+    /* 캔버스: 저장 안 한 그림 복구 안내 배너 */
+    .canvas-draft-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+      border: 1px solid var(--text);
+      border-radius: 0;
+      background: var(--surface);
+    }
+
+    .canvas-draft-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .canvas-draft-text strong {
+      font-weight: 700;
+    }
+
+    .canvas-draft-text span {
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .canvas-draft-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .canvas-draft-btn {
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .canvas-draft-btn.primary {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--bg);
+    }
+
     /* iOS Safari 입력 자동 확대 방지: 모든 입력 요소 글자를 16px 이상으로 */
     input,
     textarea,
@@ -2259,7 +2433,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.16</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.17</span>
     </footer>
   </div>
 
@@ -2576,7 +2750,7 @@
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.16';
+    const APP_VERSION = 'v1.5.17';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -2871,6 +3045,7 @@
     const SVG_STAR_FULL = `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.7 12 17.6 6.2 20.7 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>`;
     const SVG_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
     const SVG_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>`;
+    const SVG_SHARE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>`;
     const SVG_UNDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
     const SVG_REDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>`;
 
@@ -2980,6 +3155,9 @@
         paletteGrayBtn.classList.toggle('active', paletteGrayscale);
         paletteGrayBtn.setAttribute('aria-pressed', paletteGrayscale ? 'true' : 'false');
       }
+      // 사진(카메라) 버튼은 코드 탭에서만 보인다.
+      const photoBtnEl = document.getElementById('openPhotoBtn');
+      if (photoBtnEl) photoBtnEl.style.display = activeTab === 'colors' ? '' : 'none';
     }
 
     function contrastTextColor(hex) {
@@ -3356,7 +3534,17 @@
           render();
         });
 
-        actions.append(starBtn, editBtn, delBtn);
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'icon-btn';
+        shareBtn.innerHTML = SVG_SHARE;
+        shareBtn.title = '공유';
+        shareBtn.setAttribute('aria-label', '공유 링크 복사');
+        shareBtn.addEventListener('click', () => {
+          copyShareUrl(buildShareUrl(item));
+        });
+
+        actions.append(starBtn, shareBtn, editBtn, delBtn);
         top.append(titleWrap, actions);
         body.appendChild(top);
 
@@ -3420,6 +3608,174 @@
 
       contentArea.innerHTML = '';
       contentArea.appendChild(grid);
+    }
+
+    // --- 팔레트 공유 링크(#p=...)·보기 전용 화면 ---
+    let shareToastTimer = null;
+    let shareToastEl = null;
+
+    function buildShareUrl(item) {
+      const codes = (item.colors || [])
+        .map(hex => normalizeHex(hex))
+        .filter(Boolean)
+        .map(hex => hex.slice(1));
+      let url = location.href.split('#')[0] + '#p=' + codes.join('-');
+      const title = String(item.title || '').trim();
+      if (title) url += '&t=' + encodeURIComponent(title);
+      return url;
+    }
+
+    function ensureShareToast() {
+      if (shareToastEl && shareToastEl.isConnected) return shareToastEl;
+      shareToastEl = document.createElement('div');
+      shareToastEl.className = 'share-toast';
+      shareToastEl.id = 'shareToast';
+      shareToastEl.setAttribute('role', 'status');
+      shareToastEl.setAttribute('aria-live', 'polite');
+      document.body.appendChild(shareToastEl);
+      return shareToastEl;
+    }
+
+    function showShareToast(text) {
+      const el = ensureShareToast();
+      el.textContent = text;
+      el.classList.add('show');
+      clearTimeout(shareToastTimer);
+      shareToastTimer = setTimeout(() => {
+        el.classList.remove('show');
+      }, 2000);
+    }
+
+    function copyShareUrl(url) {
+      const done = ok => showShareToast(ok ? '링크 복사됨 ✓' : '링크를 복사하지 못했어요');
+      const fallback = () => {
+        let ok = false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = url;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, url.length);
+          ok = document.execCommand('copy');
+          ta.remove();
+        } catch (_) {
+          ok = false;
+        }
+        done(ok);
+      };
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(url).then(() => done(true), fallback);
+        return;
+      }
+      fallback();
+    }
+
+    function parseShareHash(hash) {
+      const raw = String(hash || location.hash || '').replace(/^#/, '');
+      if (!raw) return null;
+      let pVal = '';
+      let tVal = '';
+      raw.split('&').forEach(part => {
+        const eq = part.indexOf('=');
+        if (eq <= 0) return;
+        const k = part.slice(0, eq);
+        const v = part.slice(eq + 1);
+        if (k === 'p') pVal = v;
+        else if (k === 't') {
+          try { tVal = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) { tVal = v; }
+        }
+      });
+      if (!pVal) return null;
+      const colors = pVal.split('-').map(s => normalizeHex(s)).filter(Boolean);
+      if (!colors.length) return null;
+      return { colors, title: tVal.trim() };
+    }
+
+    function ensureShareView() {
+      let view = document.getElementById('shareView');
+      if (view) return view;
+      view = document.createElement('div');
+      view.id = 'shareView';
+      view.className = 'share-view';
+      view.hidden = true;
+      view.setAttribute('role', 'dialog');
+      view.setAttribute('aria-modal', 'true');
+      view.setAttribute('aria-label', '공유된 팔레트 보기');
+      const card = document.createElement('div');
+      card.className = 'share-card';
+      const title = document.createElement('h2');
+      title.className = 'share-title';
+      title.id = 'shareViewTitle';
+      const blocks = document.createElement('div');
+      blocks.className = 'share-blocks';
+      blocks.id = 'shareViewBlocks';
+      const note = document.createElement('p');
+      note.className = 'share-view-note';
+      note.textContent = '공유된 팔레트 · 보기 전용';
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'share-open-btn';
+      openBtn.id = 'shareOpenBtn';
+      openBtn.textContent = '팔레트 노트 열기';
+      openBtn.addEventListener('click', closeShareView);
+      card.append(title, blocks, note, openBtn);
+      view.appendChild(card);
+      document.body.appendChild(view);
+      return view;
+    }
+
+    function renderShareView(data) {
+      const view = ensureShareView();
+      const titleEl = view.querySelector('#shareViewTitle');
+      const blocks = view.querySelector('#shareViewBlocks');
+      titleEl.textContent = data.title || '공유된 팔레트';
+      blocks.innerHTML = '';
+      data.colors.forEach(hex => {
+        const block = document.createElement('div');
+        block.className = 'share-block';
+        const swatch = document.createElement('div');
+        swatch.className = 'share-block-swatch';
+        swatch.style.background = hex;
+        const code = document.createElement('span');
+        code.className = 'share-block-hex';
+        code.textContent = hex.toLowerCase();
+        block.append(swatch, code);
+        blocks.appendChild(block);
+      });
+      return view;
+    }
+
+    function closeShareView() {
+      const view = document.getElementById('shareView');
+      if (view) view.hidden = true;
+      document.body.style.overflow = '';
+      if (parseShareHash()) {
+        try {
+          history.replaceState(null, '', location.pathname + location.search);
+        } catch (_) {
+          try { location.hash = ''; } catch (__) {}
+        }
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function handleShareHash() {
+      const data = parseShareHash();
+      if (!data) {
+        const view = document.getElementById('shareView');
+        if (view) view.hidden = true;
+        document.body.style.overflow = '';
+        return;
+      }
+      const view = renderShareView(data);
+      view.hidden = false;
+      document.body.style.overflow = 'hidden';
     }
 
     // Tab switching
@@ -3832,8 +4188,24 @@
       y = Math.max(0, Math.min(cRect.height - 1, y));
       const px = Math.max(0, Math.min(photoCanvas.width - 1, Math.floor((x / cRect.width) * photoCanvas.width)));
       const py = Math.max(0, Math.min(photoCanvas.height - 1, Math.floor((y / cRect.height) * photoCanvas.height)));
-      const data = photoCtx.getImageData(px, py, 1, 1).data;
-      const hex = '#' + [data[0], data[1], data[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+      // 십자선 주변 최대 5×5(이미지 경계 안쪽) 픽셀의 RGB 평균으로 부드러운 색을 뽑는다.
+      const half = 2;
+      const sx = Math.max(0, px - half);
+      const sy = Math.max(0, py - half);
+      const ex = Math.min(photoCanvas.width, px + half + 1);
+      const ey = Math.min(photoCanvas.height, py + half + 1);
+      const sw = Math.max(1, ex - sx);
+      const sh = Math.max(1, ey - sy);
+      const data = photoCtx.getImageData(sx, sy, sw, sh).data;
+      let sumR = 0, sumG = 0, sumB = 0, count = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        sumR += data[i];
+        sumG += data[i + 1];
+        sumB += data[i + 2];
+        count += 1;
+      }
+      const avg = count ? [Math.round(sumR / count), Math.round(sumG / count), Math.round(sumB / count)] : [0, 0, 0];
+      const hex = '#' + avg.map(v => v.toString(16).padStart(2, '0')).join('');
       setPhotoColorUi(hex);
 
       const localX = x + (cRect.left - wRect.left);
@@ -4469,6 +4841,7 @@
 
     // --- 캔버스 탭 (자유 그리기 · 모눈 도안 · 저장한 그림) ---
     const PIXEL_KEY = 'palette_pixel_v1';
+    const CANVAS_DRAFT_KEY = 'palette_canvas_draft';
     const PIXEL_SIZES = [12, 16, 24];
     const PIXEL_DEFAULT_COLOR = '#7a227a';
     const PIXEL_BRUSH_MIN = 2;
@@ -4503,6 +4876,8 @@
     let canvasMenuOutsideHandler = null;
     let canvasSaveFlashTimer = null;
     let canvasBrushMenuOutsideHandler = null;
+    let canvasDraft = null;
+    let canvasDraftPrompt = false;
 
     function normalizeBrushType(t) {
       return BRUSH_TEXTURES.some(b => b.id === t) ? t : 'pen';
@@ -4596,6 +4971,111 @@
 
     function writePixelCache(snap) {
       try { localStorage.setItem(PIXEL_KEY, JSON.stringify(snap)); } catch (_) {}
+    }
+
+    // --- 저장 안 한 그림 임시 보관 (기기 localStorage, palette_canvas_draft) ---
+    function normalizeCanvasDraft(raw) {
+      if (!raw || typeof raw !== 'object') return null;
+      const size = PIXEL_SIZES.includes(Number(raw.size)) ? Number(raw.size) : 12;
+      let mode = 'free';
+      if (raw.mode !== 'free' && PIXEL_SIZES.includes(Number(raw.mode))) mode = Number(raw.mode);
+      const strokes = normalizeCanvasStrokes(raw.strokes);
+      const cells = normalizePixelCells(raw.cells, size);
+      if (!strokes.length && !cells.some(Boolean)) return null;
+      return {
+        mode,
+        size,
+        strokes,
+        cells,
+        symmetry: Boolean(raw.symmetry),
+        color: normalizeHex(raw.color || '') || '',
+        brush: normalizePixelBrush(raw.brush),
+        brushType: normalizeBrushType(raw.brushType),
+        updatedAt: Number(raw.updatedAt) || 0
+      };
+    }
+
+    function readCanvasDraft() {
+      try {
+        return normalizeCanvasDraft(JSON.parse(localStorage.getItem(CANVAS_DRAFT_KEY) || 'null'));
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function hasCanvasContent() {
+      const hasStrokes = Array.isArray(pixel.strokes) && pixel.strokes.length > 0;
+      const hasCells = Array.isArray(pixel.cells) && pixel.cells.some(Boolean);
+      return hasStrokes || hasCells;
+    }
+
+    function dismissCanvasDraftBanner() {
+      canvasDraftPrompt = false;
+      const banner = document.getElementById('canvasDraftBanner');
+      if (banner) banner.remove();
+    }
+
+    function clearCanvasDraft() {
+      canvasDraft = null;
+      dismissCanvasDraftBanner();
+      try { localStorage.removeItem(CANVAS_DRAFT_KEY); } catch (_) {}
+    }
+
+    function writeCanvasDraft() {
+      if (!hasCanvasContent()) {
+        clearCanvasDraft();
+        return;
+      }
+      dismissCanvasDraftBanner();
+      const draft = {
+        v: 1,
+        mode: pixel.mode,
+        size: pixel.size,
+        strokes: pixel.strokes,
+        cells: pixel.cells,
+        symmetry: Boolean(pixel.symmetry),
+        color: pixel.color || '',
+        brush: pixel.brush,
+        brushType: normalizeBrushType(pixel.brushType),
+        updatedAt: Date.now()
+      };
+      try {
+        let text = JSON.stringify(draft);
+        let steps = 0;
+        let cur = draft;
+        // 아주 긴 자유 그림은 점을 솎아 임시 저장 용량을 줄인다.
+        while (text.length > 600000 && steps < 6) {
+          cur = { ...cur, strokes: cur.strokes.map(s => ({ ...s, p: s.p.filter((_, i) => i % 2 === 0 || i === s.p.length - 1) })) };
+          text = JSON.stringify(cur);
+          steps += 1;
+        }
+        localStorage.setItem(CANVAS_DRAFT_KEY, text);
+      } catch (_) {}
+    }
+
+    function restoreCanvasDraft() {
+      const draft = canvasDraft || readCanvasDraft();
+      if (!draft) {
+        clearCanvasDraft();
+        renderPixelTab();
+        return;
+      }
+      pixel.mode = draft.mode;
+      pixel.size = draft.size;
+      pixel.cells = normalizePixelCells(draft.cells, draft.size);
+      pixel.strokes = normalizeCanvasStrokes(draft.strokes);
+      pixel.symmetry = Boolean(draft.symmetry);
+      if (draft.color) pixel.color = draft.color;
+      pixel.brush = normalizePixelBrush(draft.brush);
+      pixel.brushType = normalizeBrushType(draft.brushType);
+      pixel.eraser = false;
+      editingCanvasId = null;
+      editingCanvasCreatedAt = null;
+      dismissCanvasDraftBanner();
+      resetCanvasHistory();
+      flushPixelSave();
+      if (activeTab === 'pixel') renderPixelTab();
+      else render();
     }
 
     function ensurePixelGrid() {
@@ -4713,6 +5193,7 @@
         }
       }
       flushPixelSave();
+      writeCanvasDraft();
       syncHistoryButtons();
     }
 
@@ -5409,6 +5890,7 @@
       const item = currentCanvasItem();
       if (!item) return false;
       if (!saveCanvasItem(item)) return false;
+      clearCanvasDraft();
       editingCanvasId = item.id;
       editingCanvasCreatedAt = item.createdAt;
       renderCanvasGallery();
@@ -5418,6 +5900,7 @@
 
     function loadCanvasItem(item) {
       if (!item) return;
+      clearCanvasDraft();
       editingCanvasId = item.id;
       editingCanvasCreatedAt = item.createdAt || Date.now();
       if (item.mode === 'free') {
@@ -5670,6 +6153,7 @@
         lastIdx = -1;
         pushCellHistory();
         flushPixelSave();
+        writeCanvasDraft();
       };
       grid.addEventListener('touchend', endStroke);
       grid.addEventListener('touchcancel', endStroke);
@@ -5857,6 +6341,7 @@
         paintFreeCanvas();
         pushFreeHistory();
         queuePixelSave();
+        writeCanvasDraft();
       };
 
       canvas.addEventListener('touchstart', e => {
@@ -5977,6 +6462,7 @@
       }
       renderPixelTab();
       flushPixelSave();
+      writeCanvasDraft();
       setPixelStatus(pixel.mode === 'free' ? '무지 그리기로 바꿨어요.' : `${pixel.size}×${pixel.size} 모눈으로 바꿨어요.`);
     }
 
@@ -5994,6 +6480,37 @@
       freeCtx = null;
       pixelGridEl = null;
       contentArea.innerHTML = '';
+
+      if (canvasDraftPrompt && canvasDraft) {
+        const banner = document.createElement('div');
+        banner.className = 'canvas-draft-banner';
+        banner.id = 'canvasDraftBanner';
+        banner.setAttribute('role', 'status');
+        const txt = document.createElement('div');
+        txt.className = 'canvas-draft-text';
+        const line1 = document.createElement('strong');
+        line1.textContent = '저장 안 한 그림이 있어요.';
+        const line2 = document.createElement('span');
+        line2.textContent = '이어 그릴까요?';
+        txt.append(line1, line2);
+        const btns = document.createElement('div');
+        btns.className = 'canvas-draft-btns';
+        const discardBtn = document.createElement('button');
+        discardBtn.type = 'button';
+        discardBtn.className = 'canvas-draft-btn';
+        discardBtn.textContent = '비우기';
+        discardBtn.addEventListener('click', () => {
+          clearCanvasDraft();
+        });
+        const resumeBtn = document.createElement('button');
+        resumeBtn.type = 'button';
+        resumeBtn.className = 'canvas-draft-btn primary';
+        resumeBtn.textContent = '이어 그리기';
+        resumeBtn.addEventListener('click', restoreCanvasDraft);
+        btns.append(discardBtn, resumeBtn);
+        banner.append(txt, btns);
+        contentArea.appendChild(banner);
+      }
 
       const wrap = document.createElement('div');
       wrap.className = 'canvas-wrap';
@@ -6058,6 +6575,7 @@
         const guideEl = document.querySelector('.canvas-symmetry-guide');
         if (guideEl) guideEl.hidden = !pixel.symmetry;
         queuePixelSave();
+        writeCanvasDraft();
       });
       modes.appendChild(symBtn);
       if (canvasMenuOutsideHandler) {
@@ -6159,6 +6677,7 @@
           flushPixelSave();
           setPixelStatus('도안을 비웠어요.');
         }
+        clearCanvasDraft();
       });
       confirmBtns.append(cancelBtn, yesBtn);
       confirmBox.append(confirmText, confirmBtns);
@@ -6378,7 +6897,11 @@
     loadPixelCache();
     ensurePixelGrid();
     resetCanvasHistory();
+    canvasDraft = readCanvasDraft();
+    canvasDraftPrompt = Boolean(canvasDraft);
     render();
+    handleShareHash();
+    window.addEventListener('hashchange', handleShareHash);
     window.__pnRender = render;
     window.__pnGetAllColors = getAllColors;
     window.__pnGetAllItems = getAllItems;
