@@ -1125,10 +1125,8 @@
 
     .canvas-lightbox-frame {
       position: relative;
-      width: min(92vw, 92vh);
-      height: min(92vw, 92vh);
-      max-width: 92vw;
-      max-height: 92vh;
+      width: min(calc(100vw - 32px), calc(100vh - 56px));
+      height: min(calc(100vw - 32px), calc(100vh - 56px));
       aspect-ratio: 1 / 1;
       overflow: hidden;
       border: 1px solid #e2e2e6;
