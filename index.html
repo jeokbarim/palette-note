@@ -8083,7 +8083,8 @@
         // (fillRect)으로 채운다. 가운데는 종이 결까지 꽉 차게 묵직하고, 가장자리와
         // 종이 골만 거칠게 뚫려 도화지 위 왁스 크레파스 질감이 난다.
         const half = lw * 0.5;
-        const cellRef = bw < 7 ? 0.85 : 1.05;
+        // 1px 미만의 가는 조각은 캔버스 안티에일리어싱 틈이 생기므로 1px 이상으로 잡는다.
+        const cellRef = bw < 7 ? 1.2 : 1.75;
         const reach = 1.14; // 가장자리 너머로 살짝 번지는 왁스 알갱이 여유
         const cells = Math.max(2, Math.ceil((lw * reach) / (cellRef * sc)));
         const span = (lw * reach) / cells;
@@ -8107,8 +8108,8 @@
           }
           if (tooth < threshold) continue; // 가장자리와 종이 골에 닿는 부분만 거칠게 뚫린다.
           ctx.globalAlpha = 1;
-          const along = Math.max(1.2 * sc, 1.5 * sc * 1.28);
-          ctx.fillRect(-along / 2, off - span * 0.52, along, span * 1.04);
+          const along = Math.max(1.2 * sc, 1.5 * sc * 1.45);
+          ctx.fillRect(-along / 2, off - span * 0.59, along, span * 1.18);
         }
         ctx.restore();
         return;
