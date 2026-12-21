@@ -369,26 +369,7 @@
       margin-bottom: 16px;
     }
 
-    /* 캔버스 흑백(명도) 미리보기 토글 줄 — 오른쪽에만 둔다 */
-    .pixel-ratio-head {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .pixel-ratio-head .pixel-section-title {
-      margin-bottom: 0;
-    }
-
-    .pixel-ratio-head .btn-gray-toggle {
-      height: 26px;
-      padding: 0 9px;
-      font-size: 11.5px;
-    }
-
-    /* 흑백 토글 (팔레트 툴바 · 캔버스 배색 비율) */
+    /* 흑백 토글 (팔레트 툴바) — v1.5.25에 캔버스 배색 비율 토글은 뺐다 */
     .btn-gray-toggle {
       flex-shrink: 0;
       height: 38px;
@@ -562,12 +543,12 @@
       background: var(--surface-soft);
     }
 
-    /* v1.5.24: 픽셀 크기 직접 입력 (가로×세로, 6~40) */
+    /* v1.5.25: 픽셀 크기 직접 입력 (가로×세로, 6~40) — 컴팩트 */
     .canvas-pixel-custom {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 8px 10px 10px;
+      gap: 4px;
+      padding: 6px 10px 8px;
       border-top: 1px solid var(--border);
     }
 
@@ -586,16 +567,17 @@
     }
 
     .canvas-pixel-dim {
-      width: 42px;
-      height: 34px;
-      padding: 0 4px;
+      width: 36px;
+      height: 28px;
+      padding: 0 2px;
       border: 1px solid var(--text);
       border-radius: 0;
       background: var(--surface);
       color: var(--text);
       font-family: 'JetBrains Mono', monospace;
-      font-size: 16px;
+      font-size: 16px; /* iOS Safari 자동 확대 방지 */
       font-weight: 400;
+      line-height: 1;
       text-align: center;
       outline: none;
       -webkit-appearance: none;
@@ -604,19 +586,19 @@
 
     .canvas-pixel-times {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--text-muted);
     }
 
     .canvas-pixel-apply {
-      height: 34px;
-      padding: 0 9px;
+      height: 28px;
+      padding: 0 8px;
       border: 1px solid var(--text);
       border-radius: 0;
       background: var(--text);
       color: var(--bg);
       font-family: inherit;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 400;
       white-space: nowrap;
       cursor: pointer;
@@ -625,6 +607,14 @@
     .canvas-brush-mode {
       position: relative;
       display: inline-flex;
+    }
+
+    /* v1.5.25: [브러시 ⌄][지우개](무지) · [지우개](픽셀)를 오른쪽에 붙여 묶는다 */
+    .canvas-brush-tools {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
       margin-left: auto;
     }
 
@@ -791,6 +781,10 @@
         gap: 4px;
       }
 
+      .canvas-brush-tools {
+        gap: 4px;
+      }
+
       .canvas-brush-row .pixel-btn {
         padding: 0 8px;
       }
@@ -802,6 +796,33 @@
       .canvas-brush-preview {
         width: 22px;
       }
+    }
+
+    /* v1.5.25: 캔버스 바로 위 그림 이름 인라인 입력(선택) */
+    .canvas-name-input {
+      display: block;
+      width: 100%;
+      max-width: 430px;
+      height: 38px;
+      margin: 0 auto 10px;
+      padding: 0 11px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px; /* iOS Safari 자동 확대 방지 */
+      line-height: 1.2;
+      outline: none;
+    }
+
+    .canvas-name-input::placeholder {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .canvas-name-input:focus {
+      border-color: var(--text);
     }
 
     .canvas-free {
@@ -1012,6 +1033,13 @@
       gap: 10px;
     }
 
+    /* v1.5.25: PC(760px 이상)에서는 색 코드 탭처럼 저장한 그림도 3열 */
+    @media (min-width: 760px) {
+      .canvas-gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
     .canvas-card {
       min-width: 0;
       padding: 7px;
@@ -1042,7 +1070,7 @@
       justify-content: flex-end;
       gap: 5px;
       width: 100%;
-      margin: 7px 0 6px;
+      margin: 10px 0 9px;
       padding: 0;
       border: none;
       border-radius: 0;
@@ -1087,7 +1115,7 @@
 
     .canvas-card-actions {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 5px;
     }
 
@@ -1153,6 +1181,23 @@
       color: #4a4a50;
       font-family: inherit;
       font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    /* v1.5.25: 라이트박스에서 캔버스로 이어 그리기 */
+    .canvas-lightbox-edit {
+      position: absolute;
+      top: calc(6px + env(safe-area-inset-top));
+      left: 8px;
+      height: 44px;
+      padding: 0 12px;
+      border: none;
+      background: transparent;
+      color: #4a4a50;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 400;
       line-height: 1;
       cursor: pointer;
     }
@@ -1660,6 +1705,7 @@
       display: grid;
       grid-template-columns: 1fr;
       gap: 14px;
+      align-items: start;
     }
 
     @media (min-width: 680px) {
@@ -1731,6 +1777,79 @@
     .card-title-wrap {
       flex: 1 1 auto;
       min-width: 0;
+    }
+
+    /* v1.5.25: 조합 제목 옆 ⌄ 토글로 연결된 그림 썸네일을 펼친다 */
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .card-title-row .card-title {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .combo-linked-toggle {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .combo-linked-toggle svg {
+      display: block;
+      width: 13px;
+      height: 13px;
+      transition: transform 0.15s ease;
+    }
+
+    .combo-linked-toggle[aria-expanded="true"] svg {
+      transform: rotate(180deg);
+    }
+
+    .combo-linked-toggle:hover {
+      background: var(--surface-soft);
+    }
+
+    .combo-linked-drawings {
+      margin-top: 2px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .combo-linked-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .combo-linked-thumb {
+      display: block;
+      width: 76px;
+      height: 76px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: #fcfcfa;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .combo-linked-thumb canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
     .card-title {
@@ -1916,7 +2035,8 @@
     /* 색 수정·조합 추가/수정처럼 내용이 긴 편집 모달은 모바일 상단 여백을 조금 줄인다. */
     @media (max-width: 679px) {
       #colorModalBackdrop .sheet,
-      #modalBackdrop .sheet {
+      #modalBackdrop .sheet,
+      #canvasSaveBackdrop .sheet {
         padding-top: 24px;
       }
     }
@@ -3034,23 +3154,86 @@
       border-top: none;
     }
 
-    .tone-slider-row {
+    /* v1.5.25: 명도·채도 — 라벨 줄 오른쪽 숫자(탭하면 0) + 슬라이더 + 가운데 눈금 */
+    .tone-slider-block {
+      margin-top: 12px;
+    }
+
+    .tone-slider-block:first-child {
+      margin-top: 0;
+    }
+
+    .tone-slider-head {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-top: 10px;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 2px;
     }
 
     .tone-slider-label {
-      flex: 0 0 136px;
       font-size: 12px;
+      font-weight: 400;
       color: var(--text);
     }
 
+    .tone-slider-value {
+      flex: 0 0 auto;
+      min-width: 42px;
+      height: 26px;
+      padding: 0 2px;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 400;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .tone-slider-value:active {
+      opacity: 0.6;
+    }
+
+    .tone-slider-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .tone-slider-tick {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1px;
+      height: 12px;
+      margin-left: -0.5px;
+      transform: translateY(-50%);
+      background: var(--text-muted);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
     .tone-slider {
+      position: relative;
+      z-index: 1;
       flex: 1 1 auto;
+      width: 100%;
       min-width: 0;
+      margin: 0;
       accent-color: var(--text);
+      background: transparent;
+    }
+
+    .tone-snap-hint {
+      margin: 12px 0 0;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
     }
 
     #toneModalBackdrop .tone-new-btn {
@@ -3532,7 +3715,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.24</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.25</span>
     </footer>
   </div>
 
@@ -3842,15 +4025,28 @@
       </div>
       <div class="tone-blocks" id="toneBlocks"></div>
       <div class="field">
-        <div class="tone-slider-row">
-          <span class="tone-slider-label">명도 (밝게 / 어둡게)</span>
-          <input type="range" class="tone-slider" id="toneLightSlider" min="-100" max="100" step="1" value="0" aria-label="명도 조절" />
+        <div class="tone-slider-block">
+          <div class="tone-slider-head">
+            <span class="tone-slider-label">명도</span>
+            <button type="button" class="tone-slider-value" id="toneLightValue" title="눌러서 0으로" aria-label="명도 0으로 되돌리기">0</button>
+          </div>
+          <div class="tone-slider-wrap">
+            <span class="tone-slider-tick" aria-hidden="true"></span>
+            <input type="range" class="tone-slider" id="toneLightSlider" min="-100" max="100" step="1" value="0" aria-label="명도 조절" />
+          </div>
         </div>
-        <div class="tone-slider-row">
-          <span class="tone-slider-label">채도 (선명 / 톤다운)</span>
-          <input type="range" class="tone-slider" id="toneSatSlider" min="-100" max="100" step="1" value="0" aria-label="채도 조절" />
+        <div class="tone-slider-block">
+          <div class="tone-slider-head">
+            <span class="tone-slider-label">채도</span>
+            <button type="button" class="tone-slider-value" id="toneSatValue" title="눌러서 0으로" aria-label="채도 0으로 되돌리기">0</button>
+          </div>
+          <div class="tone-slider-wrap">
+            <span class="tone-slider-tick" aria-hidden="true"></span>
+            <input type="range" class="tone-slider" id="toneSatSlider" min="-100" max="100" step="1" value="0" aria-label="채도 조절" />
+          </div>
         </div>
       </div>
+      <p class="tone-snap-hint" id="toneSnapHint">0 근처(±2)에서 자석처럼 0으로 딱 붙고, 숫자를 눌러도 바로 0으로 돌아가요</p>
       <div class="sheet-footer">
         <button type="button" class="btn-cancel tone-new-btn" id="toneSaveNewBtn">새 조합으로 저장</button>
         <button type="button" class="btn-save" id="toneApplyBtn">기존 조합에 적용</button>
@@ -3921,6 +4117,7 @@
 
   <!-- Canvas Lightbox -->
   <div class="canvas-lightbox" id="canvasLightbox" role="dialog" aria-modal="true" aria-label="저장한 그림 크게 보기" aria-hidden="true">
+    <button type="button" class="canvas-lightbox-edit" id="canvasLightboxEditBtn">이어 그리기</button>
     <button type="button" class="canvas-lightbox-close" id="closeCanvasLightboxBtn" aria-label="닫기">✕</button>
     <div class="canvas-lightbox-frame">
       <canvas id="canvasLightboxCanvas" width="1024" height="1024"></canvas>
@@ -3950,7 +4147,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.24';
+    const APP_VERSION = 'v1.5.25';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4404,7 +4601,7 @@
 
     const isNeutralHsl = hsl => hsl.s < 0.12 || hsl.l < 0.06 || hsl.l > 0.96;
 
-    // 무채색은 맨 뒤로(밝은→어두운), 유채색은 빨→주→노→초→파→보→분홍 순(같은 구간은 밝기순)
+    // 무채색은 맨 뒤로(밝은→어두운), 유채색은 연속 Hue 순(빨→주→노→초→파→남→보) — v1.5.25
     function sortColorsByMode(list, mode) {
       if (mode === 'custom') return list;
       const items = list.map((color, order) => ({ color, order, hsl: hexToHsl(color.hex) }));
@@ -4415,9 +4612,10 @@
       items.sort((a, b) => {
         const na = isNeutralHsl(a.hsl), nb = isNeutralHsl(b.hsl);
         if (na !== nb) return na ? 1 : -1;
-        if (na) return (b.hsl.l - a.hsl.l) || (a.order - b.order);
-        const ba = Math.floor(a.hsl.h / 30), bb = Math.floor(b.hsl.h / 30);
-        return (ba - bb) || (b.hsl.l - a.hsl.l) || (a.order - b.order);
+        if (na) return (b.hsl.l - a.hsl.l) || (b.hsl.s - a.hsl.s) || (a.order - b.order);
+        // 30° 버킷 없이 Hue 그대로 이어 붙여 무지개 순서가 밝기로 튀지 않게 한다.
+        if (a.hsl.h !== b.hsl.h) return a.hsl.h - b.hsl.h;
+        return (b.hsl.l - a.hsl.l) || (b.hsl.s - a.hsl.s) || (a.order - b.order);
       });
       return items.map(x => x.color);
     }
@@ -4431,13 +4629,15 @@
     const SVG_MORE = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
     const SVG_UNDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
     const SVG_REDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>`;
+    const SVG_CHEVRON_DOWN = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4.25L6 7.75L9.5 4.25"/></svg>`;
 
     let activeTab = 'colors';
     let starOnly = false;
     let searchQuery = '';
     let paletteGrayscale = false;
-    let canvasGrayscale = false;
     let pendingDeleteId = null;
+    // v1.5.25: 연결된 그림을 펼쳐 둔 조합 id (기본은 모두 접힘)
+    const expandedComboIds = new Set();
     let currentPhotoData = '';
 
     const SORT_MODES = ['custom', 'hue', 'light'];
@@ -4965,10 +5165,15 @@
         return;
       }
 
+      // v1.5.25: comboId 로 조합에 연결된 저장 그림을 찾아 제목 옆 ⌄ 로 펼쳐 보여 준다.
+      const allDrawings = getAllCanvasItems();
+
       items.forEach(item => {
         const card = document.createElement('article');
         card.className = 'card';
         card.dataset.id = item.id;
+        const linkedDrawings = allDrawings.filter(g => g && g.comboId === item.id);
+        const linkedExpanded = linkedDrawings.length > 0 && expandedComboIds.has(item.id);
 
         const strip = document.createElement('div');
         strip.className = 'swatch-strip' + (paletteGrayscale ? ' gray-preview' : '');
@@ -5062,7 +5267,30 @@
 
         const titleWrap = document.createElement('div');
         titleWrap.className = 'card-title-wrap';
-        titleWrap.innerHTML = `<h2 class="card-title">${escapeHtml(item.title)}</h2>`;
+        const titleRow = document.createElement('div');
+        titleRow.className = 'card-title-row';
+        const titleEl = document.createElement('h2');
+        titleEl.className = 'card-title';
+        titleEl.textContent = item.title || '';
+        titleRow.appendChild(titleEl);
+        if (linkedDrawings.length) {
+          const linkedToggle = document.createElement('button');
+          linkedToggle.type = 'button';
+          linkedToggle.className = 'combo-linked-toggle';
+          linkedToggle.dataset.id = item.id;
+          linkedToggle.setAttribute('aria-expanded', linkedExpanded ? 'true' : 'false');
+          linkedToggle.setAttribute('aria-label', `${item.title || '조합'}에 연결된 그림 ${linkedDrawings.length}개 ${linkedExpanded ? '접기' : '펼치기'}`);
+          linkedToggle.title = linkedExpanded ? '연결된 그림 접기' : '연결된 그림 펼치기';
+          linkedToggle.innerHTML = SVG_CHEVRON_DOWN;
+          linkedToggle.addEventListener('click', e => {
+            e.stopPropagation();
+            if (expandedComboIds.has(item.id)) expandedComboIds.delete(item.id);
+            else expandedComboIds.add(item.id);
+            render();
+          });
+          titleRow.appendChild(linkedToggle);
+        }
+        titleWrap.appendChild(titleRow);
 
         const actions = document.createElement('div');
         actions.className = 'card-actions';
@@ -5159,6 +5387,31 @@
           btns.append(noBtn, yesBtn);
           confirmBox.appendChild(btns);
           body.appendChild(confirmBox);
+        }
+
+        // v1.5.25: ⌄ 를 펼쳤을 때만 카드 아래쪽에 연결된 그림 썸네일 줄을 보여 준다.
+        if (linkedExpanded) {
+          const linkedBox = document.createElement('div');
+          linkedBox.className = 'combo-linked-drawings';
+          const linkedRow = document.createElement('div');
+          linkedRow.className = 'combo-linked-row';
+          linkedDrawings.forEach(drawing => {
+            const thumb = document.createElement('button');
+            thumb.type = 'button';
+            thumb.className = 'combo-linked-thumb';
+            const thumbLabel = `${drawing.name || canvasModeLabel(drawing)} ${canvasDateLabel(drawing.createdAt)} 그림 크게 보기`;
+            thumb.setAttribute('aria-label', thumbLabel);
+            thumb.title = drawing.name || `${canvasModeLabel(drawing)} 그림`;
+            const thumbCanvas = document.createElement('canvas');
+            thumbCanvas.width = 160;
+            thumbCanvas.height = 160;
+            thumb.appendChild(thumbCanvas);
+            drawCanvasPreview(thumbCanvas, drawing);
+            thumb.addEventListener('click', () => openCanvasLightbox(drawing));
+            linkedRow.appendChild(thumb);
+          });
+          linkedBox.appendChild(linkedRow);
+          body.appendChild(linkedBox);
         }
 
         card.appendChild(body);
@@ -6008,8 +6261,9 @@
     function onModalHexLive(hex) {
       const dupMsg = document.getElementById('dupColorMsg');
       if (dupMsg) dupMsg.hidden = true;
-      const sec = document.getElementById('relatedCombosSection');
-      if (sec && !sec.hidden) renderRelatedCombos(hex);
+      // v1.5.25: 조합이 없어 영역을 숨겨 둔 상태여도 HEX 가 바뀌면 다시 찾아 보여 준다.
+      const editIdEl = document.getElementById('cEditId');
+      if (editIdEl && editIdEl.value) renderRelatedCombos(hex);
     }
 
     function setModalColorFromHex(hex, skipTextInput = false) {
@@ -6214,15 +6468,12 @@
         setPixelStatus('먼저 그림을 그려 주세요.');
         return;
       }
-      let name = '';
+      // v1.5.25: 캔버스 위 인라인 이름 칸의 값을 저장 모달에 그대로 채운다.
+      let name = String(canvasNameDraft || '').trim();
       let style = 'grid';
-      // 보관함의 그림을 '수정'으로 불러온 상태면 기존 저장명·칸 스타일을 기본값으로 채운다.
       if (editingCanvasId) {
         const ex = getCanvasItemById(editingCanvasId);
-        if (ex) {
-          name = typeof ex.name === 'string' ? ex.name : '';
-          if (ex.pixelStyle === 'plain') style = 'plain';
-        }
+        if (ex && ex.pixelStyle === 'plain') style = 'plain';
       }
       setCanvasSaveModalMode('save', null);
       const showStyle = pixel.mode !== 'free';
@@ -6301,6 +6552,10 @@
         const ok = updateCanvasItemMeta(canvasSaveTargetId, { name });
         closeCanvasSaveModal();
         if (ok) {
+          if (editingCanvasId === canvasSaveTargetId) {
+            canvasNameDraft = name;
+            syncCanvasNameInput();
+          }
           renderCanvasGallery();
           showShareToast(name ? '이름을 저장했어요 ✓' : '이름을 지웠어요');
         }
@@ -6317,11 +6572,16 @@
         const pixelStyle = isPixel ? canvasSaveStyle : 'grid';
         updateCanvasItemMeta(canvasSaveTargetId, { name, pixelStyle });
         closeCanvasSaveModal();
+        if (editingCanvasId === canvasSaveTargetId) {
+          canvasNameDraft = name;
+          syncCanvasNameInput();
+        }
         renderCanvasGallery();
         exportCanvasItem(getCanvasItemById(canvasSaveTargetId) || target, pixelStyle);
         return;
       }
       const pixelStyle = pixel.mode !== 'free' ? canvasSaveStyle : 'grid';
+      canvasNameDraft = name;
       if (!saveCanvasToGallery({ name, pixelStyle })) {
         setPixelStatus('먼저 그림을 그려 주세요.');
         return;
@@ -6340,8 +6600,11 @@
     const canvasLightbox = document.getElementById('canvasLightbox');
     const canvasLightboxCanvas = document.getElementById('canvasLightboxCanvas');
 
+    let canvasLightboxItem = null;
+
     function openCanvasLightbox(item) {
       if (!item) return;
+      canvasLightboxItem = item;
       drawCanvasPreview(canvasLightboxCanvas, item);
       canvasLightbox.classList.add('open');
       canvasLightbox.setAttribute('aria-hidden', 'false');
@@ -6350,9 +6613,21 @@
     function closeCanvasLightbox() {
       canvasLightbox.classList.remove('open');
       canvasLightbox.setAttribute('aria-hidden', 'true');
+      canvasLightboxItem = null;
     }
 
     document.getElementById('closeCanvasLightboxBtn').addEventListener('click', closeCanvasLightbox);
+    // v1.5.25: 라이트박스에서 [이어 그리기] — 캔버스 탭으로 옮겨 같은 그림을 이어 그린다.
+    document.getElementById('canvasLightboxEditBtn').addEventListener('click', () => {
+      const item = canvasLightboxItem;
+      if (!item) return;
+      closeCanvasLightbox();
+      const tabBtn = document.querySelector('.main-tab[data-tab="pixel"]');
+      if (tabBtn && activeTab !== 'pixel') activateMainTab(tabBtn);
+      loadCanvasItem(item);
+      const wrapEl = document.querySelector('.canvas-wrap');
+      if (wrapEl && wrapEl.scrollIntoView) wrapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     canvasLightbox.addEventListener('click', e => {
       if (e.target === canvasLightbox) closeCanvasLightbox();
     });
@@ -6377,7 +6652,7 @@
       const dupMsg = document.getElementById('dupColorMsg');
       if (dupMsg) dupMsg.hidden = true;
       const relatedSection = document.getElementById('relatedCombosSection');
-      if (relatedSection) relatedSection.hidden = !isEdit;
+      if (relatedSection) relatedSection.hidden = true;
       if (isEdit) renderRelatedCombos(hex);
       colorBackdrop.classList.add('open');
       colorBackdrop.setAttribute('aria-hidden', 'false');
@@ -6392,17 +6667,17 @@
       const listEl = document.getElementById('relatedComboList');
       const countEl = document.getElementById('relatedComboCount');
       if (!listEl) return;
+      const sectionEl = document.getElementById('relatedCombosSection');
       const norm = normalizeHex(rawHex);
       const items = norm ? getAllItems().filter(it => (it.colors || []).some(h => normalizeHex(h) === norm)) : [];
       if (countEl) countEl.textContent = String(items.length);
       listEl.innerHTML = '';
+      // v1.5.25: 들어간 조합이 없으면 안내 문구 없이 영역 전체를 숨긴다.
       if (!items.length) {
-        const empty = document.createElement('div');
-        empty.className = 'related-combos-empty';
-        empty.textContent = '이 색이 들어간 조합이 없어요';
-        listEl.appendChild(empty);
+        if (sectionEl) sectionEl.hidden = true;
         return;
       }
+      if (sectionEl) sectionEl.hidden = false;
       items.forEach(it => {
         const row = document.createElement('button');
         row.type = 'button';
@@ -6933,7 +7208,40 @@
     const toneModalBackdrop = document.getElementById('toneModalBackdrop');
     const toneLightSlider = document.getElementById('toneLightSlider');
     const toneSatSlider = document.getElementById('toneSatSlider');
+    const toneLightValueEl = document.getElementById('toneLightValue');
+    const toneSatValueEl = document.getElementById('toneSatValue');
     let toneState = null;
+
+    // v1.5.25: 슬라이더 범위의 ~1%(양쪽 합 2%)만 0에 살짝 붙는 자석 스냅
+    function toneSnapAmount(slider) {
+      return Math.max(1, Math.round((Number(slider.max) - Number(slider.min)) * 0.01));
+    }
+
+    function formatToneValue(v) {
+      const n = Math.round(Number(v) || 0);
+      return n > 0 ? `+${n}` : String(n);
+    }
+
+    function snapToneSlider(slider) {
+      const snap = toneSnapAmount(slider);
+      if (Math.abs(Number(slider.value)) <= snap) slider.value = '0';
+      return Number(slider.value);
+    }
+
+    function syncToneValueLabels() {
+      if (toneLightSlider && toneLightValueEl) {
+        const lightText = formatToneValue(toneLightSlider.value);
+        toneLightValueEl.textContent = lightText;
+        toneLightValueEl.setAttribute('aria-label', `명도 ${lightText}, 눌러서 0으로`);
+        toneLightSlider.setAttribute('aria-valuetext', lightText);
+      }
+      if (toneSatSlider && toneSatValueEl) {
+        const satText = formatToneValue(toneSatSlider.value);
+        toneSatValueEl.textContent = satText;
+        toneSatValueEl.setAttribute('aria-label', `채도 ${satText}, 눌러서 0으로`);
+        toneSatSlider.setAttribute('aria-valuetext', satText);
+      }
+    }
 
     function renderToneBlocks() {
       if (!toneState) return;
@@ -6952,10 +7260,11 @@
 
     function updateToneFromSliders() {
       if (!toneState) return;
-      const lightDelta = Number(toneLightSlider.value) / 100;
-      const satDelta = Number(toneSatSlider.value) / 100;
+      const lightDelta = snapToneSlider(toneLightSlider) / 100;
+      const satDelta = snapToneSlider(toneSatSlider) / 100;
       const baseColors = (toneState.item.colors || ['#ebd8f2', '#fffabc']);
       toneState.adjusted = baseColors.map(h => adjustToneHex(h, lightDelta, satDelta));
+      syncToneValueLabels();
       renderToneBlocks();
     }
 
@@ -6968,6 +7277,9 @@
       document.getElementById('toneModalTitle').textContent = `${item.title || '조합'} · 톤 조절`;
       if (toneLightSlider) toneLightSlider.value = '0';
       if (toneSatSlider) toneSatSlider.value = '0';
+      const toneSnapHintEl = document.getElementById('toneSnapHint');
+      if (toneSnapHintEl && toneLightSlider) toneSnapHintEl.textContent = `0 근처(±${toneSnapAmount(toneLightSlider)})에서 자석처럼 0으로 딱 붙고, 숫자를 눌러도 바로 0으로 돌아가요`;
+      syncToneValueLabels();
       renderToneBlocks();
       toneModalBackdrop.classList.add('open');
       toneModalBackdrop.setAttribute('aria-hidden', 'false');
@@ -6981,6 +7293,25 @@
 
     if (toneLightSlider) toneLightSlider.addEventListener('input', updateToneFromSliders);
     if (toneSatSlider) toneSatSlider.addEventListener('input', updateToneFromSliders);
+    // 0 스냅 구간에 갇히지 않도록 키보드 화살표는 스냅 바깥(+3 / -3)으로 한 칸 건너뛴다.
+    [toneLightSlider, toneSatSlider].forEach(slider => {
+      if (!slider) return;
+      slider.addEventListener('keydown', e => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowUp' && e.key !== 'ArrowLeft' && e.key !== 'ArrowDown') return;
+        if (Number(slider.value) !== 0) return;
+        e.preventDefault();
+        const step = toneSnapAmount(slider) + 1;
+        slider.value = String((e.key === 'ArrowRight' || e.key === 'ArrowUp') ? step : -step);
+        updateToneFromSliders();
+      });
+    });
+    const resetToneSlider = slider => {
+      if (!slider) return;
+      slider.value = '0';
+      updateToneFromSliders();
+    };
+    if (toneLightValueEl) toneLightValueEl.addEventListener('click', () => resetToneSlider(toneLightSlider));
+    if (toneSatValueEl) toneSatValueEl.addEventListener('click', () => resetToneSlider(toneSatSlider));
     document.getElementById('closeToneModalBtn').addEventListener('click', closeToneModal);
     toneModalBackdrop.addEventListener('click', e => {
       if (e.target === toneModalBackdrop) closeToneModal();
@@ -7653,6 +7984,8 @@
     // 보관함에서 불러온 그림을 수정 중이면 그 id·createdAt 을 기억해 저장 시 덮어쓴다.
     let editingCanvasId = null;
     let editingCanvasCreatedAt = null;
+    let canvasNameDraft = ''; // v1.5.25: 캔버스 위 인라인 그림 이름
+    let canvasNameInput = null;
     let pixelGridEl = null;
     let pixelEraserBtn = null;
     let freeCanvas = null;
@@ -7665,7 +7998,7 @@
     let canvasDraft = null;
     let canvasDraftPrompt = false;
     // 팔레트 탭 카드의 '캔버스로'로 불러온 조합 색 (null이면 '내 색 전체'가 기본)
-    let canvasCombo = null; // { title, colors: [...], view: 'combo' | 'mine' }
+    let canvasCombo = null; // { id, title, colors: [...], view: 'combo' | 'mine' }
 
     function normalizeBrushType(t) {
       return BRUSH_TEXTURES.some(b => b.id === t) ? t : 'pen';
@@ -7799,6 +8132,7 @@
         brush: normalizePixelBrush(raw.brush),
         brushType: normalizeBrushType(raw.brushType),
         updatedAt: Number(raw.updatedAt) || 0,
+        name: typeof raw.name === 'string' ? raw.name : null,
         editingId: typeof raw.editingId === 'string' ? raw.editingId : '',
         editingCreatedAt: Number(raw.editingCreatedAt) || 0
       };
@@ -7848,6 +8182,7 @@
         brush: pixel.brush,
         brushType: normalizeBrushType(pixel.brushType),
         updatedAt: Date.now(),
+        name: canvasNameDraft || '',
         // 보관함의 저장한 그림을 고치던 중이면, 이어 그릴 때도 같은 그림을 덮어쓰도록 id를 기억한다.
         editingId: editingCanvasId || '',
         editingCreatedAt: editingCanvasCreatedAt || 0
@@ -7885,6 +8220,7 @@
       pixel.eraser = false;
       editingCanvasId = null;
       editingCanvasCreatedAt = null;
+      canvasNameDraft = draft.name != null ? String(draft.name) : '';
       if (draft.editingId) {
         try {
           const rawExisting = localStorage.getItem(CANVAS_PREFIX + draft.editingId);
@@ -7892,6 +8228,8 @@
           if (existing && existing.id === draft.editingId) {
             editingCanvasId = draft.editingId;
             editingCanvasCreatedAt = draft.editingCreatedAt || existing.createdAt || null;
+            // 옛 초안(이름 칸 없던 버전)은 저장된 그림 이름을 그대로 채운다.
+            if (draft.name == null) canvasNameDraft = typeof existing.name === 'string' ? existing.name : '';
           }
         } catch (_) {}
       }
@@ -8050,6 +8388,11 @@
 
     function setPixelStatus() {
       // 캔버스 안내 문구는 화면에 표시하지 않는다.
+    }
+
+    // v1.5.25: 캔버스 위 인라인 이름 칸을 현재 초안 이름과 맞춘다.
+    function syncCanvasNameInput() {
+      if (canvasNameInput && canvasNameInput.isConnected) canvasNameInput.value = canvasNameDraft || '';
     }
 
     function syncEraserButton() {
@@ -8715,12 +9058,6 @@
         const wrapEl = document.querySelector('.canvas-wrap');
         if (wrapEl && wrapEl.scrollIntoView) wrapEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
-      const renameBtn = document.createElement('button');
-      renameBtn.type = 'button';
-      renameBtn.className = 'canvas-rename-btn';
-      renameBtn.textContent = '이름';
-      renameBtn.setAttribute('aria-label', item.name ? `${item.name} 이름 수정` : '그림 이름 붙이기');
-      renameBtn.addEventListener('click', () => openCanvasRenameModal(item));
       const dlBtn = document.createElement('button');
       dlBtn.type = 'button';
       dlBtn.className = 'canvas-save-btn';
@@ -8731,7 +9068,7 @@
       delBtn.className = 'canvas-del';
       delBtn.textContent = '삭제';
       delBtn.addEventListener('click', () => openDeleteCanvasModal(item));
-      actions.append(editBtn, renameBtn, dlBtn, delBtn);
+      actions.append(editBtn, dlBtn, delBtn);
 
       card.append(previewBtn, meta, actions);
       return card;
@@ -8766,6 +9103,7 @@
       const now = Date.now();
       let id = 'g_' + now + '_' + Math.random().toString(36).slice(2, 6);
       let createdAt = now;
+      let existingItem = null;
       if (editingCanvasId) {
         let existing = null;
         try {
@@ -8776,6 +9114,7 @@
           // 불러온 그림을 수정 중이면 기존 id·createdAt 을 유지한다.
           id = editingCanvasId;
           createdAt = existing.createdAt || editingCanvasCreatedAt || now;
+          existingItem = existing;
         } else {
           editingCanvasId = null;
           editingCanvasCreatedAt = null;
@@ -8787,6 +9126,9 @@
         const name = String(meta.name || '').trim();
         if (name) extra.name = name;
       }
+      // v1.5.25: 조합에서 '캔버스로 불러오기'한 그림은 그 조합 id(comboId)와 연결해 저장한다.
+      const comboId = (canvasCombo && canvasCombo.id) || (existingItem && existingItem.comboId) || '';
+      if (comboId) extra.comboId = comboId;
       if (pixel.mode === 'free') {
         if (!pixel.strokes.length) return null;
         return {
@@ -8820,6 +9162,8 @@
       clearCanvasDraft();
       editingCanvasId = item.id;
       editingCanvasCreatedAt = item.createdAt;
+      canvasNameDraft = typeof item.name === 'string' ? item.name : '';
+      syncCanvasNameInput();
       renderCanvasGallery();
       setPixelStatus(`${canvasModeLabel(item)} 그림을 저장했어요.`);
       return true;
@@ -8830,6 +9174,23 @@
       clearCanvasDraft();
       editingCanvasId = item.id;
       editingCanvasCreatedAt = item.createdAt || Date.now();
+      // v1.5.25: 저장된 이름을 캔버스 위 이름 칸에 채우고, 연결된 조합이 있으면 그 색 칩을 되살린다.
+      canvasNameDraft = typeof item.name === 'string' ? item.name : '';
+      if (item.comboId) {
+        const combo = getAllItems().find(x => x.id === item.comboId);
+        const hexes = [];
+        if (combo) {
+          (combo.colors || []).forEach(h => {
+            const norm = normalizeHex(h);
+            if (norm && !hexes.includes(norm)) hexes.push(norm);
+          });
+        }
+        canvasCombo = combo && hexes.length
+          ? { id: combo.id, title: String(combo.title || '').trim() || '조합 색', colors: hexes, view: 'combo' }
+          : null;
+      } else {
+        canvasCombo = null;
+      }
       if (item.mode === 'free') {
         pixel.mode = 'free';
         pixel.strokes = normalizeCanvasStrokes(item.strokes);
@@ -8907,19 +9268,6 @@
       return { counts, total };
     }
 
-    function syncCanvasGrayscale() {
-      const btn = document.getElementById('canvasGrayBtn');
-      if (btn) {
-        btn.classList.toggle('active', canvasGrayscale);
-        btn.setAttribute('aria-pressed', canvasGrayscale ? 'true' : 'false');
-      }
-      const stage = document.querySelector('.canvas-wrap .pixel-stage');
-      if (stage) stage.classList.toggle('gray-preview', canvasGrayscale);
-      document.querySelectorAll('#pixelRatioBox .pixel-ratio-bar, #pixelRatioBox .pixel-legend').forEach(el => {
-        el.classList.toggle('gray-preview', canvasGrayscale);
-      });
-    }
-
     function updatePixelRatio() {
       const box = document.getElementById('pixelRatioBox');
       if (!box) return;
@@ -8938,26 +9286,8 @@
       }
 
       box.innerHTML = '';
-      const head = document.createElement('div');
-      head.className = 'pixel-ratio-head';
-      const grayBtn = document.createElement('button');
-      grayBtn.type = 'button';
-      grayBtn.className = 'btn-gray-toggle' + (canvasGrayscale ? ' active' : '');
-      grayBtn.id = 'canvasGrayBtn';
-      grayBtn.textContent = '흑백';
-      grayBtn.setAttribute('aria-pressed', canvasGrayscale ? 'true' : 'false');
-      grayBtn.title = '흑백(명도) 미리보기';
-      grayBtn.addEventListener('click', () => {
-        canvasGrayscale = !canvasGrayscale;
-        syncCanvasGrayscale();
-      });
-      head.appendChild(grayBtn);
-      box.appendChild(head);
-
-      if (total === 0) {
-        syncCanvasGrayscale();
-        return;
-      }
+      // v1.5.25: 캔버스 배색 비율의 흑백 토글(#canvasGrayBtn)은 뺐다 — 팔레트 탭 토글만 남는다.
+      if (total === 0) return;
 
       const entries = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
       const percentages = entries.map(([hex, n]) => [hex, Math.round((n / total) * 100)]);
@@ -8990,7 +9320,6 @@
         legend.appendChild(item);
       });
       box.appendChild(legend);
-      syncCanvasGrayscale();
     }
 
     function pixelIndexAt(clientX, clientY) {
@@ -9315,7 +9644,8 @@
         return;
       }
       const title = String(item.title || '').trim() || '조합 색';
-      canvasCombo = { title, colors: hexes, view: 'combo' };
+      // v1.5.25: 저장할 때 조합 id(comboId)로 연결하기 위해 id 를 함께 기억한다.
+      canvasCombo = { id: item.id, title, colors: hexes, view: 'combo' };
       if (pixel.eraser || !hexes.includes(pixel.color)) {
         pixel.color = hexes[0];
         pixel.eraser = false;
@@ -9560,7 +9890,8 @@
       pixelCustom.className = 'canvas-pixel-custom';
       const pixelCustomLabel = document.createElement('div');
       pixelCustomLabel.className = 'canvas-pixel-custom-label';
-      pixelCustomLabel.textContent = '직접 입력 (가로×세로)';
+      pixelCustomLabel.textContent = '직접 입력';
+      pixelCustomLabel.title = '가로×세로 칸 수 (6~40)';
       const pixelCustomRow = document.createElement('div');
       pixelCustomRow.className = 'canvas-pixel-custom-row';
       const makeDimInput = (cls, aria) => {
@@ -9701,6 +10032,8 @@
         // 비운 뒤 새로 그리는 그림은 새 id 로 저장된다.
         editingCanvasId = null;
         editingCanvasCreatedAt = null;
+        canvasNameDraft = '';
+        syncCanvasNameInput();
         if (pixel.mode === 'free') {
           pixel.strokes = [];
           pushFreeHistory();
@@ -9721,6 +10054,21 @@
       confirmBox.append(confirmText, confirmBtns);
       wrap.appendChild(confirmBox);
       clearBtn.addEventListener('click', () => { confirmBox.hidden = !confirmBox.hidden; });
+
+      // v1.5.25: 캔버스 바로 위 그림 이름 인라인 입력(선택). iOS 자동 확대를 막으려 16px, placeholder 는 12px.
+      const nameInput = document.createElement('input');
+      nameInput.type = 'text';
+      nameInput.id = 'canvasNameInput';
+      nameInput.className = 'canvas-name-input';
+      nameInput.maxLength = 40;
+      nameInput.autocomplete = 'off';
+      nameInput.placeholder = '그림 이름 (선택)';
+      nameInput.setAttribute('aria-label', '그림 이름 (선택)');
+      nameInput.value = canvasNameDraft || '';
+      nameInput.addEventListener('input', () => { canvasNameDraft = nameInput.value; });
+      nameInput.addEventListener('change', () => { if (hasCanvasContent()) writeCanvasDraft(); });
+      canvasNameInput = nameInput;
+      wrap.appendChild(nameInput);
 
       const stage = document.createElement('div');
       stage.className = 'pixel-stage';
@@ -9837,7 +10185,10 @@
       });
       brushBtn.addEventListener('click', () => setBrushMenuOpen(brushMenu.hidden));
       brushWrap.append(brushBtn, brushMenu);
-      brushRow.appendChild(brushWrap);
+
+      // v1.5.25: [브러시 ⌄]·[지우개]를 한 묶음으로 오른쪽에 붙인다(픽셀 모드에선 [지우개]만 남아 오른쪽).
+      const brushTools = document.createElement('div');
+      brushTools.className = 'canvas-brush-tools';
 
       const eraserBtn = document.createElement('button');
       eraserBtn.type = 'button';
@@ -9849,7 +10200,8 @@
         syncEraserButton();
         renderCanvasPicks();
       });
-      brushRow.appendChild(eraserBtn);
+      brushTools.append(brushWrap, eraserBtn);
+      brushRow.appendChild(brushTools);
       wrap.appendChild(brushRow);
 
       syncBrushTypeUi();
