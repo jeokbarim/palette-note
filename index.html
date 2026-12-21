@@ -37,6 +37,7 @@
       --text-muted: #76767D;
       --accent: #7A227A;
       --danger: #C83E4D;
+      --mono: 'JetBrains Mono', monospace;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -1414,7 +1415,7 @@
     }
 
     .color-block-hex {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--mono);
       font-size: 13px;
       font-weight: 400;
       letter-spacing: 0.02em;
@@ -1608,7 +1609,7 @@
     }
 
     .hex-pill {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--mono);
       font-size: 10.5px;
       font-weight: 400;
       padding: 2px 5px;
@@ -1648,10 +1649,17 @@
 
     .card-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 400;
+      color: #000000;
       word-break: keep-all;
       overflow-wrap: break-word;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .card-title {
+        color: var(--text);
+      }
     }
 
     .card-actions {
@@ -2301,10 +2309,20 @@
     #nicknameModalBackdrop {
       z-index: 70;
     }
-    /* 조합 색 6개 초과 안내 */
+    /* 조합 색 6개 초과 안내 — '+ 색 추가' 버튼 오른쪽 같은 줄 */
+    .color-add-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
     .color-limit-msg {
-      margin-top: 8px;
+      margin-top: 0;
+      flex: 1 1 auto;
+      min-width: 0;
       font-size: 12.5px;
+      line-height: 1.3;
       font-weight: 600;
       color: var(--danger);
     }
@@ -2762,9 +2780,10 @@
       cursor: pointer;
     }
 
+    /* v1.5.22: '복사됨 ✓' 피드백 때도 팔레트 탭 HEX 알약과 같은 고정폭 코드 서체를 유지한다. */
     .color-block-hex.copied {
-      font-family: 'ChosunIlboMyungjo', 'Pretendard', serif;
-      font-weight: 600;
+      font-family: var(--mono);
+      font-weight: 400;
     }
 
     .hex-pill {
@@ -3062,7 +3081,7 @@
       font-size: 11.5px;
     }
 
-    /* v1.5.21: 조합 카드 ⋯ 더보기 직각 팝오버 메뉴 */
+    /* v1.5.22: 조합 카드 ⋯ 더보기 직각 팝오버 메뉴 */
     .combo-menu {
       position: fixed;
       z-index: 400;
@@ -3109,7 +3128,7 @@
       color: var(--danger);
     }
 
-    /* v1.5.21: 손님 후보 색 제한(#s=) — 한글 색 이름만 표시 */
+    /* v1.5.22: 손님 후보 색 제한(#s=) — 한글 색 이름만 표시 */
     .share-block-name {
       font-family: 'ChosunIlboMyungjo', 'Pretendard', serif;
       font-size: 11.5px;
@@ -3184,7 +3203,7 @@
       cursor: pointer;
     }
 
-    /* v1.5.21: 노트 설정 안 손님 링크(계정 전용) + 만들기 모달 */
+    /* v1.5.22: 노트 설정 안 손님 링크(계정 전용) + 만들기 모달 */
     #guestLinkSection[hidden],
     #guestLinkTopDivider[hidden] {
       display: none;
@@ -3331,6 +3350,62 @@
       opacity: 0.4;
       cursor: default;
     }
+
+    /* v1.5.22: 5~6색 조합 카드 — 띠 아래 3개씩 2줄 HEX 코드 줄 */
+    .combo-hex-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 4px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .combo-hex-chip {
+      flex: 0 0 calc((100% - 8px) / 3);
+      min-width: 0;
+      height: 24px;
+      padding: 0 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 400;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .combo-hex-chip:active {
+      background: var(--border);
+    }
+
+    .combo-hex-chip.copied {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .combo-hex-chip.copied .combo-hex-dot {
+      border-color: var(--bg);
+    }
+
+    .combo-hex-dot {
+      flex: 0 0 auto;
+      width: 8px;
+      height: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      box-sizing: border-box;
+    }
+
+    .combo-hex-text {
+      display: block;
+      overflow: visible;
+    }
   </style>
 </head>
 <body>
@@ -3386,7 +3461,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.21</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.22</span>
     </footer>
   </div>
 
@@ -3460,11 +3535,11 @@
           <label>색상 조합</label>
           <div class="color-editor">
             <div class="color-rows" id="colorRows"></div>
-            <div>
+            <div class="color-add-row">
               <button type="button" class="btn-mini" id="addColorBtn">+ 색 추가</button>
+              <div class="color-limit-msg" id="colorLimitMsg" role="alert" hidden>색은 최대 6개까지 넣을 수 있어요</div>
             </div>
             <div class="saved-color-picks" id="savedColorPicks"></div>
-            <div class="color-limit-msg" id="colorLimitMsg" role="alert" hidden>색은 최대 6개까지 넣을 수 있어요</div>
           </div>
         </div>
         <div class="field">
@@ -3576,7 +3651,7 @@
       </div>
       <div class="settings-email">
         <span class="settings-email-address" id="settingsEmail">example@gmail.com</span>
-        <span class="settings-version" id="settingsVersion">v1.5.21</span>
+        <span class="settings-version" id="settingsVersion">v1.5.22</span>
       </div>
 
       <div class="settings-section">
@@ -3779,7 +3854,7 @@
   </div>
 
 
-  <!-- Guest Link Modal (a61abc@gmail.com 전용 · v1.5.21) -->
+  <!-- Guest Link Modal (a61abc@gmail.com 전용 · v1.5.22) -->
   <div class="backdrop" id="guestLinkModalBackdrop" aria-hidden="true">
     <div class="sheet guest-link-sheet" role="dialog" aria-modal="true" aria-labelledby="guestLinkModalTitle">
       <div class="sheet-head">
@@ -3801,7 +3876,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.21';
+    const APP_VERSION = 'v1.5.22';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4833,31 +4908,76 @@
             openToneModal(item);
           }
         });
-        (item.colors || ['#ebd8f2', '#fffabc']).forEach(hex => {
+        // v1.5.22: 5~6색 조합은 HEX 알약이 좁은 칸에서 잘리지 않도록 띠 아래 3개씩 2줄 코드 줄로 보여 준다.
+        const comboColors = item.colors || ['#ebd8f2', '#fffabc'];
+        const useHexWrap = comboColors.length >= 5;
+        comboColors.forEach(hex => {
           const col = document.createElement('div');
           col.className = 'swatch-col';
           col.style.background = hex;
 
-          const pill = document.createElement('span');
-          pill.className = 'hex-pill';
-          pill.textContent = hex.toLowerCase();
-          pill.title = '눌러서 복사';
-          pill.setAttribute('role', 'button');
-          pill.setAttribute('tabindex', '0');
-          pill.addEventListener('click', e => {
-            e.stopPropagation();
-            copyHexValue(hex, pill, '복사됨');
-          });
-          pill.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-              e.preventDefault();
+          if (!useHexWrap) {
+            const pill = document.createElement('span');
+            pill.className = 'hex-pill';
+            pill.textContent = hex.toLowerCase();
+            pill.title = '눌러서 복사';
+            pill.setAttribute('role', 'button');
+            pill.setAttribute('tabindex', '0');
+            pill.addEventListener('click', e => {
               e.stopPropagation();
               copyHexValue(hex, pill, '복사됨');
-            }
-          });
-          col.appendChild(pill);
+            });
+            pill.addEventListener('keydown', e => {
+              if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+                e.preventDefault();
+                e.stopPropagation();
+                copyHexValue(hex, pill, '복사됨');
+              }
+            });
+            col.appendChild(pill);
+          }
           strip.appendChild(col);
         });
+        if (useHexWrap) {
+          const hexWrap = document.createElement('div');
+          hexWrap.className = 'combo-hex-wrap';
+          hexWrap.setAttribute('aria-label', `${item.title || '조합'} 색 코드`);
+          comboColors.forEach(hex => {
+            const hexNorm = (normalizeHex(hex) || hex).toLowerCase();
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'combo-hex-chip';
+            chip.title = '눌러서 복사';
+            chip.setAttribute('aria-label', `${hexNorm} 복사`);
+            const dot = document.createElement('span');
+            dot.className = 'combo-hex-dot';
+            dot.style.background = hexNorm;
+            const code = document.createElement('span');
+            code.className = 'combo-hex-text';
+            code.textContent = hexNorm;
+            chip.append(dot, code);
+            chip.addEventListener('click', e => {
+              e.stopPropagation();
+              copyTextToClipboard(hexNorm).then(ok => {
+                if (ok) {
+                  clearTimeout(chip._copiedTimer);
+                  chip.classList.add('copied');
+                  code.textContent = '복사됨';
+                  chip._copiedTimer = setTimeout(() => {
+                    chip.classList.remove('copied');
+                    code.textContent = hexNorm;
+                  }, 1500);
+                } else if (typeof openHexCopyManual === 'function') {
+                  openHexCopyManual(hexNorm);
+                } else {
+                  showShareToast('복사가 막혔어요. 길게 눌러 선택해 주세요.');
+                }
+              });
+            });
+            hexWrap.appendChild(chip);
+          });
+          card.appendChild(hexWrap);
+        }
         card.appendChild(strip);
 
         const body = document.createElement('div');
@@ -4873,7 +4993,7 @@
         const actions = document.createElement('div');
         actions.className = 'card-actions';
 
-        // v1.5.21: 조합 카드 아이콘은 ★ · ✎(수정) · ⋯(더보기) 3개만 둔다.
+        // v1.5.22: 조합 카드 아이콘은 ★ · ✎(수정) · ⋯(더보기) 3개만 둔다.
         const starBtn = document.createElement('button');
         starBtn.type = 'button';
         starBtn.className = 'icon-btn' + (item.starred ? ' starred' : '');
@@ -4975,7 +5095,7 @@
       contentArea.appendChild(grid);
     }
 
-    // --- 조합 카드 ⋯ 더보기 메뉴 (v1.5.21) ---
+    // --- 조합 카드 ⋯ 더보기 메뉴 (v1.5.22) ---
     let comboMenuEl = null;
     let comboMenuCardId = null;
 
@@ -5263,7 +5383,7 @@
       disclaimer.className = 'share-disclaimer';
       disclaimer.id = 'shareViewDisclaimer';
       disclaimer.textContent = '※ 화면과 실제 색상은 다를 수 있습니다.';
-      // v1.5.21: 손님 화면 위쪽 이름 입력칸은 뺐다.
+      // v1.5.22: 손님 화면 위쪽 이름 입력칸은 뺐다.
       card.append(title, hint, blocks, actions, foot, disclaimer);
       view.appendChild(card);
       document.body.appendChild(view);
@@ -5706,7 +5826,7 @@
       document.body.style.overflow = 'hidden';
     }
 
-    // v1.5.21: 빈 링크 버튼은 툴바에서 빠지고 노트 설정 안 '손님 링크'(계정 전용)로 옮겼다.
+    // v1.5.22: 빈 링크 버튼은 툴바에서 빠지고 노트 설정 안 '손님 링크'(계정 전용)로 옮겼다.
 
     // Tab switching
     function activateMainTab(btn, focusTab = false) {
@@ -7119,7 +7239,7 @@
       showShareToast('휴지통을 비웠어요.');
     });
 
-    // --- 손님 링크 만들기 (a61abc@gmail.com 전용 · v1.5.21) ---
+    // --- 손님 링크 만들기 (a61abc@gmail.com 전용 · v1.5.22) ---
     const guestLinkBackdrop = document.getElementById('guestLinkModalBackdrop');
     const guestLinkGrid = document.getElementById('guestLinkGrid');
     const guestCreateLinkBtn = document.getElementById('guestCreateLinkBtn');
@@ -9650,7 +9770,7 @@
       return out;
     }
 
-    // v1.5.21: 손님 링크(#s=짧은ID) 읽기 — 비로그인 손님도 읽을 수 있는 shares/{shortId} 문서.
+    // v1.5.22: 손님 링크(#s=짧은ID) 읽기 — 비로그인 손님도 읽을 수 있는 shares/{shortId} 문서.
     window.__pnLoadShare = async shortId => {
       if (!shortId) return null;
       try {
@@ -9670,7 +9790,7 @@
       }
     };
 
-    // v1.5.21: 손님 링크 만들기 — 고른 후보 색 [{ hex, name }]을 shares/{shortId}에 저장한다.
+    // v1.5.22: 손님 링크 만들기 — 고른 후보 색 [{ hex, name }]을 shares/{shortId}에 저장한다.
     window.__pnCreateShare = async colors => {
       if (!currentUser) return null;
       const shortId = makeShareId();
