@@ -798,31 +798,46 @@
       }
     }
 
-    /* v1.5.25: 캔버스 바로 위 그림 이름 인라인 입력(선택) */
-    .canvas-name-input {
+    /* v1.5.26: 캔버스 바로 위 그림 이름 인라인 입력(선택) — 테두리 래퍼(.canvas-name-wrap) 안에서
+       실제 16px(iOS 자동 확대 방지) 입력칸을 0.84375 로 줄여 시각 13.5px(탭 이름과 같은 크기)로 보인다. */
+    .canvas-name-wrap {
       display: block;
       width: 100%;
       max-width: 430px;
       height: 38px;
       margin: 0 auto 10px;
-      padding: 0 11px;
       border: 1px solid var(--border);
       border-radius: 0;
       background: var(--surface);
+      overflow: hidden;
+    }
+
+    .canvas-name-wrap:focus-within {
+      border-color: var(--text);
+    }
+
+    .canvas-name-input {
+      display: block;
+      width: calc(100% / 0.84375);
+      height: 100%;
+      margin: 0;
+      padding: 0 13px; /* 13px × 0.84375 ≈ 11px (시각) */
+      border: none;
+      border-radius: 0;
+      background: transparent;
       color: var(--text);
       font-family: inherit;
-      font-size: 16px; /* iOS Safari 자동 확대 방지 */
+      font-size: 16px; /* iOS Safari 자동 확대 방지 — 시각 크기는 transform scale 로 13.5px */
       line-height: 1.2;
       outline: none;
+      transform: scale(0.84375);
+      transform-origin: left center;
     }
 
-    .canvas-name-input::placeholder {
-      font-size: 12px;
+    .canvas-name-input::placeholder,
+    .canvas-name-input::-webkit-input-placeholder {
+      font-size: 16px; /* 16px × 0.84375 = 시각 13.5px (전역 placeholder 11.5px 덮어쓰기) */
       color: var(--text-muted);
-    }
-
-    .canvas-name-input:focus {
-      border-color: var(--text);
     }
 
     .canvas-free {
@@ -1151,10 +1166,16 @@
       display: flex;
     }
 
+    /* v1.5.26: 그림 프레임과 [이어 그리기]를 한 묶음(.canvas-lightbox-stage)으로 두어 버튼이 프레임 오른쪽 밑에 오게 한다. */
+    .canvas-lightbox-stage {
+      display: flex;
+      flex-direction: column;
+      width: min(calc(100vw - 32px), calc(100vh - 114px));
+    }
+
     .canvas-lightbox-frame {
       position: relative;
-      width: min(calc(100vw - 32px), calc(100vh - 56px));
-      height: min(calc(100vw - 32px), calc(100vh - 56px));
+      width: 100%;
       aspect-ratio: 1 / 1;
       overflow: hidden;
       border: 1px solid #e2e2e6;
@@ -1185,13 +1206,12 @@
       cursor: pointer;
     }
 
-    /* v1.5.25: 라이트박스에서 캔버스로 이어 그리기 */
+    /* v1.5.26: 라이트박스 [이어 그리기] — 그림 프레임 오른쪽 밑, 14px 간격 */
     .canvas-lightbox-edit {
-      position: absolute;
-      top: calc(6px + env(safe-area-inset-top));
-      left: 8px;
+      align-self: flex-end;
+      margin-top: 14px;
       height: 44px;
-      padding: 0 12px;
+      padding: 0 4px;
       border: none;
       background: transparent;
       color: #4a4a50;
@@ -3229,11 +3249,11 @@
       background: transparent;
     }
 
-    .tone-snap-hint {
-      margin: 12px 0 0;
-      font-size: 11.5px;
-      line-height: 1.5;
-      color: var(--text-muted);
+    /* v1.5.26: 톤 조절 모달 — 안내 문구를 빼고 슬라이더와 버튼 사이를 얇은 선으로 정리한다. */
+    #toneModalBackdrop .sheet-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
     }
 
     #toneModalBackdrop .tone-new-btn {
@@ -3715,7 +3735,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.25</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.26</span>
     </footer>
   </div>
 
@@ -4046,7 +4066,6 @@
           </div>
         </div>
       </div>
-      <p class="tone-snap-hint" id="toneSnapHint">0 근처(±2)에서 자석처럼 0으로 딱 붙고, 숫자를 눌러도 바로 0으로 돌아가요</p>
       <div class="sheet-footer">
         <button type="button" class="btn-cancel tone-new-btn" id="toneSaveNewBtn">새 조합으로 저장</button>
         <button type="button" class="btn-save" id="toneApplyBtn">기존 조합에 적용</button>
@@ -4117,10 +4136,12 @@
 
   <!-- Canvas Lightbox -->
   <div class="canvas-lightbox" id="canvasLightbox" role="dialog" aria-modal="true" aria-label="저장한 그림 크게 보기" aria-hidden="true">
-    <button type="button" class="canvas-lightbox-edit" id="canvasLightboxEditBtn">이어 그리기</button>
     <button type="button" class="canvas-lightbox-close" id="closeCanvasLightboxBtn" aria-label="닫기">✕</button>
-    <div class="canvas-lightbox-frame">
-      <canvas id="canvasLightboxCanvas" width="1024" height="1024"></canvas>
+    <div class="canvas-lightbox-stage">
+      <div class="canvas-lightbox-frame">
+        <canvas id="canvasLightboxCanvas" width="1024" height="1024"></canvas>
+      </div>
+      <button type="button" class="canvas-lightbox-edit" id="canvasLightboxEditBtn">이어 그리기</button>
     </div>
   </div>
 
@@ -4147,7 +4168,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.25';
+    const APP_VERSION = 'v1.5.26';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -7277,8 +7298,6 @@
       document.getElementById('toneModalTitle').textContent = `${item.title || '조합'} · 톤 조절`;
       if (toneLightSlider) toneLightSlider.value = '0';
       if (toneSatSlider) toneSatSlider.value = '0';
-      const toneSnapHintEl = document.getElementById('toneSnapHint');
-      if (toneSnapHintEl && toneLightSlider) toneSnapHintEl.textContent = `0 근처(±${toneSnapAmount(toneLightSlider)})에서 자석처럼 0으로 딱 붙고, 숫자를 눌러도 바로 0으로 돌아가요`;
       syncToneValueLabels();
       renderToneBlocks();
       toneModalBackdrop.classList.add('open');
@@ -10055,7 +10074,10 @@
       wrap.appendChild(confirmBox);
       clearBtn.addEventListener('click', () => { confirmBox.hidden = !confirmBox.hidden; });
 
-      // v1.5.25: 캔버스 바로 위 그림 이름 인라인 입력(선택). iOS 자동 확대를 막으려 16px, placeholder 는 12px.
+      // v1.5.26: 캔버스 바로 위 그림 이름 인라인 입력(선택). 테두리 래퍼(.canvas-name-wrap) 안의 input 은
+      // iOS 자동 확대를 막으려 실제 16px 를 유지하고 transform scale(0.84375) 로 시각 13.5px(탭 이름 크기)로 보인다.
+      const nameWrap = document.createElement('div');
+      nameWrap.className = 'canvas-name-wrap';
       const nameInput = document.createElement('input');
       nameInput.type = 'text';
       nameInput.id = 'canvasNameInput';
@@ -10068,7 +10090,8 @@
       nameInput.addEventListener('input', () => { canvasNameDraft = nameInput.value; });
       nameInput.addEventListener('change', () => { if (hasCanvasContent()) writeCanvasDraft(); });
       canvasNameInput = nameInput;
-      wrap.appendChild(nameInput);
+      nameWrap.appendChild(nameInput);
+      wrap.appendChild(nameWrap);
 
       const stage = document.createElement('div');
       stage.className = 'pixel-stage';
