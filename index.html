@@ -8,6 +8,13 @@
   <meta name="apple-mobile-web-app-title" content="팔레트 노트" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="description" content="색과 조합을 모아 두는 린의 팔레트 노트" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="린의 팔레트 노트" />
+  <meta property="og:description" content="색의 조각을 모아 두는 노트" />
+  <meta property="og:url" content="https://palette-note.vercel.app/" />
+  <meta property="og:image" content="https://palette-note.vercel.app/apple-touch-icon.png" />
+  <meta property="og:image:width" content="180" />
+  <meta property="og:image:height" content="180" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -181,27 +188,6 @@
       .btn-add {
         color: #B8B8C0;
       }
-    }
-
-    /* 팔레트 탭의 손님용 빈 링크(#p=new) 복사 버튼 */
-    .btn-blank-link {
-      flex-shrink: 0;
-      height: 38px;
-      padding: 0 7px;
-      border: 1px solid var(--border);
-      border-radius: 0;
-      background: var(--surface);
-      color: var(--text-muted);
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 600;
-      line-height: 1;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .btn-blank-link:active {
-      background: var(--surface-soft);
     }
 
     /* Minimal Tabs */
@@ -2463,30 +2449,6 @@
       border: 2px solid var(--text);
     }
 
-    /* 공유 화면 위쪽 이름 입력칸 */
-    .share-name-input {
-      width: 100%;
-      height: 40px;
-      padding: 0 12px;
-      border: 1px solid var(--border);
-      border-radius: 0;
-      background: var(--surface);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 13px;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-
-    .share-name-input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .share-name-input:focus {
-      outline: none;
-      border-color: var(--text);
-    }
-
     /* 아직 색을 고르지 않은 빈 칸: 투명 바탕 + 점선 테두리 */
     .share-block-swatch.is-empty {
       background: transparent;
@@ -2786,16 +2748,11 @@
       cursor: pointer;
     }
 
-    /* 좁은 화면(≤400px): 툴바 간격과 '빈 링크' 버튼을 살짝 좁혀 검색 문구가 잘리지 않게 한다.
+    /* 좁은 화면(≤400px): 툴바 간격을 살짝 좁혀 검색 문구가 잘리지 않게 한다.
        (앞쪽 미디어 규칙은 뒤 기본 규칙에 덮이므로 스타일 맨 끝에 둔다.) */
     @media (max-width: 400px) {
       .search-row {
         gap: 6px;
-      }
-
-      .btn-blank-link {
-        padding: 0 5px;
-        font-size: 11px;
       }
     }
 
@@ -2990,12 +2947,6 @@
       display: none;
     }
 
-    .trash-hint {
-      margin: 0 0 10px;
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-
     .trash-list {
       display: flex;
       flex-direction: column;
@@ -3110,6 +3061,276 @@
     textarea::-webkit-input-placeholder {
       font-size: 11.5px;
     }
+
+    /* v1.5.21: 조합 카드 ⋯ 더보기 직각 팝오버 메뉴 */
+    .combo-menu {
+      position: fixed;
+      z-index: 400;
+      min-width: 148px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.14);
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+
+    .combo-menu[hidden] {
+      display: none;
+    }
+
+    .combo-menu-item {
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-bottom: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .combo-menu-item:last-child {
+      border-bottom: none;
+    }
+
+    .combo-menu-item:active {
+      background: var(--surface-soft);
+    }
+
+    .combo-menu-item.danger {
+      color: var(--danger);
+    }
+
+    /* v1.5.21: 손님 후보 색 제한(#s=) — 한글 색 이름만 표시 */
+    .share-block-name {
+      font-family: 'ChosunIlboMyungjo', 'Pretendard', serif;
+      font-size: 11.5px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: center;
+    }
+
+    .candidate-picker-sheet {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .candidate-picker-hint {
+      margin: -6px 0 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .candidate-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .candidate-picker-card {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 7px;
+      padding: 9px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .candidate-picker-card.selected {
+      border: 2px solid var(--text);
+      padding: 8px;
+    }
+
+    .candidate-picker-swatch {
+      display: block;
+      width: 100%;
+      height: 52px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .candidate-picker-name {
+      font-size: 12.5px;
+      line-height: 1.3;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+
+    .candidate-picker-apply {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 0;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* v1.5.21: 노트 설정 안 손님 링크(계정 전용) + 만들기 모달 */
+    #guestLinkSection[hidden],
+    #guestLinkTopDivider[hidden] {
+      display: none;
+    }
+
+    .guest-link-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .guest-link-row:active {
+      background: var(--surface-soft);
+    }
+
+    .guest-link-row svg {
+      width: 12px;
+      height: 12px;
+      flex: 0 0 auto;
+      color: var(--text-muted);
+    }
+
+    .settings-version {
+      flex: 0 0 auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    #guestLinkModalBackdrop {
+      z-index: 80;
+    }
+
+    .guest-link-hint {
+      margin: -6px 0 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .guest-link-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 56vh;
+      overflow-y: auto;
+      padding: 1px;
+    }
+
+    .guest-link-empty {
+      grid-column: 1 / -1;
+      margin: 10px 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .guest-link-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 5px;
+      padding: 7px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .guest-link-card.selected {
+      border: 2px solid var(--text);
+      padding: 6px;
+    }
+
+    .guest-link-swatch {
+      display: block;
+      width: 100%;
+      height: 46px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .guest-link-card.selected .guest-link-swatch {
+      box-shadow: inset 0 0 0 1px var(--surface);
+    }
+
+    .guest-link-check {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: var(--text);
+      color: var(--bg);
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .guest-link-card.selected .guest-link-check {
+      display: inline-flex;
+    }
+
+    .guest-link-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .guest-link-hex {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .guest-link-footer .btn-cancel {
+      flex: 1;
+    }
+
+    .guest-link-footer .btn-save {
+      flex: 1.8;
+    }
+
+    .guest-link-footer .btn-save:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
   </style>
 </head>
 <body>
@@ -3148,7 +3369,6 @@
           <circle cx="17.7" cy="10.1" r="0.55" fill="currentColor" stroke="none" />
         </svg>
       </label>
-      <button class="btn-blank-link" id="blankLinkBtn" type="button" title="손님용 빈 팔레트 링크 복사" style="display:none;">빈 링크</button>
       <button class="btn-add" id="openAddBtn" aria-label="새 색 추가">+</button>
     </div>
 
@@ -3166,7 +3386,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.20</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.21</span>
     </footer>
   </div>
 
@@ -3356,6 +3576,7 @@
       </div>
       <div class="settings-email">
         <span class="settings-email-address" id="settingsEmail">example@gmail.com</span>
+        <span class="settings-version" id="settingsVersion">v1.5.21</span>
       </div>
 
       <div class="settings-section">
@@ -3391,6 +3612,15 @@
         <div class="backup-status" id="backupStatus"></div>
       </div>
 
+      <hr class="settings-divider" id="guestLinkTopDivider" hidden />
+
+      <div class="settings-section" id="guestLinkSection" hidden>
+        <button type="button" class="guest-link-row" id="guestLinkRowBtn">
+          <span>손님 링크</span>
+          <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5 7.5 6 4 9.5" /></svg>
+        </button>
+      </div>
+
       <hr class="settings-divider" />
 
       <div class="settings-section">
@@ -3399,7 +3629,6 @@
           <svg class="acc-arrow" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.5 7.5 6 4 9.5" /></svg>
         </button>
         <div class="trash-panel" id="trashPanel" hidden>
-          <p class="trash-hint">지운 색·조합·그림을 여기서 복구하거나 비울 수 있어요.</p>
           <div class="trash-list" id="trashList"></div>
           <div class="trash-actions">
             <button type="button" class="btn-ghost" id="emptyTrashBtn">비우기</button>
@@ -3549,11 +3778,28 @@
     </div>
   </div>
 
+
+  <!-- Guest Link Modal (a61abc@gmail.com 전용 · v1.5.21) -->
+  <div class="backdrop" id="guestLinkModalBackdrop" aria-hidden="true">
+    <div class="sheet guest-link-sheet" role="dialog" aria-modal="true" aria-labelledby="guestLinkModalTitle">
+      <div class="sheet-head">
+        <h2 id="guestLinkModalTitle">손님 링크 만들기</h2>
+        <button type="button" class="icon-btn" id="closeGuestLinkBtn" aria-label="닫기">✕</button>
+      </div>
+      <p class="guest-link-hint">손님에게 보여 줄 후보 색을 고르세요</p>
+      <div class="guest-link-grid" id="guestLinkGrid"></div>
+      <div class="sheet-footer guest-link-footer">
+        <button type="button" class="btn-cancel" id="guestFreeLinkBtn">자유롭게</button>
+        <button type="button" class="btn-save" id="guestCreateLinkBtn" disabled>색 링크 복사</button>
+      </div>
+    </div>
+  </div>
+
   <div class="storage-alert" id="storageAlert" role="alert" hidden>저장 공간이 가득 찼어요. 오래된 사진이나 그림을 정리해 주세요.</div>
 
   <script>
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.20';
+    const APP_VERSION = 'v1.5.21';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4031,6 +4277,7 @@
     const SVG_TRASH = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>`;
     const SVG_SHARE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m8 7 4-4 4 4"/><path d="M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg>`;
     const SVG_IMAGE_SAVE = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>`;
+    const SVG_MORE = `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>`;
     const SVG_UNDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
     const SVG_REDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>`;
 
@@ -4246,9 +4493,6 @@
       // 사진(카메라) 버튼은 코드 탭에서만 보인다.
       const photoBtnEl = document.getElementById('openPhotoBtn');
       if (photoBtnEl) photoBtnEl.style.display = activeTab === 'colors' ? '' : 'none';
-      // 손님용 빈 팔레트 링크 복사 버튼은 팔레트 탭에서만 보인다.
-      const blankLinkBtnEl = document.getElementById('blankLinkBtn');
-      if (blankLinkBtnEl) blankLinkBtnEl.style.display = activeTab === 'combos' ? '' : 'none';
     }
 
     function contrastTextColor(hex) {
@@ -4627,18 +4871,13 @@
         const actions = document.createElement('div');
         actions.className = 'card-actions';
 
-        const canvasBtn = document.createElement('button');
-        canvasBtn.type = 'button';
-        canvasBtn.className = 'card-canvas-btn';
-        canvasBtn.textContent = '캔버스로';
-        canvasBtn.title = '이 조합의 색을 캔버스 칩 줄로 불러오기';
-        canvasBtn.setAttribute('aria-label', `${item.title || '조합'} 색을 캔버스로 불러오기`);
-        canvasBtn.addEventListener('click', () => loadComboToCanvas(item));
-
+        // v1.5.21: 조합 카드 아이콘은 ★ · ✎(수정) · ⋯(더보기) 3개만 둔다.
         const starBtn = document.createElement('button');
+        starBtn.type = 'button';
         starBtn.className = 'icon-btn' + (item.starred ? ' starred' : '');
         starBtn.innerHTML = item.starred ? SVG_STAR_FULL : SVG_STAR_EMPTY;
         starBtn.title = '즐겨찾기';
+        starBtn.setAttribute('aria-label', `${item.title || '조합'} 즐겨찾기`);
         starBtn.addEventListener('click', () => {
           item.starred = !item.starred;
           saveItem(item);
@@ -4646,39 +4885,28 @@
         });
 
         const editBtn = document.createElement('button');
+        editBtn.type = 'button';
         editBtn.className = 'icon-btn';
         editBtn.innerHTML = SVG_EDIT;
         editBtn.title = '수정';
+        editBtn.setAttribute('aria-label', `${item.title || '조합'} 수정`);
         editBtn.addEventListener('click', () => openModal(item));
 
-        const delBtn = document.createElement('button');
-        delBtn.className = 'icon-btn';
-        delBtn.innerHTML = SVG_TRASH;
-        delBtn.title = '삭제';
-        delBtn.addEventListener('click', () => {
-          pendingDeleteId = (pendingDeleteId === item.id) ? null : item.id;
-          render();
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'icon-btn combo-more-btn';
+        moreBtn.dataset.id = item.id;
+        moreBtn.innerHTML = SVG_MORE;
+        moreBtn.title = '더보기';
+        moreBtn.setAttribute('aria-label', `${item.title || '조합'} 더보기`);
+        moreBtn.setAttribute('aria-haspopup', 'menu');
+        moreBtn.setAttribute('aria-expanded', 'false');
+        moreBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          openComboMenu(moreBtn, item);
         });
 
-        const shareBtn = document.createElement('button');
-        shareBtn.type = 'button';
-        shareBtn.className = 'icon-btn';
-        shareBtn.innerHTML = SVG_SHARE;
-        shareBtn.title = '공유';
-        shareBtn.setAttribute('aria-label', '공유 링크 복사');
-        shareBtn.addEventListener('click', () => {
-          copyShareUrl(buildShareUrl(item));
-        });
-
-        const imgBtn = document.createElement('button');
-        imgBtn.type = 'button';
-        imgBtn.className = 'icon-btn';
-        imgBtn.innerHTML = SVG_IMAGE_SAVE;
-        imgBtn.title = '이미지 저장 (엽서 PNG)';
-        imgBtn.setAttribute('aria-label', `${item.title || '조합'} 엽서 이미지로 저장`);
-        imgBtn.addEventListener('click', () => exportComboPostcard(item));
-
-        actions.append(canvasBtn, starBtn, shareBtn, imgBtn, editBtn, delBtn);
+        actions.append(starBtn, editBtn, moreBtn);
         top.append(titleWrap, actions);
         body.appendChild(top);
 
@@ -4745,13 +4973,101 @@
       contentArea.appendChild(grid);
     }
 
-    // --- 팔레트 공유 링크(#p=...) 손님 화면: 색 수정·추가·삭제 + 빈 팔레트 링크(#p=new) ---
+    // --- 조합 카드 ⋯ 더보기 메뉴 (v1.5.21) ---
+    let comboMenuEl = null;
+    let comboMenuCardId = null;
+
+    function ensureComboMenu() {
+      if (comboMenuEl && comboMenuEl.isConnected) return comboMenuEl;
+      const menu = document.createElement('div');
+      menu.className = 'combo-menu';
+      menu.id = 'comboMenu';
+      menu.setAttribute('role', 'menu');
+      menu.hidden = true;
+      document.body.appendChild(menu);
+      comboMenuEl = menu;
+      return menu;
+    }
+
+    function closeComboMenu() {
+      if (comboMenuEl) {
+        comboMenuEl.hidden = true;
+        comboMenuEl.innerHTML = '';
+      }
+      if (comboMenuCardId) {
+        const btn = document.querySelector(`.combo-more-btn[data-id="${comboMenuCardId}"]`);
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      }
+      comboMenuCardId = null;
+    }
+
+    function openComboMenu(btn, item) {
+      const menu = ensureComboMenu();
+      if (comboMenuCardId === item.id && !menu.hidden) {
+        closeComboMenu();
+        return;
+      }
+      closeComboMenu();
+      comboMenuCardId = item.id;
+      btn.setAttribute('aria-expanded', 'true');
+      const entries = [
+        { key: 'canvas', label: '캔버스로 불러오기', run: () => loadComboToCanvas(item) },
+        { key: 'share', label: '공유 링크 복사', run: () => copyShareUrl(buildShareUrl(item)) },
+        { key: 'image', label: '이미지 저장', run: () => exportComboPostcard(item) },
+        { key: 'delete', label: '삭제', danger: true, run: () => { pendingDeleteId = (pendingDeleteId === item.id) ? null : item.id; closeComboMenu(); render(); } }
+      ];
+      menu.innerHTML = '';
+      entries.forEach(entry => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'combo-menu-item' + (entry.danger ? ' danger' : '');
+        b.setAttribute('role', 'menuitem');
+        b.dataset.action = entry.key;
+        b.textContent = entry.label;
+        b.addEventListener('click', e => {
+          e.stopPropagation();
+          if (entry.key !== 'delete') closeComboMenu();
+          entry.run();
+        });
+        menu.appendChild(b);
+      });
+      menu.hidden = false;
+      const rect = btn.getBoundingClientRect();
+      const menuRect = menu.getBoundingClientRect();
+      const vw = window.innerWidth || document.documentElement.clientWidth;
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      let left = rect.right - menuRect.width;
+      if (left < 8) left = 8;
+      if (left + menuRect.width > vw - 8) left = Math.max(8, vw - 8 - menuRect.width);
+      let top = rect.bottom + 4;
+      if (top + menuRect.height > vh - 8) top = Math.max(8, rect.top - menuRect.height - 4);
+      menu.style.left = left + 'px';
+      menu.style.top = top + 'px';
+    }
+
+    document.addEventListener('click', e => {
+      if (!comboMenuEl || comboMenuEl.hidden) return;
+      if (e.target.closest('#comboMenu')) return;
+      if (e.target.closest('.combo-more-btn')) return;
+      closeComboMenu();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeComboMenu();
+    });
+    window.addEventListener('resize', closeComboMenu);
+    window.addEventListener('scroll', closeComboMenu, true);
+
+    // --- 팔레트 공유 링크(#p=...) 손님 화면: 색 수정·추가·삭제 + 빈 팔레트 링크(#p=new) + 후보 제한(#s=) ---
     const SHARE_MAX_COLORS = 4;
+    const GUEST_SHARE_ORIGIN = 'https://palette-note.vercel.app/';
+    const GUEST_SHARE_EMAIL = 'a61abc@gmail.com';
     let shareToastTimer = null;
     let shareToastEl = null;
-    let shareState = null; // { blank, copyTitle, initial: [{hex, placeholder}], colors: [...], selected }
+    let shareState = null; // { blank, copyTitle, initial: [{hex, placeholder, name}], colors: [...], selected, shortId, candidates, candidateMode }
     let sharePickerIdx = -1;
     let sharePickerEls = null;
+    let candidatePickerEls = null;
+    let shareHashSeq = 0;
 
     function buildShareUrl(item) {
       const codes = (item.colors || [])
@@ -4871,22 +5187,26 @@
       if (!raw) return null;
       let pVal = '';
       let tVal = '';
+      let sVal = '';
       raw.split('&').forEach(part => {
         const eq = part.indexOf('=');
         if (eq <= 0) return;
         const k = part.slice(0, eq);
         const v = part.slice(eq + 1);
         if (k === 'p') pVal = v;
-        else if (k === 't') {
+        else if (k === 's') {
+          try { sVal = decodeURIComponent(v.replace(/\+/g, ' ')).trim(); } catch (_) { sVal = v.trim(); }
+        } else if (k === 't') {
           try { tVal = decodeURIComponent(v.replace(/\+/g, ' ')); } catch (_) { tVal = v; }
         }
       });
-      if (!pVal) return null;
-      // 빈 팔레트 링크: 빈 칸 2개 + [+]로 시작한다. (&t=이름이 붙어 있으면 함께 읽는다)
-      if (pVal === 'new') return { blank: true, colors: ['#ffffff', '#ffffff'], title: tVal.trim() };
+      const shortId = /^[A-Za-z0-9]{4,16}$/.test(sVal) ? sVal : '';
+      if (!pVal && !shortId) return null;
+      // 빈 팔레트 링크: 빈 칸 2개 + [+]로 시작한다. (&t=이름, &s=후보 색 짧은 아이디가 붙을 수 있다)
+      if (!pVal || pVal === 'new') return { blank: true, colors: ['#ffffff', '#ffffff'], title: tVal.trim(), shortId };
       const colors = pVal.split('-').map(s => normalizeHex(s)).filter(Boolean);
       if (!colors.length) return null;
-      return { blank: false, colors, title: tVal.trim() };
+      return { blank: false, colors, title: tVal.trim(), shortId };
     }
 
     function ensureShareView() {
@@ -4937,27 +5257,12 @@
       openLink.textContent = '팔레트 노트 열기';
       openLink.addEventListener('click', closeShareView);
       foot.append(footNote, openLink);
-      const nameInput = document.createElement('input');
-      nameInput.type = 'text';
-      nameInput.id = 'shareNameInput';
-      nameInput.className = 'share-name-input';
-      nameInput.maxLength = 40;
-      nameInput.autocomplete = 'off';
-      nameInput.placeholder = '이름을 적어 주세요';
-      nameInput.setAttribute('aria-label', '이름을 적어 주세요');
-      nameInput.addEventListener('input', () => {
-        if (!shareState) return;
-        shareState.copyTitle = nameInput.value;
-        if (!shareState.blank) {
-          const titleEl = view.querySelector('#shareViewTitle');
-          if (titleEl) titleEl.textContent = nameInput.value.trim() || '공유된 팔레트';
-        }
-      });
       const disclaimer = document.createElement('p');
       disclaimer.className = 'share-disclaimer';
       disclaimer.id = 'shareViewDisclaimer';
       disclaimer.textContent = '※ 화면과 실제 색상은 다를 수 있습니다.';
-      card.append(title, hint, nameInput, blocks, actions, foot, disclaimer);
+      // v1.5.21: 손님 화면 위쪽 이름 입력칸은 뺐다.
+      card.append(title, hint, blocks, actions, foot, disclaimer);
       view.appendChild(card);
       document.body.appendChild(view);
       return view;
@@ -4970,15 +5275,22 @@
       const titleEl = view.querySelector('#shareViewTitle');
       const hintEl = view.querySelector('#shareViewHint');
       const blocks = view.querySelector('#shareViewBlocks');
-      titleEl.textContent = st.blank ? '원하는 색 고르기' : (String(st.copyTitle || '').trim() || '공유된 팔레트');
-      hintEl.textContent = st.blank
-        ? '빈 칸을 눌러 색을 고르고, +로 최대 4개까지 추가해요'
-        : '색을 누르면 수정하고, +로 최대 4개까지 추가해요';
+      if (st.candidateMode) {
+        titleEl.textContent = '린의 팔레트 노트';
+        hintEl.textContent = '칸을 눌러 준비된 색 중에서 골라 주세요';
+      } else {
+        titleEl.textContent = st.blank ? '원하는 색 고르기' : (String(st.copyTitle || '').trim() || '공유된 팔레트');
+        hintEl.textContent = st.blank
+          ? '빈 칸을 눌러 색을 고르고, +로 최대 4개까지 추가해요'
+          : '색을 누르면 수정하고, +로 최대 4개까지 추가해요';
+      }
       blocks.innerHTML = '';
 
       st.colors.forEach((entry, idx) => {
         const hex = normalizeHex(entry.hex) || '#ffffff';
         const isEmpty = Boolean(entry.placeholder);
+        // #s= 후보 제한 모드에서는 #HEX 대신 한글 색 이름만 보여 준다(이름이 없으면 #HEX).
+        const displayText = st.candidateMode ? (String(entry.name || '').trim() || hex) : hex;
         const block = document.createElement('div');
         block.className = 'share-block' + (st.selected === idx ? ' selected' : '') + (isEmpty ? ' is-empty' : '');
         const wrap = document.createElement('div');
@@ -4988,14 +5300,14 @@
         swatch.className = 'share-block-swatch' + (isEmpty ? ' is-empty' : '');
         if (isEmpty) {
           swatch.style.background = 'transparent';
-          swatch.setAttribute('aria-label', '빈 색 칸 고르기');
+          swatch.setAttribute('aria-label', st.candidateMode ? '빈 색 칸 후보 색 고르기' : '빈 색 칸 고르기');
           const hint = document.createElement('span');
           hint.className = 'share-swatch-hint';
           hint.textContent = '색 선택';
           swatch.appendChild(hint);
         } else {
           swatch.style.background = hex;
-          swatch.setAttribute('aria-label', `${hex} 색 고르기`);
+          swatch.setAttribute('aria-label', st.candidateMode ? `${displayText} 색 고르기` : `${hex} 색 고르기`);
         }
         swatch.addEventListener('click', () => openSharePicker(idx));
         wrap.appendChild(swatch);
@@ -5004,7 +5316,7 @@
           del.type = 'button';
           del.className = 'share-block-del';
           del.textContent = '×';
-          del.setAttribute('aria-label', isEmpty ? '빈 색 칸 삭제' : `${hex} 색 삭제`);
+          del.setAttribute('aria-label', isEmpty ? '빈 색 칸 삭제' : `${st.candidateMode ? displayText : hex} 색 삭제`);
           del.addEventListener('click', e => {
             e.stopPropagation();
             removeShareColor(idx);
@@ -5012,9 +5324,9 @@
           wrap.appendChild(del);
         }
         const code = document.createElement('span');
-        code.className = 'share-block-hex';
+        code.className = 'share-block-hex' + (st.candidateMode ? ' share-block-name' : '');
         // 아직 고르지 않은 빈 칸 아래에는 아무 글씨도 넣지 않는다.
-        code.textContent = isEmpty ? '' : hex;
+        code.textContent = isEmpty ? '' : displayText;
         block.append(wrap, code);
         blocks.appendChild(block);
       });
@@ -5056,19 +5368,35 @@
       shareState.colors = shareState.initial.map(c => ({ ...c }));
       shareState.selected = -1;
       shareState.copyTitle = shareState.initialTitle || '';
-      const nameInput = document.getElementById('shareNameInput');
-      if (nameInput) nameInput.value = shareState.copyTitle;
       renderShareView();
     }
 
     function copyEditedShareLink() {
       if (!shareState) return;
-      const codes = shareState.colors
+      const st = shareState;
+      // #s= 후보 제한 모드: 비로그인 손님도 열 수 있게 영문/숫자만 담은 #p=HEX-HEX&s=짧은ID 로 복사한다.
+      if (st.candidateMode) {
+        const codes = st.colors
+          .filter(c => !c.placeholder)
+          .map(c => normalizeHex(c.hex))
+          .filter(Boolean)
+          .map(hex => hex.slice(1));
+        if (!codes.length) {
+          showShareToast('색을 하나 이상 골라 주세요.');
+          return;
+        }
+        let url = location.href.split('#')[0] + '#p=' + codes.join('-');
+        if (st.shortId) url += '&s=' + encodeURIComponent(st.shortId);
+        copyShareUrl(url);
+        return;
+      }
+      const codes = st.colors
         .map(c => normalizeHex(c.hex) || '#ffffff')
         .map(hex => hex.slice(1));
       let url = location.href.split('#')[0] + '#p=' + codes.join('-');
-      const title = String(shareState.copyTitle || '').trim();
+      const title = String(st.copyTitle || '').trim();
       if (title) url += '&t=' + encodeURIComponent(title);
+      if (st.shortId) url += '&s=' + encodeURIComponent(st.shortId);
       copyShareUrl(url);
     }
 
@@ -5166,6 +5494,10 @@
       sharePickerIdx = idx;
       shareState.selected = idx;
       renderShareView();
+      if (shareState.candidateMode) {
+        openCandidatePicker(normalizeHex(entry.hex) || '#ffffff');
+        return;
+      }
       const els = ensureSharePicker();
       els.syncColor(normalizeHex(entry.hex) || '#ffffff');
       els.backdrop.hidden = false;
@@ -5189,8 +5521,111 @@
       renderShareView();
     }
 
+    // #s= 후보 제한 모드: 무한 컬러피커 대신 준비된 후보 색 스와치 격자만 띄운다.
+    function ensureCandidatePicker() {
+      if (candidatePickerEls && candidatePickerEls.backdrop.isConnected) return candidatePickerEls;
+      const backdrop = document.createElement('div');
+      backdrop.id = 'candidatePickerBackdrop';
+      backdrop.className = 'share-picker-backdrop candidate-picker-backdrop';
+      backdrop.hidden = true;
+      const sheet = document.createElement('div');
+      sheet.className = 'sheet candidate-picker-sheet';
+      sheet.setAttribute('role', 'dialog');
+      sheet.setAttribute('aria-modal', 'true');
+      sheet.setAttribute('aria-labelledby', 'candidatePickerTitle');
+      const head = document.createElement('div');
+      head.className = 'sheet-head';
+      const title = document.createElement('h2');
+      title.id = 'candidatePickerTitle';
+      title.textContent = '색 고르기';
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'icon-btn';
+      closeBtn.setAttribute('aria-label', '닫기');
+      closeBtn.textContent = '✕';
+      closeBtn.addEventListener('click', closeCandidatePicker);
+      head.append(title, closeBtn);
+      const hint = document.createElement('p');
+      hint.className = 'candidate-picker-hint';
+      hint.textContent = '준비된 색 중에서 골라 주세요';
+      const grid = document.createElement('div');
+      grid.className = 'candidate-picker-grid';
+      grid.id = 'candidatePickerGrid';
+      const applyBtn = document.createElement('button');
+      applyBtn.type = 'button';
+      applyBtn.className = 'btn-save candidate-picker-apply';
+      applyBtn.id = 'candidatePickerApplyBtn';
+      applyBtn.textContent = '적용';
+      applyBtn.addEventListener('click', applyCandidatePicker);
+      sheet.append(head, hint, grid, applyBtn);
+      backdrop.appendChild(sheet);
+      backdrop.addEventListener('click', e => { if (e.target === backdrop) closeCandidatePicker(); });
+      document.body.appendChild(backdrop);
+      candidatePickerEls = { backdrop, grid, applyBtn, pendingHex: '' };
+      return candidatePickerEls;
+    }
+
+    function openCandidatePicker(currentHex) {
+      if (!shareState || !shareState.candidateMode) return;
+      const els = ensureCandidatePicker();
+      els.pendingHex = normalizeHex(currentHex) || '';
+      els.grid.innerHTML = '';
+      (shareState.candidates || []).forEach(cand => {
+        const hex = normalizeHex(cand.hex) || '#ffffff';
+        const name = String(cand.name || '').trim();
+        const label = name || hex; // 한글 색 이름만 표시(비어 있으면 #HEX), #HEX 코드는 숨김
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'candidate-picker-card' + (hex === els.pendingHex ? ' selected' : '');
+        card.dataset.hex = hex;
+        card.setAttribute('aria-label', `${label} 고르기`);
+        card.setAttribute('aria-pressed', hex === els.pendingHex ? 'true' : 'false');
+        const sw = document.createElement('span');
+        sw.className = 'candidate-picker-swatch';
+        sw.style.background = hex;
+        const nm = document.createElement('span');
+        nm.className = 'candidate-picker-name';
+        nm.textContent = label;
+        card.append(sw, nm);
+        card.addEventListener('click', () => {
+          els.pendingHex = hex;
+          els.grid.querySelectorAll('.candidate-picker-card').forEach(el => {
+            const on = el === card;
+            el.classList.toggle('selected', on);
+            el.setAttribute('aria-pressed', on ? 'true' : 'false');
+          });
+        });
+        els.grid.appendChild(card);
+      });
+      els.backdrop.hidden = false;
+    }
+
+    function closeCandidatePicker() {
+      if (candidatePickerEls) candidatePickerEls.backdrop.hidden = true;
+    }
+
+    function applyCandidatePicker() {
+      if (!shareState || sharePickerIdx < 0 || !candidatePickerEls) return;
+      const hex = normalizeHex(candidatePickerEls.pendingHex);
+      if (!hex) {
+        showShareToast('색을 골라 주세요.');
+        return;
+      }
+      const cand = (shareState.candidates || []).find(c => normalizeHex(c.hex) === hex);
+      const entry = shareState.colors[sharePickerIdx];
+      if (entry) {
+        entry.hex = hex;
+        entry.placeholder = false;
+        entry.name = cand ? String(cand.name || '').trim() : '';
+      }
+      closeCandidatePicker();
+      renderShareView();
+    }
+
     function closeShareView() {
       closeSharePicker();
+      closeCandidatePicker();
+      sharePickerIdx = -1;
       const view = document.getElementById('shareView');
       if (view) view.hidden = true;
       shareState = null;
@@ -5205,38 +5640,70 @@
       window.scrollTo(0, 0);
     }
 
-    function handleShareHash() {
+    async function handleShareHash() {
       const data = parseShareHash();
       const view = document.getElementById('shareView');
       if (!data) {
         if (view) view.hidden = true;
         shareState = null;
         closeSharePicker();
+        closeCandidatePicker();
         document.body.style.overflow = '';
         return;
       }
+      const seq = ++shareHashSeq;
+      const shortId = data.shortId || '';
+      let candidates = null;
+      // 웹앱은 module 스크립트가 Firebase를 불러온 뒤 __pnLoadShare를 붙인다. 잠깐 기다렸다가 없으면 폴백한다.
+      if (shortId && typeof window.__pnLoadShare !== 'function' && document.querySelector('script[type="module"]')) {
+        const waitStart = Date.now();
+        while (typeof window.__pnLoadShare !== 'function' && Date.now() - waitStart < 3000) {
+          await new Promise(resolve => setTimeout(resolve, 40));
+          if (seq !== shareHashSeq) return;
+        }
+      }
+      if (shortId && typeof window.__pnLoadShare === 'function') {
+        try {
+          const loaded = await window.__pnLoadShare(shortId);
+          if (seq !== shareHashSeq) return;
+          if (loaded && Array.isArray(loaded.colors) && loaded.colors.length) {
+            const list = loaded.colors
+              .map(c => ({ hex: normalizeHex(c && c.hex) || '', name: String((c && c.name) || '').trim() }))
+              .filter(c => c.hex);
+            if (list.length) candidates = list;
+          }
+        } catch (err) {
+          console.warn('share load failed:', err);
+        }
+        if (seq !== shareHashSeq) return;
+      }
+      const candidateMode = Boolean(candidates && candidates.length);
+      const nameOf = hex => {
+        if (!candidateMode) return '';
+        const norm = normalizeHex(hex);
+        const hit = candidates.find(c => c.hex === norm);
+        return hit ? hit.name : '';
+      };
       const initial = data.blank
         ? [{ hex: '#ffffff', placeholder: true }, { hex: '#ffffff', placeholder: true }]
-        : data.colors.map(hex => ({ hex, placeholder: false }));
+        : data.colors.map(hex => ({ hex, placeholder: false, name: nameOf(hex) }));
       shareState = {
         blank: Boolean(data.blank),
         initialTitle: data.title || '',
         copyTitle: data.title || '',
         initial,
         colors: initial.map(c => ({ ...c })),
-        selected: -1
+        selected: -1,
+        shortId,
+        candidates,
+        candidateMode
       };
       const v = renderShareView();
-      const nameInput = v.querySelector('#shareNameInput');
-      if (nameInput) nameInput.value = shareState.copyTitle;
       v.hidden = false;
       document.body.style.overflow = 'hidden';
     }
 
-    const blankLinkBtnEl = document.getElementById('blankLinkBtn');
-    if (blankLinkBtnEl) {
-      blankLinkBtnEl.addEventListener('click', () => copyShareUrl(buildBlankShareUrl()));
-    }
+    // v1.5.21: 빈 링크 버튼은 툴바에서 빠지고 노트 설정 안 '손님 링크'(계정 전용)로 옮겼다.
 
     // Tab switching
     function activateMainTab(btn, focusTab = false) {
@@ -6446,6 +6913,8 @@
     const settingsBackdrop = document.getElementById('settingsModalBackdrop');
     const appVersionEl = document.getElementById('appVersion');
     if (appVersionEl) appVersionEl.textContent = APP_VERSION;
+    const settingsVersionEl = document.getElementById('settingsVersion');
+    if (settingsVersionEl) settingsVersionEl.textContent = APP_VERSION;
     const nicknameBackdrop = document.getElementById('nicknameModalBackdrop');
     const tribarPickerBackdrop = document.getElementById('tribarPickerBackdrop');
     const tribarColorInput = document.getElementById('tribarColorInput');
@@ -6594,6 +7063,8 @@
       if (trashToggle) trashToggle.setAttribute('aria-expanded', 'false');
       renderTrashPanel();
       renderTribarEdit();
+      // a61abc@gmail.com으로 로그인했을 때만 '손님 링크' 줄을 보여 준다.
+      if (typeof updateGuestLinkSectionVisibility === 'function') updateGuestLinkSectionVisibility();
       settingsBackdrop.classList.add('open');
       settingsBackdrop.setAttribute('aria-hidden', 'false');
     }
@@ -6644,6 +7115,140 @@
       renderTrashPanel();
       showShareToast('휴지통을 비웠어요.');
     });
+
+    // --- 손님 링크 만들기 (a61abc@gmail.com 전용 · v1.5.21) ---
+    const guestLinkBackdrop = document.getElementById('guestLinkModalBackdrop');
+    const guestLinkGrid = document.getElementById('guestLinkGrid');
+    const guestCreateLinkBtn = document.getElementById('guestCreateLinkBtn');
+    const guestLinkSection = document.getElementById('guestLinkSection');
+    const guestLinkTopDivider = document.getElementById('guestLinkTopDivider');
+    let guestLinkSelected = new Set();
+    let guestLinkBusy = false;
+
+    function isGuestLinkOwner() {
+      const email = (typeof window.__pnCurrentEmail === 'function' ? window.__pnCurrentEmail() : '').trim().toLowerCase();
+      return email === GUEST_SHARE_EMAIL;
+    }
+
+    function updateGuestLinkSectionVisibility() {
+      const show = isGuestLinkOwner();
+      if (guestLinkSection) guestLinkSection.hidden = !show;
+      if (guestLinkTopDivider) guestLinkTopDivider.hidden = !show;
+    }
+
+    function updateGuestCreateBtn() {
+      const n = guestLinkSelected.size;
+      if (guestLinkBusy) {
+        guestCreateLinkBtn.textContent = '만드는 중…';
+        guestCreateLinkBtn.disabled = true;
+        return;
+      }
+      guestCreateLinkBtn.textContent = n > 0 ? `${n}색 링크 복사` : '색 링크 복사';
+      guestCreateLinkBtn.disabled = n === 0;
+    }
+
+    function renderGuestLinkGrid() {
+      if (!guestLinkGrid) return;
+      guestLinkGrid.innerHTML = '';
+      const colors = getAllColors();
+      if (!colors.length) {
+        const empty = document.createElement('p');
+        empty.className = 'guest-link-empty';
+        empty.textContent = '저장된 색이 없어요.';
+        guestLinkGrid.appendChild(empty);
+        return;
+      }
+      colors.forEach(c => {
+        const hex = normalizeHex(c.hex) || '#ffffff';
+        const name = String(c.memo || c.name || '').trim();
+        const isOn = guestLinkSelected.has(c.id);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'guest-link-card' + (isOn ? ' selected' : '');
+        card.dataset.id = c.id;
+        card.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        card.setAttribute('aria-label', `${name || hex} ${hex} 후보 ${isOn ? '선택 해제' : '선택'}`);
+        const sw = document.createElement('span');
+        sw.className = 'guest-link-swatch';
+        sw.style.background = hex;
+        const check = document.createElement('span');
+        check.className = 'guest-link-check';
+        check.textContent = '✓';
+        const nm = document.createElement('span');
+        nm.className = 'guest-link-name';
+        nm.textContent = name || hex;
+        const code = document.createElement('span');
+        code.className = 'guest-link-hex';
+        code.textContent = hex;
+        card.append(sw, check, nm, code);
+        card.addEventListener('click', () => {
+          if (guestLinkSelected.has(c.id)) guestLinkSelected.delete(c.id);
+          else guestLinkSelected.add(c.id);
+          renderGuestLinkGrid();
+          updateGuestCreateBtn();
+        });
+        guestLinkGrid.appendChild(card);
+      });
+    }
+
+    function openGuestLinkModal() {
+      if (!isGuestLinkOwner()) return;
+      guestLinkSelected = new Set();
+      guestLinkBusy = false;
+      renderGuestLinkGrid();
+      updateGuestCreateBtn();
+      guestLinkBackdrop.classList.add('open');
+      guestLinkBackdrop.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeGuestLinkModal() {
+      guestLinkBackdrop.classList.remove('open');
+      guestLinkBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    if (guestLinkSection) {
+      guestLinkSection.addEventListener('click', e => {
+        if (e.target.closest('#guestLinkRowBtn')) openGuestLinkModal();
+      });
+    }
+    if (guestLinkBackdrop) {
+      document.getElementById('closeGuestLinkBtn').addEventListener('click', closeGuestLinkModal);
+      guestLinkBackdrop.addEventListener('click', e => {
+        if (e.target === guestLinkBackdrop) closeGuestLinkModal();
+      });
+      document.getElementById('guestFreeLinkBtn').addEventListener('click', () => {
+        // 자유롭게: Firebase 없이도 언제나 안전한 #p=new 링크를 복사한다.
+        copyShareUrl(buildBlankShareUrl());
+        closeGuestLinkModal();
+      });
+      guestCreateLinkBtn.addEventListener('click', async () => {
+        if (guestLinkBusy || !guestLinkSelected.size) return;
+        const selectedColors = getAllColors().filter(c => guestLinkSelected.has(c.id));
+        if (!selectedColors.length) return;
+        const payload = selectedColors.map(c => ({
+          hex: normalizeHex(c.hex) || '#ffffff',
+          name: String(c.memo || c.name || '').trim()
+        }));
+        if (typeof window.__pnCreateShare !== 'function') {
+          // 미니앱 등 Firebase Auth/Firestore가 없는 환경: URL 해시 폴백(#p=new)으로 안전하게 동작.
+          copyShareUrl(buildBlankShareUrl());
+          closeGuestLinkModal();
+          return;
+        }
+        guestLinkBusy = true;
+        updateGuestCreateBtn();
+        let shortId = null;
+        try { shortId = await window.__pnCreateShare(payload); } catch (_) { shortId = null; }
+        guestLinkBusy = false;
+        if (shortId) {
+          copyShareUrl(GUEST_SHARE_ORIGIN + '#s=' + encodeURIComponent(shortId));
+          closeGuestLinkModal();
+          return;
+        }
+        updateGuestCreateBtn();
+        showShareToast('손님 링크를 만들지 못했어요.');
+      });
+    }
 
     // --- 상단 3색 띠 색 고르기 ---
     function openTribarPicker(idx) {
@@ -8998,7 +9603,7 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-    import { getFirestore, collection, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
+    import { getFirestore, collection, doc, setDoc, getDoc, serverTimestamp, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js';
 
     const FB_CONFIG = {
       apiKey: "AIzaSyDlPIqf3cqCn1Jrrs4Ajq16qMJOc8O_NcQ",
@@ -9025,6 +9630,62 @@
     let nickPromptedLocally = false;
 
     window.__pnCurrentEmail = () => (currentUser ? (currentUser.email || '') : '');
+
+    function makeShareId() {
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const len = 7;
+      let out = '';
+      try {
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+          const buf = new Uint32Array(len);
+          window.crypto.getRandomValues(buf);
+          for (let i = 0; i < len; i += 1) out += alphabet[buf[i] % alphabet.length];
+          return out;
+        }
+      } catch (_) {}
+      for (let i = 0; i < len; i += 1) out += alphabet[Math.floor(Math.random() * alphabet.length)];
+      return out;
+    }
+
+    // v1.5.21: 손님 링크(#s=짧은ID) 읽기 — 비로그인 손님도 읽을 수 있는 shares/{shortId} 문서.
+    window.__pnLoadShare = async shortId => {
+      if (!shortId) return null;
+      try {
+        const snap = await getDoc(doc(db, 'shares', shortId));
+        if (!snap.exists()) return null;
+        const data = snap.data() || {};
+        const colors = Array.isArray(data.colors) ? data.colors : [];
+        return {
+          colors: colors.map(c => ({
+            hex: typeof c.hex === 'string' ? c.hex : '',
+            name: typeof c.name === 'string' ? c.name : ''
+          }))
+        };
+      } catch (err) {
+        console.warn('pnLoadShare failed:', err);
+        return null;
+      }
+    };
+
+    // v1.5.21: 손님 링크 만들기 — 고른 후보 색 [{ hex, name }]을 shares/{shortId}에 저장한다.
+    window.__pnCreateShare = async colors => {
+      if (!currentUser) return null;
+      const shortId = makeShareId();
+      try {
+        await setDoc(doc(db, 'shares', shortId), {
+          colors: (Array.isArray(colors) ? colors : []).map(c => ({
+            hex: String((c && c.hex) || ''),
+            name: String((c && c.name) || '')
+          })),
+          createdAt: serverTimestamp(),
+          owner: currentUser.uid
+        });
+        return shortId;
+      } catch (err) {
+        console.warn('pnCreateShare failed:', err);
+        return null;
+      }
+    };
 
     window.__pnMarkNicknamePrompted = () => {
       nickPromptedLocally = true;
