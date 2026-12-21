@@ -6658,7 +6658,8 @@
 
     function openColorModal(c = null) {
       const isEdit = Boolean(c && c.id);
-      document.getElementById('colorModalTitle').textContent = isEdit ? '색 수정' : '새 색 추가';
+      // v1.5.26: 캔버스 탭의 '+' 로 열면 '색 추가', 다른 탭은 '새 색 추가'.
+      document.getElementById('colorModalTitle').textContent = isEdit ? '색 수정' : (activeTab === 'pixel' ? '색 추가' : '새 색 추가');
       document.getElementById('cEditId').value = isEdit ? c.id : '';
       document.getElementById('cMemo').value = (c && (c.memo || c.name)) ? (c.memo || c.name) : '';
       modalStarred = Boolean(c && c.starred);
