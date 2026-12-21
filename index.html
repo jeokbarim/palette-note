@@ -4938,6 +4938,7 @@
           }
           strip.appendChild(col);
         });
+        card.appendChild(strip);
         if (useHexWrap) {
           const hexWrap = document.createElement('div');
           hexWrap.className = 'combo-hex-wrap';
@@ -4978,7 +4979,6 @@
           });
           card.appendChild(hexWrap);
         }
-        card.appendChild(strip);
 
         const body = document.createElement('div');
         body.className = 'card-body';
