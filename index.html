@@ -3798,6 +3798,8 @@
   <div class="storage-alert" id="storageAlert" role="alert" hidden>저장 공간이 가득 찼어요. 오래된 사진이나 그림을 정리해 주세요.</div>
 
   <script>
+    // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
+    window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
     const APP_VERSION = 'v1.5.21';
 
@@ -5655,7 +5657,8 @@
       const shortId = data.shortId || '';
       let candidates = null;
       // 웹앱은 module 스크립트가 Firebase를 불러온 뒤 __pnLoadShare를 붙인다. 잠깐 기다렸다가 없으면 폴백한다.
-      if (shortId && typeof window.__pnLoadShare !== 'function' && document.querySelector('script[type="module"]')) {
+      const shareLoaderExpected = Boolean(window.__pnShareLoaderExpected || document.querySelector('script[type="module"]'));
+      if (shortId && typeof window.__pnLoadShare !== 'function' && shareLoaderExpected) {
         const waitStart = Date.now();
         while (typeof window.__pnLoadShare !== 'function' && Date.now() - waitStart < 3000) {
           await new Promise(resolve => setTimeout(resolve, 40));
