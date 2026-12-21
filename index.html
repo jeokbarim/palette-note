@@ -8100,9 +8100,12 @@
             + 0.28 * texHash(Math.floor(gx / 2), Math.floor(gy / 2), 733)
             + 0.14 * texHash(Math.floor(gx / 3), Math.floor(gy / 3), 311);
           const edge = texHash(gx, gy, 521);
-          const u = Math.max(0, Math.min(1, (d - 0.45) / 0.70));
-          const threshold = 0.04 + 0.85 * Math.pow(u, 1.5) + 0.10 * (edge - 0.5);
-          if (tooth < threshold) continue; // 종이 골에 닿는 부분은 왁스가 덜 묻어 뚫린다.
+          let threshold = 0;
+          if (d > 0.52) {
+            const u = Math.min(1, (d - 0.52) / 0.62);
+            threshold = 0.04 + 0.85 * Math.pow(u, 1.5) + 0.12 * (edge - 0.5);
+          }
+          if (tooth < threshold) continue; // 가장자리와 종이 골에 닿는 부분만 거칠게 뚫린다.
           ctx.globalAlpha = 1;
           const along = Math.max(1.2 * sc, 1.5 * sc * 1.28);
           ctx.fillRect(-along / 2, off - span * 0.52, along, span * 1.04);
