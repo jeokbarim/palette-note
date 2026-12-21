@@ -69,6 +69,10 @@
       touch-action: manipulation;
     }
 
+    strong, b {
+      font-weight: 400;
+    }
+
     .wrap {
       display: flex;
       flex-direction: column;
@@ -206,7 +210,7 @@
       color: var(--text-muted);
       font-family: inherit;
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 400;
       padding: 10px 6px;
       cursor: pointer;
     }
@@ -227,7 +231,7 @@
       color: var(--text-muted);
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1;
       white-space: nowrap;
       cursor: pointer;
@@ -263,7 +267,7 @@
       color: var(--text-muted);
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       cursor: pointer;
     }
 
@@ -304,7 +308,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       cursor: pointer;
     }
 
@@ -365,11 +369,11 @@
       margin-bottom: 16px;
     }
 
-    /* 배색 비율 제목 줄 + 흑백(명도) 미리보기 토글 */
+    /* 캔버스 흑백(명도) 미리보기 토글 줄 — 오른쪽에만 둔다 */
     .pixel-ratio-head {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       gap: 8px;
       margin-bottom: 8px;
     }
@@ -395,7 +399,7 @@
       color: var(--text-muted);
       font-family: inherit;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1;
       white-space: nowrap;
       cursor: pointer;
@@ -543,7 +547,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 500;
+      font-weight: 400;
       white-space: nowrap;
       cursor: pointer;
     }
@@ -594,7 +598,7 @@
       color: #111111;
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       white-space: nowrap;
       text-align: left;
       cursor: pointer;
@@ -616,7 +620,7 @@
     }
 
     .canvas-brush-option.active {
-      font-weight: 700;
+      font-weight: 400;
     }
 
     /* 브러시 선택 버튼: 선택한 브러시 이름 + 아래쪽 화살표 */
@@ -763,7 +767,7 @@
 
     .canvas-brush-slider-wrap {
       flex: 1 1 auto;
-      max-width: 166px;
+      max-width: none;
       min-width: 0;
       display: flex;
       align-items: center;
@@ -887,7 +891,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1;
       white-space: nowrap;
       overflow: hidden;
@@ -1035,7 +1039,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 400;
       white-space: nowrap;
       cursor: pointer;
     }
@@ -1190,7 +1194,7 @@
       color: var(--text-muted);
       font-family: inherit;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1;
       cursor: pointer;
     }
@@ -1276,7 +1280,7 @@
       border-radius: 0;
       background: var(--surface);
       text-align: center;
-      font-weight: 600;
+      font-weight: 400;
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
@@ -1681,7 +1685,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1;
       white-space: nowrap;
       cursor: pointer;
@@ -1718,7 +1722,7 @@
     .meta-label {
       flex-shrink: 0;
       font-size: 11.5px;
-      font-weight: 700;
+      font-weight: 400;
       color: var(--text-muted);
       min-width: 56px;
     }
@@ -1754,7 +1758,7 @@
       padding: 4px 10px;
       font-family: inherit;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 400;
       cursor: pointer;
     }
 
@@ -1866,7 +1870,7 @@
     .field label {
       display: block;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 400;
       color: var(--text-muted);
       margin-bottom: 5px;
     }
@@ -1928,7 +1932,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       padding: 6px 10px;
       border-radius: 0;
       cursor: pointer;
@@ -1981,7 +1985,7 @@
       border-radius: 0;
       font-family: inherit;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 400;
       cursor: pointer;
       border: none;
     }
@@ -2095,7 +2099,7 @@
 
     .settings-label {
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       color: var(--text-muted);
     }
 
@@ -2129,7 +2133,7 @@
       color: var(--text-muted);
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       cursor: pointer;
     }
 
@@ -2323,7 +2327,7 @@
       min-width: 0;
       font-size: 12.5px;
       line-height: 1.3;
-      font-weight: 600;
+      font-weight: 400;
       color: var(--danger);
     }
 
@@ -2344,7 +2348,7 @@
       background: var(--text);
       color: var(--bg);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1.4;
       text-align: center;
     }
@@ -2364,7 +2368,7 @@
       background: var(--text);
       color: var(--bg);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1.2;
       white-space: nowrap;
       border-radius: 0;
@@ -2467,13 +2471,29 @@
       border: 2px solid var(--text);
     }
 
-    /* 아직 색을 고르지 않은 빈 칸: 투명 바탕 + 점선 테두리 */
+    /* 아직 색을 고르지 않은 빈 칸: 투명 바탕 + 4면 점선 (iOS Safari 좌우 테두리 누락 방지) */
     .share-block-swatch.is-empty {
+      border: none;
       background: transparent;
+      position: relative;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .share-block-swatch.is-empty::after {
+      content: '';
+      position: absolute;
+      inset: 0;
       border: 1.5px dashed #a8a8a0;
+      pointer-events: none;
+      box-sizing: border-box;
     }
 
     .share-block.selected .share-block-swatch.is-empty {
+      border: none;
+    }
+
+    .share-block.selected .share-block-swatch.is-empty::after {
       border: 2px dashed var(--text);
     }
 
@@ -2547,7 +2567,7 @@
       border-radius: 0;
       font-family: inherit;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1;
       white-space: nowrap;
       cursor: pointer;
@@ -2597,7 +2617,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 400;
       text-decoration: underline;
       text-underline-offset: 3px;
       cursor: pointer;
@@ -2665,7 +2685,7 @@
     }
 
     .canvas-draft-text strong {
-      font-weight: 700;
+      font-weight: 400;
     }
 
     .canvas-draft-text span {
@@ -2689,7 +2709,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       white-space: nowrap;
       cursor: pointer;
     }
@@ -2762,7 +2782,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 400;
       cursor: pointer;
     }
 
@@ -2898,7 +2918,7 @@
     .dup-color-msg {
       margin: 10px 0 0;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       color: var(--danger);
     }
 
@@ -3109,7 +3129,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 12.5px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1.25;
       text-align: left;
       white-space: nowrap;
@@ -3199,7 +3219,7 @@
       border-radius: 0;
       font-family: inherit;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 400;
       cursor: pointer;
     }
 
@@ -3222,7 +3242,7 @@
       color: var(--text);
       font-family: inherit;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 400;
       text-align: left;
       cursor: pointer;
     }
@@ -3326,7 +3346,7 @@
 
     .guest-link-name {
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 400;
       line-height: 1.25;
       word-break: keep-all;
       overflow-wrap: anywhere;
@@ -3461,7 +3481,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.22</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.23</span>
     </footer>
   </div>
 
@@ -3651,7 +3671,7 @@
       </div>
       <div class="settings-email">
         <span class="settings-email-address" id="settingsEmail">example@gmail.com</span>
-        <span class="settings-version" id="settingsVersion">v1.5.22</span>
+        <span class="settings-version" id="settingsVersion">v1.5.23</span>
       </div>
 
       <div class="settings-section">
@@ -3876,7 +3896,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.22';
+    const APP_VERSION = 'v1.5.23';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -8059,36 +8079,35 @@
       const sc = w / CANVAS_REF_WIDTH;
       const bw = lw / sc;
       if (tex === 'crayon') {
-        // 크레파스: 경로를 따라 1.5px 간격으로 촘촘히 샘플링하며 굵기 폭 안에
-        // 크고 작은 왁스 알갱이를 찍는다. 가운데는 진하고 가장자리로 갈수록
-        // 입자가 작고 드물며, 종이 결을 따라 중간중간 빈틈이 보인다.
-        const maxR = Math.max(2 * sc, lw * 0.18);
-        const count = Math.min(12, Math.max(3, Math.round(Math.sqrt(bw) * 1.5)));
-        // 3px 단위 종이 결: 이 값이 낮은 곳은 왁스가 덜 묻어 옅고 성기다.
-        const tooth = texHash(Math.floor(gx / 3), Math.floor(gy / 2), 977);
-        for (let k = 0; k < count; k += 1) {
-          const s = 100 + k * 8;
-          const h1 = texHash(gx, gy, s);
-          const h2 = texHash(gx, gy, s + 1);
-          const h3 = texHash(gx, gy, s + 2);
-          const h4 = texHash(gx, gy, s + 3);
-          const h5 = texHash(gx, gy, s + 4);
-          const h6 = texHash(gx, gy, s + 5);
-          const h7 = texHash(gx, gy, s + 6);
-          const grainR = Math.max(0.9 * sc, (sc + (maxR - sc) * Math.pow(h3, 1.8)) * (0.85 + 0.3 * h7));
-          const span = Math.max(0, lw * 0.5 - grainR * 0.45);
-          const off = ((h1 + h2) - 1) * span; // 삼각분포: 가운데가 가장 촘촘하다.
-          const edge = span > 0 ? Math.abs(off) / span : 0;
-          if (h4 < 0.12 + 0.4 * edge) continue; // 가장자리로 갈수록 성기게
-          if (tooth < 0.3 + 0.15 * edge && h5 < 0.72) continue; // 종이 결 빈틈
-          const along = (h5 - 0.5) * Math.min(lw * 0.5, 3 * sc);
-          const px = nx * w + tx * along - ty * off;
-          const py = ny * h + ty * along + tx * off;
-          ctx.globalAlpha = (0.28 + 0.5 * h6) * (1 - 0.55 * edge) * (0.55 + 0.45 * tooth);
-          ctx.beginPath();
-          ctx.arc(px, py, grainR, 0, Math.PI * 2);
-          ctx.fill();
+        // 크레파스: 경로를 따라 1.5px 간격으로 훑으며 획 단면을 얇은 왁스 조각
+        // (fillRect)으로 채운다. 가운데는 종이 결까지 꽉 차게 묵직하고, 가장자리와
+        // 종이 골만 거칠게 뚫려 도화지 위 왁스 크레파스 질감이 난다.
+        const half = lw * 0.5;
+        const cellRef = bw < 7 ? 0.85 : 1.05;
+        const reach = 1.14; // 가장자리 너머로 살짝 번지는 왁스 알갱이 여유
+        const cells = Math.max(2, Math.ceil((lw * reach) / (cellRef * sc)));
+        const span = (lw * reach) / cells;
+        ctx.save();
+        ctx.translate(nx * w, ny * h);
+        ctx.rotate(Math.atan2(ty, tx));
+        for (let j = 0; j < cells; j += 1) {
+          const off = -half * reach + (j + 0.5) * span;
+          const d = Math.abs(off) / half;
+          // 이 조각 중심의 기준 좌표(430px 도화지)에서 종이 결과 거친 테두리 값을 읽는다.
+          const gx = Math.round((nx + (-ty * off) / w) * CANVAS_REF_WIDTH);
+          const gy = Math.round((ny + (tx * off) / h) * CANVAS_REF_WIDTH);
+          const tooth = 0.58 * texHash(gx, gy, 977)
+            + 0.28 * texHash(Math.floor(gx / 2), Math.floor(gy / 2), 733)
+            + 0.14 * texHash(Math.floor(gx / 3), Math.floor(gy / 3), 311);
+          const rag = texHash(Math.floor(gx / 4), Math.floor(gy / 4), 521);
+          const u = Math.max(0, Math.min(1, (d - 0.45) / 0.70));
+          const threshold = 0.04 + 0.85 * Math.pow(u, 1.5) + 0.10 * (rag - 0.5);
+          if (tooth < threshold) continue; // 종이 골에 닿는 부분은 왁스가 덜 묻어 뚫린다.
+          ctx.globalAlpha = d < 0.8 ? 1 : 0.78 + 0.22 * tooth;
+          const along = Math.max(1.2 * sc, 1.5 * sc * 1.04);
+          ctx.fillRect(-along / 2, off - span * 0.52, along, span * 1.04);
         }
+        ctx.restore();
         return;
       }
       // 색연필: 크레파스보다 훨씬 곱고 건조한 미세 입자와 가는 결이 여러 겹 겹친다.
@@ -8515,7 +8534,7 @@
       } else {
         const nameEl = document.createElement('span');
         nameEl.className = 'canvas-card-name canvas-card-name-empty';
-        nameEl.textContent = '이름 붙이기';
+        nameEl.textContent = '';
         meta.appendChild(nameEl);
       }
       const dateEl = document.createElement('span');
@@ -8756,10 +8775,6 @@
       box.innerHTML = '';
       const head = document.createElement('div');
       head.className = 'pixel-ratio-head';
-      const title = document.createElement('div');
-      title.className = 'pixel-section-title';
-      title.textContent = '배색 비율';
-      head.appendChild(title);
       const grayBtn = document.createElement('button');
       grayBtn.type = 'button';
       grayBtn.className = 'btn-gray-toggle' + (canvasGrayscale ? ' active' : '');
