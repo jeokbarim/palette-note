@@ -2085,6 +2085,35 @@
       justify-content: center;
     }
 
+    /* v1.5.27: 색 수정 모달 헤더 오른쪽 [복제] [✕] 묶음 */
+    .sheet-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sheet-head-dup {
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'ChosunIlboMyungjo', 'Pretendard', serif;
+      font-size: 12.5px;
+      font-weight: 400;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .sheet-head-dup[hidden] {
+      display: none;
+    }
+
+    .sheet-head-dup:active {
+      background: var(--surface-soft);
+    }
+
     .field {
       margin-bottom: 12px;
     }
@@ -3735,7 +3764,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.26</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.27</span>
     </footer>
   </div>
 
@@ -3744,7 +3773,10 @@
     <div class="sheet" role="dialog" aria-modal="true">
       <div class="sheet-head">
         <h2 id="colorModalTitle">새 색 추가</h2>
-        <button class="icon-btn" id="closeColorModalBtn" aria-label="닫기">✕</button>
+        <div class="sheet-head-actions">
+          <button type="button" class="sheet-head-dup" id="duplicateColorModalBtn" aria-label="색 복제" hidden>복제</button>
+          <button class="icon-btn" id="closeColorModalBtn" aria-label="닫기">✕</button>
+        </div>
       </div>
       <form id="colorForm">
         <input type="hidden" id="cEditId" />
@@ -4168,7 +4200,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.26';
+    const APP_VERSION = 'v1.5.27';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -6665,6 +6697,9 @@
       modalStarred = Boolean(c && c.starred);
       syncModalStarBtn();
       cModalDelBtn.style.display = isEdit ? 'inline-block' : 'none';
+      // v1.5.27: 색 수정(isEdit)일 때만 헤더 [복제] 버튼을 보인다.
+      const dupColorBtn = document.getElementById('duplicateColorModalBtn');
+      if (dupColorBtn) dupColorBtn.hidden = !isEdit;
       const saveToggleWrap = document.getElementById('cSaveToggleWrap');
       if (saveToggleWrap) saveToggleWrap.hidden = true;
       const saveToggleBox = document.getElementById('cSaveToColors');
@@ -6803,6 +6838,34 @@
         applyCanvasColorPick(hex);
       }
     });
+
+    // v1.5.27: 색 수정 모달 헤더 [복제] — 현재 입력값 그대로 새 색을 저장한다. 복사본은 같은 HEX를 허용한다.
+    const duplicateColorBtnEl = document.getElementById('duplicateColorModalBtn');
+    if (duplicateColorBtnEl) {
+      duplicateColorBtnEl.addEventListener('click', () => {
+        const all = getAllColors();
+        const editId = document.getElementById('cEditId').value;
+        const existing = editId ? all.find(x => x.id === editId) : null;
+        const hex = normalizeHex(cHex.value) || cPicker.value.toLowerCase();
+        const typedMemo = document.getElementById('cMemo').value.trim();
+        const baseMemo = typedMemo || (existing && (existing.memo || existing.name)) || '';
+        const memo = baseMemo ? `${baseMemo} (복사)` : '(복사)';
+        const sortOrder = all.reduce((mx, x) => Math.max(mx, typeof x.sortOrder === 'number' ? x.sortOrder : -1), -1) + 1;
+        const saved = saveColor({
+          id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          name: memo,
+          memo,
+          hex,
+          starred: false,
+          updatedAt: Math.floor(Date.now() / 1000),
+          sortOrder
+        });
+        if (!saved) return;
+        closeColorModal();
+        render();
+        showShareToast('색을 복제했어요 ✓');
+      });
+    }
 
     // Photo Color Picker
     const photoBackdrop = document.getElementById('photoModalBackdrop');
