@@ -1624,15 +1624,6 @@
       -webkit-user-select: none;
     }
 
-    .color-block-row.dragging {
-      position: relative;
-      z-index: 20;
-      transform: scale(1.02);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
-      outline: 2px solid #FFFFFF;
-      opacity: 0.95;
-    }
-
     .color-block-row:active {
       opacity: 0.9;
     }
@@ -1937,6 +1928,49 @@
     .grid.combo-reorderable .card .hex-pill {
       -webkit-user-select: text;
       user-select: text;
+    }
+
+    /* v1.5.36: 색 코드 탭 색 칸 드래그 — 팔레트 탭(v1.5.35)과 같은 반투명·축소 고스트, 점선 빈칸(placeholder), FLIP(180ms) */
+    .color-block-row.is-color-placeholder {
+      border: 1px dashed var(--border);
+      background: transparent !important;
+      box-shadow: none;
+      opacity: 0.55;
+    }
+
+    .color-block-row.is-color-placeholder > * {
+      visibility: hidden;
+    }
+
+    .color-drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      margin: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+      transform-origin: center center;
+      opacity: 0.85;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+      transition: none;
+    }
+
+    body.color-drag-active {
+      cursor: grabbing;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* 아이폰 Safari 기본 길게 누르기 메뉴·글자 선택이 드래그를 가로채지 않게 막는다. */
+    .color-stack.color-reorderable .color-block-row {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .color-stack.color-reorderable .color-block-hex {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
 
     .card-title-row .card-title {
@@ -3998,7 +4032,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.35</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.36</span>
     </footer>
   </div>
 
@@ -4434,7 +4468,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.35';
+    const APP_VERSION = 'v1.5.36';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -5434,6 +5468,37 @@
       return lum > 0.62 ? '#161618' : '#FFFFFF';
     }
 
+    // v1.5.36: 색 코드 탭 색 칸 드래그 — 아이폰(터치)은 빈 곳·HEX 글자 위 모두 약 250ms 길게 누르면 드래그가 켜진다.
+    // 팔레트 탭(v1.5.35)과 같은 반투명·축소 고스트, 점선 빈칸(placeholder), FLIP(180ms) 애니메이션을 쓴다.
+    const COLOR_DRAG_MOUSE_THRESHOLD = 5;
+    const COLOR_DRAG_TOUCH_CANCEL = 8;
+    const COLOR_DRAG_LONGPRESS_MS = 250;
+    const COLOR_DRAG_FLIP_MS = 180;
+    const colorFlipDeltas = new WeakMap();
+
+    function saveColorOrderFromDom(stack) {
+      const orderedIds = Array.from(stack.children).map(el => el.dataset.id);
+      const all = getAllColors();
+      const byId = new Map(all.map(x => [x.id, x]));
+      const visibleIds = new Set(orderedIds);
+      // 필터·검색으로 보이는 항목이 원래 차지하던 order 슬롯만 오름차순으로 모아
+      // 새 DOM 순서대로 다시 배정한다. 숨겨진 항목의 상대 순서는 그대로 둔다.
+      const slots = [];
+      all.forEach((item, idx) => { if (visibleIds.has(item.id)) slots.push(idx); });
+      const next = all.slice();
+      orderedIds.forEach((id, i) => {
+        const item = byId.get(id);
+        if (item && i < slots.length) next[slots[i]] = item;
+      });
+      // 전체를 0..N-1로 중복 없이 다시 매긴다. 기존 속성은 그대로 두고 sortOrder만 바꾼다.
+      next.forEach((item, idx) => {
+        if (item.sortOrder !== idx) {
+          item.sortOrder = idx;
+          saveColor(item);
+        }
+      });
+    }
+
     function renderColorsTab(q, qNoHash) {
       const filtered = getAllColors().filter(c => {
         if (starOnly && !c.starred) return false;
@@ -5445,7 +5510,8 @@
       });
 
       const colors = sortColorsByMode(filtered, sortMode);
-      const canReorder = sortMode === 'custom';
+      // v1.5.36: 기본순이고 검색·★ 필터가 없고 색이 2개 이상일 때만 드래그로 순서를 바꾼다.
+      const canReorder = sortMode === 'custom' && !q && !starOnly && colors.length > 1;
 
       if (colors.length === 0) {
         contentArea.innerHTML = `<div class="empty">저장된 색이 없어요.<br/>검색창에 <strong>#7a227a</strong>처럼 코드를 치거나 <strong>+ 색 추가</strong>를 눌러 보세요.</div>`;
@@ -5454,6 +5520,7 @@
 
       const stack = document.createElement('div');
       stack.className = 'color-stack';
+      if (canReorder) stack.classList.add('color-reorderable');
 
       colors.forEach(c => {
         const row = document.createElement('div');
@@ -5479,175 +5546,290 @@
 
         row.appendChild(hexEl);
 
-        let pressTimer = null;
+        // v1.5.36: 색 칸 드래그 — 터치(아이폰)는 빈 곳이든 HEX 글자 위든 250ms 길게 누르면 켜지고,
+        // 그 전에 8px 넘게 움직이면 취소해 일반 스크롤에 맡긴다. PC 마우스는 5px 넘게 움직이면 켜진다.
+        // 끌고 있는 색 칸은 반투명·축소 고스트로 따라오고 원래 자리는 점선 빈칸으로 남으며, 다른 칸은 FLIP으로 비켜 준다.
         let dragging = false;
-        let moved = false;
-        let startX = 0;
-        let startY = 0;
+        let dragGhost = null;
+        let grabDx = 0;
+        let grabDy = 0;
+        let dragOrder = null;
+        let dragStartOrder = null;
 
-        // 끌고 있는 색을 대상 칸의 왼쪽/오른쪽 절반 기준으로 그 자리에 끼워 넣는다.
+        const restRect = el => {
+          const r = el.getBoundingClientRect();
+          const d = colorFlipDeltas.get(el);
+          if (!d) return r;
+          return { left: r.left - d.dx, right: r.right - d.dx, top: r.top - d.dy, bottom: r.bottom - d.dy, width: r.width, height: r.height };
+        };
+
+        function applyOrder(nextOrder) {
+          const others = dragOrder.filter(el => el !== row);
+          const before = new Map();
+          others.forEach(el => before.set(el, restRect(el)));
+          dragOrder.length = 0;
+          dragOrder.push(...nextOrder);
+          dragOrder.forEach((el, i) => {
+            const ref = stack.children[i] || null;
+            if (ref !== el) stack.insertBefore(el, ref);
+          });
+          const moved = [];
+          others.forEach(el => {
+            const f = before.get(el);
+            const l = el.getBoundingClientRect();
+            const dx = f.left - l.left;
+            const dy = f.top - l.top;
+            if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) { colorFlipDeltas.delete(el); return; }
+            colorFlipDeltas.set(el, { dx, dy });
+            el.style.transition = 'none';
+            el.style.transform = `translate(${dx}px, ${dy}px)`;
+            moved.push(el);
+          });
+          if (!moved.length) return;
+          void stack.offsetHeight;
+          requestAnimationFrame(() => {
+            moved.forEach(el => {
+              el.style.transition = `transform ${COLOR_DRAG_FLIP_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+              el.style.transform = '';
+              const token = (el.__colorFlipToken || 0) + 1;
+              el.__colorFlipToken = token;
+              setTimeout(() => {
+                if (el.__colorFlipToken !== token) return;
+                el.style.transition = '';
+                el.style.transform = '';
+                colorFlipDeltas.delete(el);
+              }, COLOR_DRAG_FLIP_MS + 60);
+            });
+          });
+        }
+
+        // 포인터에서 가장 가까운 다른 칸(거리 점수, 팔레트 탭과 같은 방식)을 찾아
+        // 왼쪽/오른쪽 절반(위·아래로 벗어나면 위/아래) 기준으로 그 자리에 끼워 넣는다.
         // 사이에 있던 색들은 1→2→3→4 순서대로 한 칸씩 밀린다(맞바꾸기 아님).
         function shiftAtPoint(clientX, clientY) {
-          const sibs = Array.from(stack.children).filter(el => el !== row);
-          for (let i = 0; i < sibs.length; i += 1) {
-            const sib = sibs[i];
-            const rect = sib.getBoundingClientRect();
-            if (clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom) {
-              const after = clientX > rect.left + rect.width / 2;
-              const insertAt = i + (after ? 1 : 0);
-              const wantedNext = sibs[insertAt] || null;
-              if (row.nextElementSibling !== wantedNext) {
-                stack.insertBefore(row, wantedNext);
-              }
-              break;
-            }
+          if (!dragOrder) return;
+          // 끌고 있는 칸(점선 빈칸)이 지금 포인터 아래에 있으면 그대로 둔다.
+          const selfRect = row.getBoundingClientRect();
+          if (clientX >= selfRect.left && clientX <= selfRect.right && clientY >= selfRect.top && clientY <= selfRect.bottom) return;
+          const others = dragOrder.filter(el => el !== row);
+          let target = null;
+          let bestScore = Infinity;
+          others.forEach(el => {
+            const r = restRect(el);
+            const dx = clientX < r.left ? r.left - clientX : (clientX > r.right ? clientX - r.right : 0);
+            const dy = clientY < r.top ? r.top - clientY : (clientY > r.bottom ? clientY - r.bottom : 0);
+            const score = dx * 1000 + dy; // 같은 가로줄의 칸을 우선한다
+            if (score < bestScore) { bestScore = score; target = el; }
+          });
+          if (!target) return;
+          const r = restRect(target);
+          let after;
+          if (clientY > r.bottom) after = true;
+          else if (clientY < r.top) after = false;
+          else after = clientX > r.left + r.width / 2;
+          const insertAt = others.indexOf(target) + (after ? 1 : 0);
+          if (dragOrder.indexOf(row) === insertAt) return;
+          const next = others.slice();
+          next.splice(insertAt, 0, row);
+          applyOrder(next);
+        }
+
+        function moveGhost(clientX, clientY) {
+          if (!dragGhost) return;
+          dragGhost.style.left = `${clientX - grabDx}px`;
+          dragGhost.style.top = `${clientY - grabDy}px`;
+        }
+
+        function beginDrag(clientX, clientY) {
+          if (dragging) return;
+          dragging = true;
+          dragOrder = Array.from(stack.children).filter(el => el.classList.contains('color-block-row'));
+          dragStartOrder = dragOrder.map(el => el.dataset.id);
+          const rect = row.getBoundingClientRect();
+          grabDx = clientX - rect.left;
+          grabDy = clientY - rect.top;
+          dragGhost = row.cloneNode(true);
+          dragGhost.classList.add('color-drag-ghost');
+          dragGhost.classList.remove('is-color-placeholder');
+          dragGhost.removeAttribute('data-id');
+          dragGhost.removeAttribute('role');
+          dragGhost.removeAttribute('tabindex');
+          dragGhost.setAttribute('aria-hidden', 'true');
+          dragGhost.style.width = `${rect.width}px`;
+          dragGhost.style.height = `${rect.height}px`;
+          dragGhost.style.left = `${rect.left}px`;
+          dragGhost.style.top = `${rect.top}px`;
+          document.body.appendChild(dragGhost);
+          row.classList.add('is-color-placeholder');
+          document.body.classList.add('color-drag-active');
+          moveGhost(clientX, clientY);
+        }
+
+        function finishDrag(cancelled) {
+          if (!dragging) return;
+          dragging = false;
+          if (dragGhost && dragGhost.parentNode) dragGhost.parentNode.removeChild(dragGhost);
+          dragGhost = null;
+          row.classList.remove('is-color-placeholder');
+          document.body.classList.remove('color-drag-active');
+          // 드래그 직후 따라오는 click 이 색 수정 창·HEX 복사로 이어지지 않게 잠시 막는다.
+          const suppressClick = ev => { ev.preventDefault(); ev.stopPropagation(); };
+          window.addEventListener('click', suppressClick, true);
+          setTimeout(() => window.removeEventListener('click', suppressClick, true), 450);
+          const finalIds = dragOrder.map(el => el.dataset.id);
+          if (!cancelled && finalIds.join(',') !== dragStartOrder.join(',')) {
+            saveColorOrderFromDom(stack);
+          }
+          dragOrder = null;
+          dragStartOrder = null;
+        }
+
+        // --- 터치(아이폰·안드로이드): 빈 곳과 HEX 글자 위 모두 길게 누르면 드래그, 짧은 탭은 복사/수정 ---
+        let touchActive = false;
+        let touchOnHex = false;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchLastX = 0;
+        let touchLastY = 0;
+        let touchStartTime = 0;
+        let touchMoved = false;
+        let touchDragging = false;
+        let touchPressTimer = 0;
+
+        function clearTouchPress() {
+          if (touchPressTimer) {
+            clearTimeout(touchPressTimer);
+            touchPressTimer = 0;
           }
         }
-
-        function saveOrderFromDom() {
-          const orderedIds = Array.from(stack.children).map(el => el.dataset.id);
-          const all = getAllColors();
-          const byId = new Map(all.map(x => [x.id, x]));
-          const visibleIds = new Set(orderedIds);
-          // 필터·검색으로 보이는 항목이 원래 차지하던 order 슬롯만 오름차순으로 모아
-          // 새 DOM 순서대로 다시 배정한다. 숨겨진 항목의 상대 순서는 그대로 둔다.
-          const slots = [];
-          all.forEach((item, idx) => { if (visibleIds.has(item.id)) slots.push(idx); });
-          const next = all.slice();
-          orderedIds.forEach((id, i) => {
-            const item = byId.get(id);
-            if (item && i < slots.length) next[slots[i]] = item;
-          });
-          // 전체를 0..N-1로 중복 없이 다시 매긴다.
-          next.forEach((item, idx) => {
-            if (item.sortOrder !== idx) {
-              item.sortOrder = idx;
-              saveColor(item);
-            }
-          });
-        }
-
-        let touchedHex = false;
-        let touchStartTime = 0;
 
         row.addEventListener('touchstart', e => {
           const t = e.touches[0];
           if (!t) return;
-          startX = t.clientX;
-          startY = t.clientY;
-          moved = false;
-          dragging = false;
+          touchActive = true;
+          touchOnHex = Boolean(e.target.closest && e.target.closest('.color-block-hex'));
+          touchStartX = touchLastX = t.clientX;
+          touchStartY = touchLastY = t.clientY;
           touchStartTime = Date.now();
-          if (e.target.closest('.color-block-hex')) {
-            touchedHex = true;
-            return;
-          }
-          touchedHex = false;
-          clearTimeout(pressTimer);
-          if (canReorder) {
-            pressTimer = setTimeout(() => {
-              dragging = true;
-              row.classList.add('dragging');
-            }, 220);
+          touchMoved = false;
+          touchDragging = false;
+          clearTouchPress();
+          if (canReorder && e.touches.length === 1) {
+            touchPressTimer = setTimeout(() => {
+              touchPressTimer = 0;
+              if (!touchActive || touchMoved || touchDragging) return;
+              touchDragging = true;
+              if (touchOnHex) {
+                const sel = window.getSelection ? window.getSelection() : null;
+                if (sel && sel.removeAllRanges) sel.removeAllRanges();
+              }
+              beginDrag(touchLastX, touchLastY);
+            }, COLOR_DRAG_LONGPRESS_MS);
           }
         }, { passive: true });
 
         row.addEventListener('touchmove', e => {
+          if (!touchActive) return;
           const t = e.touches[0];
           if (!t) return;
-          if (touchedHex) {
-            if (Math.hypot(t.clientX - startX, t.clientY - startY) > 8) moved = true;
+          touchLastX = t.clientX;
+          touchLastY = t.clientY;
+          if (touchDragging) {
+            e.preventDefault();
+            moveGhost(t.clientX, t.clientY);
+            shiftAtPoint(t.clientX, t.clientY);
             return;
           }
-          if (!dragging) {
-            if (Math.hypot(t.clientX - startX, t.clientY - startY) > 8) {
-              moved = true;
-              clearTimeout(pressTimer);
-            }
-            return;
+          if (Math.hypot(t.clientX - touchStartX, t.clientY - touchStartY) > COLOR_DRAG_TOUCH_CANCEL) {
+            // 길게 누르기 전에 움직이면 드래그를 포기하고 일반 스크롤에 맡긴다(짧은 탭·복사도 취소).
+            touchMoved = true;
+            clearTouchPress();
           }
-          e.preventDefault();
-          shiftAtPoint(t.clientX, t.clientY);
         }, { passive: false });
 
         function endTouch(isCancel) {
-          clearTimeout(pressTimer);
-          if (touchedHex) {
-            const wasQuickTap = !isCancel && !moved && (Date.now() - touchStartTime < 280);
+          if (!touchActive) return;
+          touchActive = false;
+          clearTouchPress();
+          const elapsed = Date.now() - touchStartTime;
+          const wasDragging = touchDragging;
+          const wasMoved = touchMoved;
+          const wasOnHex = touchOnHex;
+          touchDragging = false;
+          if (wasDragging) {
+            finishDrag(isCancel);
+            return;
+          }
+          if (isCancel || wasMoved) return;
+          if (wasOnHex) {
+            // HEX 글자를 선택하지 않은 짧은 탭은 클립보드로 복사한다.
             const selText = window.getSelection ? window.getSelection().toString() : '';
-            touchedHex = false;
-            if (wasQuickTap && !selText) {
-              copyHexValue(c.hex, hexEl, '복사됨 ✓');
-            }
+            if (elapsed < 280 && !selText) copyHexValue(c.hex, hexEl, '복사됨 ✓');
             return;
           }
-          if (dragging) {
-            dragging = false;
-            row.classList.remove('dragging');
-            saveOrderFromDom();
-            return;
-          }
-          if (!isCancel && !moved) {
-            openColorModal(c);
-          }
+          openColorModal(c);
         }
 
         row.addEventListener('touchend', e => {
-          if (!touchedHex) {
-            e.preventDefault();
-          }
+          e.preventDefault();
           endTouch(false);
         });
         row.addEventListener('touchcancel', () => endTouch(true));
 
-        // 아이패드·PC(마우스·트랙패드·펜)에서도 드래그로 순서를 바꾼다.
-        // 짧은 클릭은 색 수정 모달을 열고, HEX 글자 선택과는 겹치지 않게 한다.
+        // --- PC·아이패드(마우스·트랙패드·펜): 5px 넘게 움직이면 드래그, HEX 위에서는 250ms 길게 누른 뒤 움직이면 시작 ---
         let ptrActive = false;
         let ptrId = null;
         let ptrOnHex = false;
+        let ptrStartX = 0;
+        let ptrStartY = 0;
+        let ptrLastX = 0;
+        let ptrLastY = 0;
         let ptrStartTime = 0;
         let ptrMoved = false;
         let ptrDragging = false;
-        let hexOpenTimer = null;
+        let ptrPressTimer = 0;
 
-        function cancelHexOpen() {
-          if (hexOpenTimer) {
-            clearTimeout(hexOpenTimer);
-            hexOpenTimer = null;
+        function clearPtrPress() {
+          if (ptrPressTimer) {
+            clearTimeout(ptrPressTimer);
+            ptrPressTimer = 0;
           }
         }
 
-        function beginPointerDrag(pointerId) {
+        function startPointerDrag(clientX, clientY) {
           if (ptrDragging) return;
           ptrDragging = true;
-          row.classList.add('dragging');
           if (ptrOnHex) {
             const sel = window.getSelection ? window.getSelection() : null;
             if (sel && sel.removeAllRanges) sel.removeAllRanges();
           }
-          try { row.setPointerCapture(pointerId); } catch (_) {}
+          beginDrag(clientX, clientY);
+          try { row.setPointerCapture(ptrId); } catch (_) {}
         }
 
         function onPointerMove(e) {
           if (!ptrActive || e.pointerId !== ptrId) return;
-          const dist = Math.hypot(e.clientX - startX, e.clientY - startY);
+          ptrLastX = e.clientX;
+          ptrLastY = e.clientY;
           if (!ptrDragging) {
-            if (dist <= 8) return;
+            const dist = Math.hypot(e.clientX - ptrStartX, e.clientY - ptrStartY);
+            if (dist <= COLOR_DRAG_MOUSE_THRESHOLD) return;
             if (!canReorder) {
               ptrMoved = true;
               return;
             }
             if (ptrOnHex) {
-              // HEX 글자를 끌어 선택하는 동작은 순서 변경으로 바꾸지 않는다.
-              clearTimeout(pressTimer);
+              // HEX 글자 위에서는 길게 누르기 전에 움직이면 드래그로 바꾸지 않는다.
+              clearPtrPress();
               ptrMoved = true;
               return;
             }
             ptrMoved = true;
-            clearTimeout(pressTimer);
-            beginPointerDrag(ptrId);
+            clearPtrPress();
+            startPointerDrag(e.clientX, e.clientY);
           }
           e.preventDefault();
+          moveGhost(e.clientX, e.clientY);
           shiftAtPoint(e.clientX, e.clientY);
         }
 
@@ -5657,16 +5839,15 @@
           window.removeEventListener('pointermove', onPointerMove);
           window.removeEventListener('pointerup', onPointerUp);
           window.removeEventListener('pointercancel', onPointerCancel);
-          clearTimeout(pressTimer);
+          clearPtrPress();
           const wasDragging = ptrDragging;
           const wasMoved = ptrMoved;
           const wasOnHex = ptrOnHex;
           const elapsed = Date.now() - ptrStartTime;
           ptrDragging = false;
           if (wasDragging) {
-            row.classList.remove('dragging');
             try { row.releasePointerCapture(ptrId); } catch (_) {}
-            if (!isCancel) saveOrderFromDom();
+            finishDrag(isCancel);
             return;
           }
           if (isCancel || wasMoved || elapsed > 260) return;
@@ -5685,22 +5866,23 @@
         row.addEventListener('pointerdown', e => {
           if (e.pointerType === 'touch') return;
           if (e.button !== undefined && e.button !== 0) return;
-          cancelHexOpen();
+          if (row.classList.contains('is-color-placeholder')) return;
           ptrActive = true;
           ptrId = e.pointerId;
-          startX = e.clientX;
-          startY = e.clientY;
+          ptrStartX = ptrLastX = e.clientX;
+          ptrStartY = ptrLastY = e.clientY;
           ptrMoved = false;
           ptrDragging = false;
           ptrOnHex = Boolean(e.target.closest('.color-block-hex'));
           ptrStartTime = Date.now();
-          clearTimeout(pressTimer);
+          clearPtrPress();
           if (canReorder && ptrOnHex) {
-            // HEX 글자 위에서는 길게 누른 뒤 움직여야 순서 변경으로 들어간다.
-            pressTimer = setTimeout(() => {
-              if (!ptrActive) return;
-              beginPointerDrag(ptrId);
-            }, 220);
+            // HEX 글자 위에서는 250ms 길게 누른 뒤 움직여야 순서 변경으로 들어간다(짧은 클릭은 복사).
+            ptrPressTimer = setTimeout(() => {
+              ptrPressTimer = 0;
+              if (!ptrActive || ptrMoved || ptrDragging) return;
+              startPointerDrag(ptrLastX, ptrLastY);
+            }, COLOR_DRAG_LONGPRESS_MS);
           }
           window.addEventListener('pointermove', onPointerMove, { passive: false });
           window.addEventListener('pointerup', onPointerUp);
@@ -5713,6 +5895,7 @@
           if (e.detail === 0) openColorModal(c);
         });
 
+        stack.appendChild(row);
         stack.appendChild(row);
       });
 
