@@ -4959,7 +4959,14 @@
     }
 
     function layoutComboColumns(grid, leftCol, rightCol, cards) {
-      if (!leftCol || !rightCol) return;
+      if (!leftCol || !rightCol) {
+        // 1열(모바일): 카드를 그리드 직속 자식으로 순서대로 다시 꽂는다.
+        cards.forEach((card, i) => {
+          const ref = grid.children[i] || null;
+          if (ref !== card) grid.insertBefore(card, ref);
+        });
+        return;
+      }
       cards.forEach((card, i) => {
         const target = i % 2 === 0 ? leftCol : rightCol;
         if (card.parentNode !== target) target.appendChild(card);
@@ -4986,6 +4993,9 @@
         };
 
         const moveTarget = (clientX, clientY) => {
+          // 끌고 있는 카드가 지금 포인터 아래에 있으면 그대로 둔다(2열에서 카드가 놓인 자리로 옮겨진 뒤 같은 자리에서 계속 계산하며 튀는 것 방지)
+          const selfRect = card.getBoundingClientRect();
+          if (clientX >= selfRect.left && clientX <= selfRect.right && clientY >= selfRect.top && clientY <= selfRect.bottom) return;
           const others = cards.filter(c => c !== card);
           let target = null;
           let bestScore = Infinity;
