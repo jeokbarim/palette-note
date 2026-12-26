@@ -1030,6 +1030,12 @@
       margin-bottom: 16px;
     }
 
+    /* v1.5.32: 캔버스 탭 색 고르기 정렬 버튼 — 색 칩(32px)과 같은 높이의 흰 배경 네모(맨 앞 고정) */
+    .canvas-picks .btn-sort {
+      height: 32px;
+      padding: 0 10px;
+    }
+
     .canvas-add-color {
       width: 38px;
       height: 32px;
@@ -3890,7 +3896,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.31</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.32</span>
     </footer>
   </div>
 
@@ -4326,7 +4332,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.31';
+    const APP_VERSION = 'v1.5.32';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4828,6 +4834,14 @@
     try {
       const savedSort = localStorage.getItem(SORT_KEY);
       if (SORT_MODES.includes(savedSort)) sortMode = savedSort;
+    } catch (_) {}
+
+    // v1.5.32: 캔버스 탭 색 고르기('색 고르기' 칩) 전용 정렬 상태 — 색 코드 탭의 sortMode 와 따로 둔다
+    const CANVAS_SORT_KEY = 'palette_canvas_sort';
+    let canvasSortMode = 'custom';
+    try {
+      const savedCanvasSort = localStorage.getItem(CANVAS_SORT_KEY);
+      if (SORT_MODES.includes(savedCanvasSort)) canvasSortMode = savedCanvasSort;
     } catch (_) {}
 
     const contentArea = document.getElementById('contentArea');
@@ -9860,6 +9874,20 @@
       if (!box) return;
       box.innerHTML = '';
 
+      // v1.5.32: 색 고르기 정렬 버튼 — 칩 목록 맨 앞 고정, 누를 때마다 기본순 → 색감순 → 명도순
+      const pickSortBtn = document.createElement('button');
+      pickSortBtn.type = 'button';
+      pickSortBtn.className = 'btn-sort' + (canvasSortMode !== 'custom' ? ' active' : '');
+      pickSortBtn.textContent = SORT_LABELS[canvasSortMode];
+      const nextCanvasSort = SORT_MODES[(SORT_MODES.indexOf(canvasSortMode) + 1) % SORT_MODES.length];
+      pickSortBtn.setAttribute('aria-label', `정렬: ${SORT_LABELS[canvasSortMode]}. 누르면 ${SORT_LABELS[nextCanvasSort]}으로 바뀝니다.`);
+      pickSortBtn.addEventListener('click', () => {
+        canvasSortMode = SORT_MODES[(SORT_MODES.indexOf(canvasSortMode) + 1) % SORT_MODES.length];
+        try { localStorage.setItem(CANVAS_SORT_KEY, canvasSortMode); } catch (_) {}
+        renderCanvasPicks();
+      });
+      box.appendChild(pickSortBtn);
+
       // 조합 색을 불러온 상태일 때만 칩 줄 바로 위에 [조합 이름] · [내 색 전체] 전환 줄을 보여 준다.
       const sw = document.getElementById('canvasComboSwitch');
       if (sw) {
@@ -9909,10 +9937,13 @@
       };
 
       if (canvasCombo && canvasCombo.view === 'combo') {
-        // 조합 색은 '내 색'에 없어도 그대로 칩으로 보여 준다.
-        canvasCombo.colors.forEach(hexRaw => {
-          const hex = normalizeHex(hexRaw);
-          if (hex) addChipToBox(hex, `${hex} (조합 색)`);
+        // 조합 색은 '내 색'에 없어도 그대로 칩으로 보여 준다. (v1.5.32: 캔버스 정렬 순서 적용)
+        const comboPickList = canvasCombo.colors
+          .map(hexRaw => normalizeHex(hexRaw))
+          .filter(Boolean)
+          .map(hex => ({ hex }));
+        sortColorsByMode(comboPickList, canvasSortMode).forEach(({ hex }) => {
+          addChipToBox(hex, `${hex} (조합 색)`);
         });
       } else {
         const list = getAllColors()
@@ -9935,7 +9966,7 @@
           box.appendChild(temp);
         }
 
-        list.forEach(({ color, hex }) => {
+        sortColorsByMode(list, canvasSortMode).forEach(({ color, hex }) => {
           addChipToBox(hex, `${color.memo || color.name || hex} ${hex}`);
         });
       }
