@@ -278,6 +278,15 @@
       color: var(--surface);
     }
 
+    /* v1.5.35: 물방울 채우기 아이콘 내부 하이라이트 곡선 — 버튼 바탕과 같은 색(기본 흰색 · 선택 검정)으로 뚫어 보인다 */
+    .pixel-tool-icon svg .fill-hl {
+      stroke: var(--surface);
+    }
+
+    .pixel-tool-icon.active svg .fill-hl {
+      stroke: var(--text);
+    }
+
     /* 픽셀 탭 */
     .pixel-tools {
       display: flex;
@@ -1887,53 +1896,47 @@
       min-height: 26px;
     }
 
-    /* v1.5.34: 기본순일 때 조합 카드 제목 줄 맨 왼쪽의 6점 드래그 핸들(폭 12px 슬림 — 384px에서 긴 제목도 한 줄 유지) */
-    .combo-drag-handle {
-      flex: 0 0 auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 12px;
-      height: 26px;
-      margin: 0 -2px 0 -6px;
-      padding: 0;
-      border: none;
-      border-radius: 0;
+    /* v1.5.35: 조합 카드 드래그 — 원래 자리는 연한 점선 빈칸(placeholder), 커서를 따라오는 카드는 반투명·축소 고스트 */
+    .card.is-combo-placeholder {
+      border: 1px dashed var(--border);
       background: transparent;
-      color: var(--text-muted);
-      cursor: grab;
-      touch-action: none;
-      user-select: none;
+      box-shadow: none;
+      opacity: 0.55;
+    }
+
+    .card.is-combo-placeholder > * {
+      visibility: hidden;
+    }
+
+    .combo-drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      margin: 0;
+      pointer-events: none;
+      transform: scale(0.95);
+      transform-origin: center center;
+      opacity: 0.85;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+    }
+
+    body.combo-drag-active {
+      cursor: grabbing;
       -webkit-user-select: none;
+      user-select: none;
+    }
+
+    .grid.combo-reorderable .card {
       -webkit-touch-callout: none;
     }
 
-    .combo-drag-handle svg {
-      display: block;
-      width: 10px;
-      height: 16px;
-      pointer-events: none;
+    .grid.combo-reorderable .card:not(.is-combo-placeholder) {
+      -webkit-user-select: none;
+      user-select: none;
     }
 
-    .combo-drag-handle:active {
-      cursor: grabbing;
-    }
-
-    .combo-drag-handle.disabled {
-      opacity: 0.35;
-      cursor: default;
-      pointer-events: none;
-    }
-
-    .card.is-combo-dragging {
-      border-color: var(--text);
-      box-shadow: none;
-      opacity: 0.92;
-    }
-
-    .card.is-combo-dragging .combo-drag-handle {
-      cursor: grabbing;
-      color: var(--text);
+    .grid.combo-reorderable .card .hex-pill {
+      -webkit-user-select: text;
+      user-select: text;
     }
 
     .card-title-row .card-title {
@@ -3995,7 +3998,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.34</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.35</span>
     </footer>
   </div>
 
@@ -4431,7 +4434,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.34';
+    const APP_VERSION = 'v1.5.35';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4975,70 +4978,183 @@
       });
     }
 
-    // v1.5.34: 조합 카드 핸들 드래그(마우스·터치 공통 pointer 이벤트) — 끌어 놓으면 카드 순서를 바꾸고 저장한다.
-    function wireComboDrag(grid, leftCol, rightCol, handle, card, item) {
-      handle.addEventListener('pointerdown', e => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (handle.classList.contains('disabled')) return;
-        e.preventDefault();
-        e.stopPropagation();
-        const cards = comboOrderFromDom(grid, leftCol, rightCol);
-        const startOrder = cards.map(c => c.dataset.id);
-        let dragging = false;
-        let active = true;
+    // v1.5.35: 조합 카드 드래그 — 6점 핸들 대신 카드의 색 띠(HEX 알약 밖)·빈 영역을 눌러 끌어 순서를 바꾼다.
+    // PC 마우스는 5px 넘게 움직이면, 터치는 약 250ms 길게 누르면(그 전에 움직이면 취소해 일반 스크롤 유지) 드래그가 시작된다.
+    // 끌고 있는 카드는 커서를 따라오는 반투명·축소 고스트로 띄우고, 원래 자리는 점선 빈칸(placeholder)으로 남긴다.
+    // 다른 카드들은 FLIP(transform 180ms)로 부드럽게 비켜 준다.
+    const COMBO_DRAG_IGNORE_SELECTOR = 'button, a, input, textarea, select, label, [role="button"], .hex-pill, .combo-detail-btn, .combo-detail-chev';
+    const COMBO_DRAG_MOUSE_THRESHOLD = 5;
+    const COMBO_DRAG_TOUCH_CANCEL = 8;
+    const COMBO_DRAG_LONGPRESS_MS = 250;
+    const COMBO_DRAG_FLIP_MS = 180;
+    const comboFlipDeltas = new WeakMap();
 
-        const begin = () => {
-          if (dragging) return;
-          dragging = true;
-          card.classList.add('is-combo-dragging');
-          closeComboMenu();
+    function wireComboCardDrag(grid, leftCol, rightCol, card, item) {
+      card.addEventListener('dragstart', e => e.preventDefault());
+      card.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target && e.target.closest && e.target.closest(COMBO_DRAG_IGNORE_SELECTOR)) return;
+        if (card.classList.contains('is-combo-placeholder')) return;
+        const pointerId = e.pointerId;
+        const isTouch = e.pointerType === 'touch';
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let lastX = startX;
+        let lastY = startY;
+        let cards = null;
+        let startOrder = null;
+        let ghost = null;
+        let grabDx = 0;
+        let grabDy = 0;
+        let dragging = false;
+        let finished = false;
+        let longPressTimer = 0;
+
+        // 마우스는 누른 순간 글자 선택·기본 드래그를 막아 둔다(짧은 클릭은 그대로 동작한다). 터치는 스크롤을 위해 건드리지 않는다.
+        if (!isTouch) e.preventDefault();
+
+        const restRect = c => {
+          const r = c.getBoundingClientRect();
+          const d = comboFlipDeltas.get(c);
+          if (!d) return r;
+          return { left: r.left - d.dx, right: r.right - d.dx, top: r.top - d.dy, bottom: r.bottom - d.dy, width: r.width, height: r.height };
+        };
+
+        const applyOrder = nextOrder => {
+          const others = cards.filter(c => c !== card);
+          const before = new Map();
+          others.forEach(c => before.set(c, restRect(c)));
+          cards.length = 0;
+          cards.push(...nextOrder);
+          layoutComboColumns(grid, leftCol, rightCol, cards);
+          const moved = [];
+          others.forEach(c => {
+            const f = before.get(c);
+            const l = c.getBoundingClientRect();
+            const dx = f.left - l.left;
+            const dy = f.top - l.top;
+            if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) { comboFlipDeltas.delete(c); return; }
+            comboFlipDeltas.set(c, { dx, dy });
+            c.style.transition = 'none';
+            c.style.transform = `translate(${dx}px, ${dy}px)`;
+            moved.push(c);
+          });
+          if (!moved.length) return;
+          void grid.offsetHeight;
+          requestAnimationFrame(() => {
+            moved.forEach(c => {
+              c.style.transition = `transform ${COMBO_DRAG_FLIP_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+              c.style.transform = '';
+              const token = (c.__comboFlipToken || 0) + 1;
+              c.__comboFlipToken = token;
+              setTimeout(() => {
+                if (c.__comboFlipToken !== token) return;
+                c.style.transition = '';
+                c.style.transform = '';
+                comboFlipDeltas.delete(c);
+              }, COMBO_DRAG_FLIP_MS + 60);
+            });
+          });
         };
 
         const moveTarget = (clientX, clientY) => {
-          // 끌고 있는 카드가 지금 포인터 아래에 있으면 그대로 둔다(2열에서 카드가 놓인 자리로 옮겨진 뒤 같은 자리에서 계속 계산하며 튀는 것 방지)
+          if (!cards) return;
+          // 끌고 있는 카드(점선 빈칸)가 지금 포인터 아래에 있으면 그대로 둔다
           const selfRect = card.getBoundingClientRect();
           if (clientX >= selfRect.left && clientX <= selfRect.right && clientY >= selfRect.top && clientY <= selfRect.bottom) return;
           const others = cards.filter(c => c !== card);
           let target = null;
           let bestScore = Infinity;
           others.forEach(c => {
-            const r = c.getBoundingClientRect();
+            const r = restRect(c);
             const dx = clientX < r.left ? r.left - clientX : (clientX > r.right ? clientX - r.right : 0);
             const dy = clientY < r.top ? r.top - clientY : (clientY > r.bottom ? clientY - r.bottom : 0);
             const score = dx * 1000 + dy; // 같은 가로줄(열)의 카드를 우선한다
             if (score < bestScore) { bestScore = score; target = c; }
           });
           if (!target) return;
-          const r = target.getBoundingClientRect();
+          const r = restRect(target);
           const after = clientY > r.top + r.height / 2;
           const insertAt = others.indexOf(target) + (after ? 1 : 0);
           if (cards.indexOf(card) === insertAt) return;
           const next = others.slice();
           next.splice(insertAt, 0, card);
-          cards.length = 0;
-          cards.push(...next);
-          layoutComboColumns(grid, leftCol, rightCol, cards);
+          applyOrder(next);
+        };
+
+        const moveGhost = (clientX, clientY) => {
+          if (!ghost) return;
+          ghost.style.left = `${clientX - grabDx}px`;
+          ghost.style.top = `${clientY - grabDy}px`;
+        };
+
+        const blockTouchScroll = ev => { if (dragging) ev.preventDefault(); };
+        const suppressClick = ev => { ev.preventDefault(); ev.stopPropagation(); };
+
+        const beginDrag = (clientX, clientY) => {
+          if (dragging || finished) return;
+          dragging = true;
+          if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = 0; }
+          cards = comboOrderFromDom(grid, leftCol, rightCol);
+          startOrder = cards.map(c => c.dataset.id);
+          closeComboMenu();
+          const rect = card.getBoundingClientRect();
+          grabDx = clientX - rect.left;
+          grabDy = clientY - rect.top;
+          ghost = card.cloneNode(true);
+          ghost.classList.add('combo-drag-ghost');
+          ghost.removeAttribute('data-id');
+          ghost.setAttribute('aria-hidden', 'true');
+          ghost.style.width = `${rect.width}px`;
+          ghost.style.left = `${rect.left}px`;
+          ghost.style.top = `${rect.top}px`;
+          document.body.appendChild(ghost);
+          card.classList.add('is-combo-placeholder');
+          document.body.classList.add('combo-drag-active');
+          window.addEventListener('touchmove', blockTouchScroll, { passive: false });
+          moveGhost(clientX, clientY);
         };
 
         const onMove = ev => {
-          if (!active || ev.pointerId !== e.pointerId) return;
-          const dist = Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY);
+          if (finished || ev.pointerId !== pointerId) return;
+          lastX = ev.clientX;
+          lastY = ev.clientY;
           if (!dragging) {
-            if (dist <= 4) return;
-            begin();
+            const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+            if (isTouch) {
+              // 길게 누르기 전에 움직이면 드래그를 포기하고 일반 스크롤에 맡긴다.
+              if (dist > COMBO_DRAG_TOUCH_CANCEL) cleanup();
+              return;
+            }
+            if (dist <= COMBO_DRAG_MOUSE_THRESHOLD) return;
+            beginDrag(ev.clientX, ev.clientY);
           }
           ev.preventDefault();
+          moveGhost(ev.clientX, ev.clientY);
           moveTarget(ev.clientX, ev.clientY);
         };
 
-        const finish = (ev, cancelled) => {
-          if (!active || (ev && ev.pointerId !== e.pointerId)) return;
-          active = false;
+        const cleanup = () => {
+          if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = 0; }
           window.removeEventListener('pointermove', onMove);
           window.removeEventListener('pointerup', onUp);
           window.removeEventListener('pointercancel', onCancel);
+          window.removeEventListener('touchmove', blockTouchScroll);
+        };
+
+        const finish = (ev, cancelled) => {
+          if (finished || (ev && ev.pointerId !== pointerId)) return;
+          finished = true;
+          cleanup();
           if (!dragging) return;
-          card.classList.remove('is-combo-dragging');
+          dragging = false;
+          if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+          ghost = null;
+          card.classList.remove('is-combo-placeholder');
+          document.body.classList.remove('combo-drag-active');
+          // 드래그 직후 따라오는 click 이 색 띠(톤 조절 창) 등을 잘못 열지 않게 잠시 막는다.
+          window.addEventListener('click', suppressClick, true);
+          setTimeout(() => window.removeEventListener('click', suppressClick, true), 450);
           const finalIds = cards.map(c => c.dataset.id);
           if (!cancelled && finalIds.join(',') !== startOrder.join(',')) {
             saveComboOrder(finalIds);
@@ -5051,6 +5167,12 @@
         window.addEventListener('pointermove', onMove, { passive: false });
         window.addEventListener('pointerup', onUp);
         window.addEventListener('pointercancel', onCancel);
+        if (isTouch) {
+          longPressTimer = setTimeout(() => {
+            if (finished || dragging) return;
+            beginDrag(lastX, lastY);
+          }, COMBO_DRAG_LONGPRESS_MS);
+        }
       });
     }
 
@@ -5066,10 +5188,9 @@
     const SVG_CHEVRON_DOWN = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4.25L6 7.75L9.5 4.25"/></svg>`;
     // v1.5.34: 픽셀 도구 아이콘(지우개·채우기·스포이드) — 얇은 선 모노크롬 SVG
     const SVG_TOOL_ERASER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7 21-4.3-4.3a1.5 1.5 0 0 1 0-2.1l9.6-9.6a1.5 1.5 0 0 1 2.1 0l5.6 5.6a1.5 1.5 0 0 1 0 2.1L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>`;
-    const SVG_TOOL_FILL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>`;
+    // v1.5.35: 채우기 아이콘 — 4안 물방울(솔리드 currentColor 물방울 + 내부 하이라이트 곡선 cutout). 픽셀·무지 공통.
+    const SVG_TOOL_FILL = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 4.3C9.9 7.2 6 11.6 6 15.5c0 2.7 2.4 4.4 6 4.4s6-1.7 6-4.4c0-3.9-3.9-8.3-6-11.2Z"/><path class="fill-hl" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" d="M9.2 13.7c-.6 1.6-.5 3.3.4 4.3.5.5 1 .8 1.6 1"/></svg>`;
     const SVG_TOOL_EYEDROPPER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>`;
-    // v1.5.34: 조합 카드 드래그 핸들 6점 그립
-    const SVG_DRAG_GRIP = `<svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="2.5" cy="3" r="1.05"/><circle cx="7.5" cy="3" r="1.05"/><circle cx="2.5" cy="8" r="1.05"/><circle cx="7.5" cy="8" r="1.05"/><circle cx="2.5" cy="13" r="1.05"/><circle cx="7.5" cy="13" r="1.05"/></svg>`;
 
     let activeTab = 'colors';
     let starOnly = false;
@@ -5626,10 +5747,11 @@
         return;
       }
 
-      // v1.5.34: 기본순(드래그 순서) → 최신순 → 이름순. 드래그 핸들은 기본순이고 검색·필터가 없을 때만 동작한다.
+      // v1.5.34: 기본순(드래그 순서) → 최신순 → 이름순.
+      // v1.5.35: 6점 핸들은 없앴다. 기본순이고 검색·필터가 없을 때만 카드의 색 띠·빈 영역을 끌어 순서를 바꾼다.
       const sortedItems = sortComboItems(items, comboSortMode);
-      const showComboHandle = comboSortMode === 'custom';
-      const comboCanReorder = showComboHandle && !q && !starOnly && sortedItems.length > 1;
+      const comboCanReorder = comboSortMode === 'custom' && !q && !starOnly && sortedItems.length > 1;
+      if (comboCanReorder) grid.classList.add('combo-reorderable');
 
       // v1.5.25: comboId 로 조합에 연결된 저장 그림을 찾아 제목 옆 ⌄ 로 펼쳐 보여 준다.
       const allDrawings = getAllCanvasItems();
@@ -5711,18 +5833,6 @@
         titleWrap.className = 'card-title-wrap';
         const titleRow = document.createElement('div');
         titleRow.className = 'card-title-row';
-        // v1.5.34: 기본순일 때 제목 줄 맨 왼쪽에 6점 드래그 핸들(최신순·이름순은 숨김)
-        let dragHandle = null;
-        if (showComboHandle) {
-          dragHandle = document.createElement('button');
-          dragHandle.type = 'button';
-          dragHandle.className = 'combo-drag-handle' + (comboCanReorder ? '' : ' disabled');
-          dragHandle.setAttribute('aria-label', `${item.title || '조합'} 순서 바꾸기 핸들`);
-          dragHandle.title = comboCanReorder ? '끌어서 순서 바꾸기' : '검색·필터를 지우면 순서를 바꿀 수 있어요';
-          if (!comboCanReorder) dragHandle.setAttribute('aria-disabled', 'true');
-          dragHandle.innerHTML = SVG_DRAG_GRIP;
-          titleRow.appendChild(dragHandle);
-        }
         const titleEl = document.createElement('h2');
         titleEl.className = 'card-title';
         if (hasDetailContent) {
@@ -5892,7 +6002,7 @@
         }
 
         card.appendChild(body);
-        if (dragHandle && comboCanReorder) wireComboDrag(grid, leftCol, rightCol, dragHandle, card, item);
+        if (comboCanReorder) wireComboCardDrag(grid, leftCol, rightCol, card, item);
         if (twoCol) (index % 2 === 0 ? leftCol : rightCol).appendChild(card);
         else grid.appendChild(card);
       });
@@ -8617,6 +8727,11 @@
         const pts = Array.isArray(s.p) ? s.p
           .filter(p => Array.isArray(p) && p.length >= 2 && isFinite(p[0]) && isFinite(p[1]))
           .map(p => [Number(p[0]), Number(p[1])]) : [];
+        // v1.5.35: 무지 캔버스 채우기(fill) 항목 — 누른 위치(정규화 좌표)만 담고 그릴 때 그 자리에서 다시 채운다.
+        if (s.t === 'flood') {
+          if (pts.length) out.push({ c: color, w, p: [pts[0]], t: 'flood' });
+          return;
+        }
         const t = normalizeBrushType(s.t);
         if (pts.length) out.push({ c: color, w, p: pts, t });
       });
@@ -9306,7 +9421,34 @@
     function drawFreeStrokesTo(ctx, strokes, w, h, scale) {
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
+      let floodScratch = null;
+      let floodScratchCtx = null;
       strokes.forEach(s => {
+        // v1.5.35: 무지 캔버스 채우기 — 지금까지 그린 픽셀을 임시 캔버스에 복사해 4방향 BFS 로 채운 뒤 되그린다.
+        if (s && s.t === 'flood') {
+          if (!floodScratch) {
+            floodScratch = document.createElement('canvas');
+            floodScratch.width = w;
+            floodScratch.height = h;
+            floodScratchCtx = floodScratch.getContext('2d');
+            const m = typeof ctx.getTransform === 'function' ? ctx.getTransform() : { a: 1, d: 1, e: 0, f: 0 };
+            if (m.a === 1 && m.d === 1) {
+              floodScratchCtx.drawImage(ctx.canvas, m.e, m.f, w, h, 0, 0, w, h);
+            }
+          }
+          if (floodScratchCtx) {
+            const pt = (s.p && s.p[0]) || null;
+            const rgb = hexToRgb(normalizeHex(s.c) || PIXEL_DEFAULT_COLOR);
+            if (pt && rgb) {
+              const sx = Math.max(0, Math.min(w - 1, Math.round(pt[0] * w)));
+              const sy = Math.max(0, Math.min(h - 1, Math.round(pt[1] * h)));
+              const img = floodScratchCtx.getImageData(0, 0, w, h);
+              if (floodFillPixels(img.data, w, h, sx, sy, rgb, FREE_FILL_TOLERANCE)) floodScratchCtx.putImageData(img, 0, 0);
+            }
+            ctx.drawImage(floodScratch, 0, 0, w, h);
+          }
+          return;
+        }
         const color = s.c || '#000000';
         const lw = Math.max(1, (s.w || 10) * scale);
         const pts = s.p || [];
@@ -10195,6 +10337,92 @@
       return [(clientX - rect.left) / rect.width, (clientY - rect.top) / rect.height];
     }
 
+    // v1.5.35: 무지 캔버스 채우기·스포이드
+    // 안티에일리어싱·질감 브러시 경계도 자연스럽게 메우도록 색 차이에 약간의 관용도(tolerance ~28)를 둔다.
+    const FREE_FILL_TOLERANCE = 28;
+
+    // 4방향 BFS flood fill — visited(Uint8Array)에 넣은 칸은 다시 넣지 않아 무한루프가 없다.
+    function floodFillPixels(data, w, h, sx, sy, rgb, tol) {
+      const startIdx = sy * w + sx;
+      const startOff = startIdx * 4;
+      const tr = data[startOff], tg = data[startOff + 1], tb = data[startOff + 2];
+      // 이미 같은 색이면 채울 것이 없다.
+      if (Math.abs(tr - rgb.r) <= 2 && Math.abs(tg - rgb.g) <= 2 && Math.abs(tb - rgb.b) <= 2) return false;
+      const tolSq = tol * tol;
+      const total = w * h;
+      const visited = new Uint8Array(total);
+      const stack = new Int32Array(total);
+      let sp = 0;
+      stack[sp++] = startIdx;
+      visited[startIdx] = 1;
+      let changed = false;
+      while (sp > 0) {
+        const p = stack[--sp];
+        const o = p * 4;
+        const dr = data[o] - tr, dg = data[o + 1] - tg, db = data[o + 2] - tb;
+        if (dr * dr + dg * dg + db * db > tolSq) continue;
+        data[o] = rgb.r; data[o + 1] = rgb.g; data[o + 2] = rgb.b; data[o + 3] = 255;
+        changed = true;
+        const x = p % w;
+        const y = (p - x) / w;
+        if (x > 0 && !visited[p - 1]) { visited[p - 1] = 1; stack[sp++] = p - 1; }
+        if (x < w - 1 && !visited[p + 1]) { visited[p + 1] = 1; stack[sp++] = p + 1; }
+        if (y > 0 && !visited[p - w]) { visited[p - w] = 1; stack[sp++] = p - w; }
+        if (y < h - 1 && !visited[p + w]) { visited[p + w] = 1; stack[sp++] = p + w; }
+      }
+      return changed;
+    }
+
+    // 무지 캔버스 채우기 — 클릭/탭한 위치의 현재 캔버스 픽셀(getImageData)을 기준으로 빈 영역을 현재 색으로 채운다.
+    function fillFreeRegionAt(clientX, clientY) {
+      if (!freeCanvas || !freeCtx) return false;
+      const rect = freeCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+      const nx = (clientX - rect.left) / rect.width;
+      const ny = (clientY - rect.top) / rect.height;
+      if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return false;
+      const w = freeCanvas.width, h = freeCanvas.height;
+      const sx = Math.max(0, Math.min(w - 1, Math.floor(nx * w)));
+      const sy = Math.max(0, Math.min(h - 1, Math.floor(ny * h)));
+      const fillHex = normalizeHex(pixel.color || PIXEL_DEFAULT_COLOR) || PIXEL_DEFAULT_COLOR;
+      const rgb = hexToRgb(fillHex);
+      if (!rgb) return false;
+      // 먼저 지금 화면 픽셀에 채워 보고, 바뀐 게 없으면 기록하지 않는다.
+      const img = freeCtx.getImageData(0, 0, w, h);
+      if (!floodFillPixels(img.data, w, h, sx, sy, rgb, FREE_FILL_TOLERANCE)) return false;
+      // 채우기 전으로 [이전으로]가 돌아올 수 있도록 채우기 항목을 획 목록에 남긴다(그릴 때 같은 자리에서 다시 채운다).
+      pixel.strokes.push({ c: fillHex, w: 10, t: 'flood', p: [[nx, ny]] });
+      paintFreeCanvas();
+      pushFreeHistory();
+      queuePixelSave();
+      writeCanvasDraft();
+      return true;
+    }
+
+    // 무지 캔버스 스포이드 — 누른 위치의 픽셀 색을 HEX 로 뽑아 현재 브러시 색으로 두고 기본 붓 모드로 돌아간다.
+    function pickFreeColorAt(clientX, clientY) {
+      if (!freeCanvas || !freeCtx) return false;
+      const rect = freeCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return false;
+      const x = Math.floor(((clientX - rect.left) / rect.width) * freeCanvas.width);
+      const y = Math.floor(((clientY - rect.top) / rect.height) * freeCanvas.height);
+      if (x < 0 || y < 0 || x >= freeCanvas.width || y >= freeCanvas.height) return false;
+      const d = freeCtx.getImageData(x, y, 1, 1).data;
+      if (!d || d[3] < 10) return false; // 투명한 빈 픽셀은 무시
+      const hex = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+      // 아직 아무것도 그리지 않은 여백(CANVAS_BG)도 빈 픽셀로 본다.
+      if (hex.toLowerCase() === CANVAS_BG.toLowerCase()) return false;
+      pixel.color = hex;
+      setPixelTool('brush');
+      if (canvasCombo && canvasCombo.view === 'combo' && !canvasCombo.colors.includes(hex)) {
+        canvasCombo.colors.push(hex);
+      }
+      renderCanvasPicks();
+      queuePixelSave();
+      setPixelStatus(`${hex} 색을 스포이드로 뽑았어요.`);
+      return true;
+    }
+
     function initFreeCanvas(canvas) {
       freeCanvas = canvas;
       freeCtx = canvas.getContext('2d');
@@ -10226,6 +10454,10 @@
       const start = (clientX, clientY) => {
         const pt = freePointFrom(clientX, clientY);
         if (!pt) return;
+        // v1.5.35: 무지 모드도 픽셀 모드와 같은 도구(지우개·물방울 채우기·스포이드)를 쓴다.
+        const tool = normalizePixelTool(pixel.tool);
+        if (tool === 'fill') { fillFreeRegionAt(clientX, clientY); return; }
+        if (tool === 'eyedropper') { pickFreeColorAt(clientX, clientY); return; }
         const color = pixel.eraser ? CANVAS_BG : (pixel.color || PIXEL_DEFAULT_COLOR);
         // 지우개는 깨끗이 지워지도록 항상 매끈한 펜 굵기로 그린다.
         const tex = pixel.eraser ? 'pen' : normalizeBrushType(pixel.brushType);
@@ -10891,51 +11123,35 @@
       brushBtn.addEventListener('click', () => setBrushMenuOpen(brushMenu.hidden));
       brushWrap.append(brushBtn, brushMenu);
 
-      // v1.5.25: [브러시 ⌄]·[지우개]를 한 묶음으로 오른쪽에 붙인다(픽셀 모드에선 [지우개]만 남아 오른쪽).
-      // v1.5.34: 픽셀 모드는 글자 [지우개] 대신 아이콘 버튼 3개(지우개·채우기·스포이드), 무지 모드는 기존 글자 버튼 그대로.
+      // v1.5.25: [브러시 ⌄]·[지우개]를 한 묶음으로 오른쪽에 붙인다.
+      // v1.5.35: 무지·픽셀 모두 같은 32×32 아이콘 버튼 3개(지우개 · 물방울 채우기 · 스포이드)로 통일한다.
       const brushTools = document.createElement('div');
       brushTools.className = 'canvas-brush-tools';
       brushTools.append(brushWrap);
 
-      let eraserBtn = null;
-      pixelFillBtn = null;
-      pixelEyedropBtn = null;
-      if (pixel.mode === 'free') {
-        eraserBtn = document.createElement('button');
-        eraserBtn.type = 'button';
-        eraserBtn.className = 'pixel-btn' + (pixel.eraser ? ' active' : '');
-        eraserBtn.textContent = '지우개';
-        eraserBtn.setAttribute('aria-pressed', pixel.eraser ? 'true' : 'false');
-        eraserBtn.addEventListener('click', () => {
-          setPixelTool(pixel.tool === 'eraser' ? 'brush' : 'eraser');
-          renderCanvasPicks();
-        });
-        brushTools.appendChild(eraserBtn);
-      } else {
-        const makeToolIconBtn = (id, label, svg, onClick) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.id = id;
-          btn.className = 'pixel-tool-icon';
-          btn.title = label;
-          btn.setAttribute('aria-label', label);
-          btn.setAttribute('aria-pressed', 'false');
-          btn.innerHTML = svg;
-          btn.addEventListener('click', onClick);
-          return btn;
-        };
-        eraserBtn = makeToolIconBtn('pixelToolEraser', '지우개', SVG_TOOL_ERASER, () => {
-          setPixelTool(normalizePixelTool(pixel.tool) === 'eraser' ? 'brush' : 'eraser');
-          renderCanvasPicks();
-        });
-        pixelFillBtn = makeToolIconBtn('pixelToolFill', '채우기', SVG_TOOL_FILL, () => {
-          setPixelTool(normalizePixelTool(pixel.tool) === 'fill' ? 'brush' : 'fill');
-        });
-        pixelEyedropBtn = makeToolIconBtn('pixelToolEyedropper', '스포이드', SVG_TOOL_EYEDROPPER, () => {
-          setPixelTool(normalizePixelTool(pixel.tool) === 'eyedropper' ? 'brush' : 'eyedropper');
-        });
-        brushTools.append(eraserBtn, pixelFillBtn, pixelEyedropBtn);
-      }
+      const makeToolIconBtn = (id, label, svg, onClick) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = id;
+        btn.className = 'pixel-tool-icon';
+        btn.title = label;
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('aria-pressed', 'false');
+        btn.innerHTML = svg;
+        btn.addEventListener('click', onClick);
+        return btn;
+      };
+      const eraserBtn = makeToolIconBtn('pixelToolEraser', '지우개', SVG_TOOL_ERASER, () => {
+        setPixelTool(normalizePixelTool(pixel.tool) === 'eraser' ? 'brush' : 'eraser');
+        renderCanvasPicks();
+      });
+      pixelFillBtn = makeToolIconBtn('pixelToolFill', '채우기', SVG_TOOL_FILL, () => {
+        setPixelTool(normalizePixelTool(pixel.tool) === 'fill' ? 'brush' : 'fill');
+      });
+      pixelEyedropBtn = makeToolIconBtn('pixelToolEyedropper', '스포이드', SVG_TOOL_EYEDROPPER, () => {
+        setPixelTool(normalizePixelTool(pixel.tool) === 'eyedropper' ? 'brush' : 'eyedropper');
+      });
+      brushTools.append(eraserBtn, pixelFillBtn, pixelEyedropBtn);
       brushRow.appendChild(brushTools);
       wrap.appendChild(brushRow);
 
