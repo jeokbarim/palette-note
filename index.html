@@ -1723,12 +1723,12 @@
       background: var(--surface-soft);
     }
 
-    /* Palette Grid (조합 Tab) — v1.5.28: 같은 줄 카드 높이를 꽉 맞춘다(2안) */
+    /* Palette Grid (조합 Tab) — v1.5.30: 기본 접힘 카드는 같은 높이, 펼친 카드가 옆 카드를 늘리지 않게 start */
     .grid {
       display: grid;
       grid-template-columns: 1fr;
       gap: 14px;
-      align-items: stretch;
+      align-items: start;
     }
 
     @media (min-width: 680px) {
@@ -1808,6 +1808,7 @@
       align-items: center;
       gap: 2px;
       min-width: 0;
+      min-height: 26px;
     }
 
     .card-title-row .card-title {
@@ -1843,6 +1844,55 @@
 
     .combo-linked-toggle:hover {
       background: var(--surface-soft);
+    }
+
+    /* v1.5.30: 카드 내용(바탕·실·포인트·메모·HEX 칩)은 제목 자체를 눌러 펼친다(A안).
+       제목 옆 화살표는 폭을 차지하지 않게 제목 끝에 붙여, 좁은 화면에서도 제목이 줄바꿈되지 않는다. */
+    .card-title .combo-detail-btn {
+      display: inline;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      line-height: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .combo-detail-chev {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      position: relative;
+      left: 3px;
+      width: 0;
+      height: 12px;
+      overflow: visible;
+      vertical-align: middle;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .combo-detail-chev svg {
+      flex: 0 0 auto;
+      display: block;
+      width: 12px;
+      height: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .combo-detail-btn[aria-expanded="true"] .combo-detail-chev svg {
+      transform: rotate(180deg);
+    }
+
+    .combo-detail-btn:hover .combo-detail-chev {
+      color: var(--text);
     }
 
     .combo-linked-drawings {
@@ -1963,19 +2013,19 @@
       white-space: pre-wrap;
     }
 
-    /* v1.5.28: 팔레트 카드 메모는 목록에서 1줄로 접고, 누르면 전체를 펼친다(2안) */
+    /* v1.5.30: 조합 카드의 바탕·실/포인트/메모는 기본 접힘, 제목 옆 화살표로 펼친다(A안) */
+    .card .meta-list,
     .card .memo-text {
-      line-height: 1.5;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
+      display: none;
     }
 
-    .card .memo-text.is-expanded {
-      white-space: pre-wrap;
-      overflow: visible;
-      text-overflow: clip;
+    .card.is-detail-expanded .meta-list {
+      display: flex;
+    }
+
+    .card.is-detail-expanded .memo-text {
+      display: block;
+      line-height: 1.5;
       word-break: break-word;
     }
 
@@ -3683,12 +3733,12 @@
       background: var(--surface);
     }
 
-    /* v1.5.28: 목록 카드에서는 HEX 칩 줄을 접어 두고, 메모를 눌러 펼쳤을 때만 보여 준다(2안) */
+    /* v1.5.30: 목록 카드에서는 HEX 칩 줄을 접어 두고, 제목 옆 화살표로 펼쳤을 때만 보여 준다(A안) */
     .card > .combo-hex-wrap {
       display: none;
     }
 
-    .card.is-memo-expanded > .combo-hex-wrap {
+    .card.is-detail-expanded > .combo-hex-wrap {
       display: flex;
     }
 
@@ -3792,7 +3842,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.29</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.30</span>
     </footer>
   </div>
 
@@ -4228,7 +4278,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.29';
+    const APP_VERSION = 'v1.5.30';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4719,8 +4769,8 @@
     let pendingDeleteId = null;
     // v1.5.25: 연결된 그림을 펼쳐 둔 조합 id (기본은 모두 접힘)
     const expandedComboIds = new Set();
-    // v1.5.28: 메모·HEX 칩을 펼쳐 둔 조합 id (기본은 1줄 접힘)
-    const expandedComboMemoIds = new Set();
+    // v1.5.30: 카드 내용(바탕·실·포인트·메모·HEX 칩)을 펼쳐 둔 조합 id (기본은 모두 접힘)
+    const expandedComboDetailIds = new Set();
     let currentPhotoData = '';
 
     const SORT_MODES = ['custom', 'hue', 'light'];
@@ -5257,8 +5307,12 @@
         card.dataset.id = item.id;
         const linkedDrawings = allDrawings.filter(g => g && g.comboId === item.id);
         const linkedExpanded = linkedDrawings.length > 0 && expandedComboIds.has(item.id);
-        const memoExpanded = expandedComboMemoIds.has(item.id);
-        if (memoExpanded) card.classList.add('is-memo-expanded');
+        // v1.5.30: 바탕·실/포인트/메모/HEX 칩(5색 이상) 중 하나라도 있는 카드만 내용 펼치기 토글을 둔다(A안)
+        const comboColors = item.colors || ['#ebd8f2', '#fffabc'];
+        const useHexWrap = comboColors.length >= 5;
+        const hasDetailContent = Boolean(item.base || item.accent || item.memo) || useHexWrap;
+        const detailExpanded = hasDetailContent && expandedComboDetailIds.has(item.id);
+        if (detailExpanded) card.classList.add('is-detail-expanded');
 
         const strip = document.createElement('div');
         strip.className = 'swatch-strip' + (paletteGrayscale ? ' gray-preview' : '');
@@ -5273,8 +5327,6 @@
           }
         });
         // v1.5.22: 5~6색 조합은 HEX 알약이 좁은 칸에서 잘리지 않도록 띠 아래 3개씩 2줄 코드 줄로 보여 준다.
-        const comboColors = item.colors || ['#ebd8f2', '#fffabc'];
-        const useHexWrap = comboColors.length >= 5;
         comboColors.forEach(hex => {
           const col = document.createElement('div');
           col.className = 'swatch-col';
@@ -5356,7 +5408,30 @@
         titleRow.className = 'card-title-row';
         const titleEl = document.createElement('h2');
         titleEl.className = 'card-title';
-        titleEl.textContent = item.title || '';
+        if (hasDetailContent) {
+          const detailBtn = document.createElement('button');
+          detailBtn.type = 'button';
+          detailBtn.className = 'combo-detail-btn';
+          detailBtn.dataset.id = item.id;
+          detailBtn.setAttribute('aria-expanded', detailExpanded ? 'true' : 'false');
+          detailBtn.setAttribute('aria-label', `${item.title || '조합'} 내용 ${detailExpanded ? '접기' : '펼치기'}`);
+          detailBtn.title = detailExpanded ? '내용 접기' : '내용 펼치기';
+          detailBtn.textContent = item.title || '';
+          const detailChev = document.createElement('span');
+          detailChev.className = 'combo-detail-chev';
+          detailChev.setAttribute('aria-hidden', 'true');
+          detailChev.innerHTML = SVG_CHEVRON_DOWN;
+          detailBtn.appendChild(detailChev);
+          detailBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            if (expandedComboDetailIds.has(item.id)) expandedComboDetailIds.delete(item.id);
+            else expandedComboDetailIds.add(item.id);
+            render();
+          });
+          titleEl.appendChild(detailBtn);
+        } else {
+          titleEl.textContent = item.title || '';
+        }
         titleRow.appendChild(titleEl);
         if (linkedDrawings.length) {
           const linkedToggle = document.createElement('button');
@@ -5441,23 +5516,8 @@
 
         if (item.memo) {
           const p = document.createElement('p');
-          p.className = 'memo-text' + (memoExpanded ? ' is-expanded' : '');
+          p.className = 'memo-text';
           p.textContent = item.memo;
-          p.setAttribute('role', 'button');
-          p.setAttribute('tabindex', '0');
-          p.setAttribute('aria-expanded', memoExpanded ? 'true' : 'false');
-          const toggleMemo = () => {
-            if (expandedComboMemoIds.has(item.id)) expandedComboMemoIds.delete(item.id);
-            else expandedComboMemoIds.add(item.id);
-            render();
-          };
-          p.addEventListener('click', toggleMemo);
-          p.addEventListener('keydown', e => {
-            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-              e.preventDefault();
-              toggleMemo();
-            }
-          });
           body.appendChild(p);
         }
 
