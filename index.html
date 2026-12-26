@@ -4967,9 +4967,11 @@
         });
         return;
       }
+      // 2열: 짝수 인덱스는 왼쪽 열의 i/2 자리, 홀수 인덱스는 오른쪽 열의 i/2 자리에 정확히 꽂는다.
       cards.forEach((card, i) => {
         const target = i % 2 === 0 ? leftCol : rightCol;
-        if (card.parentNode !== target) target.appendChild(card);
+        const ref = target.children[Math.floor(i / 2)] || null;
+        if (ref !== card) target.insertBefore(card, ref);
       });
     }
 
