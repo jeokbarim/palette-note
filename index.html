@@ -567,26 +567,46 @@
       gap: 5px;
     }
 
-    .canvas-pixel-dim {
+    /* v1.5.31: 픽셀 직접 입력칸을 조선일보명조체·시각 12.5px로 통일.
+       테두리와 박스는 래퍼(.canvas-pixel-dim-wrap)가 두고, 안쪽 input 은 iOS 자동 확대 방지를 위해
+       실제 16px 를 유지한 채 transform scale(0.78125) 로 줄여 보인다(16 × 0.78125 = 12.5px). */
+    .canvas-pixel-dim-wrap {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       width: 36px;
       height: 28px;
-      padding: 0 2px;
       border: 1px solid var(--text);
       border-radius: 0;
       background: var(--surface);
+      overflow: hidden;
+    }
+
+    .canvas-pixel-dim {
+      flex: 0 0 auto;
+      width: calc(100% / 0.78125);
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
       color: var(--text);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 16px; /* iOS Safari 자동 확대 방지 */
+      font-family: 'ChosunIlboMyungjo', 'Pretendard', serif;
+      font-size: 16px; /* iOS Safari 자동 확대 방지 — 시각 크기는 transform scale 로 12.5px */
       font-weight: 400;
       line-height: 1;
       text-align: center;
       outline: none;
+      transform: scale(0.78125);
+      transform-origin: center center;
       -webkit-appearance: none;
       appearance: none;
     }
 
     .canvas-pixel-times {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: inherit;
       font-size: 11.5px;
       color: var(--text-muted);
     }
@@ -1763,11 +1783,12 @@
       padding: 6px 4px;
     }
 
+    /* v1.5.31: 팔레트 탭 HEX 알약은 1~6색 모두 같은 10px·패딩 2px 3px로 통일(색 개수와 무관하게 항상 표시) */
     .hex-pill {
       font-family: var(--mono);
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 400;
-      padding: 2px 5px;
+      padding: 2px 3px;
       border-radius: 0;
       background: rgba(255, 255, 255, 0.88);
       color: #161618;
@@ -1876,7 +1897,28 @@
       overflow: visible;
       vertical-align: middle;
       color: var(--text-muted);
-      pointer-events: none;
+      /* v1.5.31: 화살표를 직접 눌러도 펼쳐지도록 클릭을 받는다(레이아웃 폭은 0 그대로) */
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* v1.5.31: 12px 화살표를 손가락으로 누를 수 있게 판정 영역만 넓힌다(글자 줄바꿈에 영향 없음) */
+    .combo-detail-chev::after {
+      content: '';
+      position: absolute;
+      top: -12px;
+      bottom: -12px;
+      left: -6px;
+      right: -10px;
+    }
+
+    /* 연결 그림 ⌄ 토글이 오른쪽에 있으면 화살표 판정 영역이 그 버튼을 가리지 않게 하고, 버튼을 화살표 오른쪽으로 비켜 둔다 */
+    .card-title-row:has(.combo-detail-chev) .combo-linked-toggle {
+      margin-left: 14px;
+    }
+
+    .card-title-row:has(.combo-linked-toggle) .combo-detail-chev::after {
+      right: 0;
     }
 
     .combo-detail-chev svg {
@@ -2014,8 +2056,10 @@
     }
 
     /* v1.5.30: 조합 카드의 바탕·실/포인트/메모는 기본 접힘, 제목 옆 화살표로 펼친다(A안) */
+    /* v1.5.31: 조합 카드 사진도 기본 접힘 — 펼쳤을 때만 .meta-list·.memo-text와 함께 보인다 */
     .card .meta-list,
-    .card .memo-text {
+    .card .memo-text,
+    .card .card-photo {
       display: none;
     }
 
@@ -2027,6 +2071,10 @@
       display: block;
       line-height: 1.5;
       word-break: break-word;
+    }
+
+    .card.is-detail-expanded .card-photo {
+      display: block;
     }
 
     .delete-confirm {
@@ -3842,7 +3890,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.30</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.31</span>
     </footer>
   </div>
 
@@ -4278,7 +4326,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.30';
+    const APP_VERSION = 'v1.5.31';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4876,11 +4924,11 @@
       }, 1500);
     }
 
-    function copyHexValue(rawHex, labelEl, copiedText = '복사됨 ✓') {
+    function copyHexValue(rawHex, labelEl, copiedText = '복사됨 ✓', restoreText = null) {
       const hex = (normalizeHex(rawHex) || String(rawHex || '')).toLowerCase();
       if (!hex) return;
       copyTextToClipboard(hex).then(ok => {
-        if (ok) flashCopiedLabel(labelEl, hex, copiedText);
+        if (ok) flashCopiedLabel(labelEl, restoreText || hex, copiedText);
         else if (typeof openHexCopyManual === 'function') openHexCopyManual(hex);
         else showShareToast('복사가 막혔어요. 길게 눌러 선택해 주세요.');
       });
@@ -5307,10 +5355,10 @@
         card.dataset.id = item.id;
         const linkedDrawings = allDrawings.filter(g => g && g.comboId === item.id);
         const linkedExpanded = linkedDrawings.length > 0 && expandedComboIds.has(item.id);
-        // v1.5.30: 바탕·실/포인트/메모/HEX 칩(5색 이상) 중 하나라도 있는 카드만 내용 펼치기 토글을 둔다(A안)
+        // v1.5.31: 바탕·실/포인트/메모/사진 중 하나라도 있는 카드만 내용 펼치기 토글을 둔다(A안)
+        // (5~6색 별도 HEX 칩 줄은 없앴다 — 색 개수와 무관하게 띠 안 .hex-pill로 항상 보여 준다)
         const comboColors = item.colors || ['#ebd8f2', '#fffabc'];
-        const useHexWrap = comboColors.length >= 5;
-        const hasDetailContent = Boolean(item.base || item.accent || item.memo) || useHexWrap;
+        const hasDetailContent = Boolean(item.base || item.accent || item.memo || item.photo);
         const detailExpanded = hasDetailContent && expandedComboDetailIds.has(item.id);
         if (detailExpanded) card.classList.add('is-detail-expanded');
 
@@ -5326,75 +5374,35 @@
             openToneModal(item);
           }
         });
-        // v1.5.22: 5~6색 조합은 HEX 알약이 좁은 칸에서 잘리지 않도록 띠 아래 3개씩 2줄 코드 줄로 보여 준다.
+        // v1.5.31: 팔레트 탭은 모든 색 코드를 띠 안에 10px로 통일해 항상 보여 준다.
+        // 표시는 '#' 없는 소문자 6자리, 복사되는 값은 기존처럼 '#'을 포함한 형태(hex) 그대로다.
         comboColors.forEach(hex => {
           const col = document.createElement('div');
           col.className = 'swatch-col';
           col.style.background = hex;
 
-          if (!useHexWrap) {
-            const pill = document.createElement('span');
-            pill.className = 'hex-pill';
-            pill.textContent = hex.toLowerCase();
-            pill.title = '눌러서 복사';
-            pill.setAttribute('role', 'button');
-            pill.setAttribute('tabindex', '0');
-            pill.addEventListener('click', e => {
+          const hexText = hex.toLowerCase().replace(/^#/, '');
+          const pill = document.createElement('span');
+          pill.className = 'hex-pill';
+          pill.textContent = hexText;
+          pill.title = '눌러서 복사';
+          pill.setAttribute('role', 'button');
+          pill.setAttribute('tabindex', '0');
+          pill.addEventListener('click', e => {
+            e.stopPropagation();
+            copyHexValue(hex, pill, '복사됨', hexText);
+          });
+          pill.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+              e.preventDefault();
               e.stopPropagation();
-              copyHexValue(hex, pill, '복사됨');
-            });
-            pill.addEventListener('keydown', e => {
-              if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
-                e.preventDefault();
-                e.stopPropagation();
-                copyHexValue(hex, pill, '복사됨');
-              }
-            });
-            col.appendChild(pill);
-          }
+              copyHexValue(hex, pill, '복사됨', hexText);
+            }
+          });
+          col.appendChild(pill);
           strip.appendChild(col);
         });
         card.appendChild(strip);
-        if (useHexWrap) {
-          const hexWrap = document.createElement('div');
-          hexWrap.className = 'combo-hex-wrap';
-          hexWrap.setAttribute('aria-label', `${item.title || '조합'} 색 코드`);
-          comboColors.forEach(hex => {
-            const hexNorm = (normalizeHex(hex) || hex).toLowerCase();
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'combo-hex-chip';
-            chip.title = '눌러서 복사';
-            chip.setAttribute('aria-label', `${hexNorm} 복사`);
-            const dot = document.createElement('span');
-            dot.className = 'combo-hex-dot';
-            dot.style.background = hexNorm;
-            const code = document.createElement('span');
-            code.className = 'combo-hex-text';
-            code.textContent = hexNorm;
-            chip.append(dot, code);
-            chip.addEventListener('click', e => {
-              e.stopPropagation();
-              copyTextToClipboard(hexNorm).then(ok => {
-                if (ok) {
-                  clearTimeout(chip._copiedTimer);
-                  chip.classList.add('copied');
-                  code.textContent = '복사됨';
-                  chip._copiedTimer = setTimeout(() => {
-                    chip.classList.remove('copied');
-                    code.textContent = hexNorm;
-                  }, 1500);
-                } else if (typeof openHexCopyManual === 'function') {
-                  openHexCopyManual(hexNorm);
-                } else {
-                  showShareToast('복사가 막혔어요. 길게 눌러 선택해 주세요.');
-                }
-              });
-            });
-            hexWrap.appendChild(chip);
-          });
-          card.appendChild(hexWrap);
-        }
 
         const body = document.createElement('div');
         body.className = 'card-body';
@@ -10098,6 +10106,15 @@
       };
       const pixelColsInput = makeDimInput('canvas-pixel-cols', `가로 칸 수 (${PIXEL_MIN_SIZE}~${PIXEL_MAX_SIZE})`);
       const pixelRowsInput = makeDimInput('canvas-pixel-rows', `세로 칸 수 (${PIXEL_MIN_SIZE}~${PIXEL_MAX_SIZE})`);
+      // v1.5.31: 테두리·박스 크기는 래퍼가 맡고 안쪽 input 은 16px 실제 크기를 0.78125 로 줄여 시각 12.5px 로 보인다.
+      const wrapDimInput = inp => {
+        const wrap = document.createElement('span');
+        wrap.className = 'canvas-pixel-dim-wrap';
+        wrap.appendChild(inp);
+        return wrap;
+      };
+      const pixelColsWrap = wrapDimInput(pixelColsInput);
+      const pixelRowsWrap = wrapDimInput(pixelRowsInput);
       const pixelTimes = document.createElement('span');
       pixelTimes.className = 'canvas-pixel-times';
       pixelTimes.setAttribute('aria-hidden', 'true');
@@ -10123,7 +10140,7 @@
           }
         });
       });
-      pixelCustomRow.append(pixelColsInput, pixelTimes, pixelRowsInput, pixelApplyBtn);
+      pixelCustomRow.append(pixelColsWrap, pixelTimes, pixelRowsWrap, pixelApplyBtn);
       pixelCustom.append(pixelCustomLabel, pixelCustomRow);
       pixelMenu.appendChild(pixelCustom);
       pixelBtn.addEventListener('click', () => setPixelMenuOpen(pixelMenu.hidden));
