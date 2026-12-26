@@ -244,6 +244,40 @@
       color: var(--text-muted);
     }
 
+    /* v1.5.34: 픽셀 모드 도구(지우개·채우기·스포이드) — 32×32 각진 아이콘 버튼, 글자 없음.
+       선택된 도구만 검정 반전, 나머지는 흰 배경 + --border 1px 테두리(그림자·둥근 모서리 없음). */
+    .pixel-tool-icon {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: none;
+      cursor: pointer;
+      -webkit-appearance: none;
+      appearance: none;
+      touch-action: manipulation;
+    }
+
+    .pixel-tool-icon svg {
+      display: block;
+      width: 19px;
+      height: 19px;
+      pointer-events: none;
+    }
+
+    .pixel-tool-icon.active {
+      border-color: var(--text);
+      background: var(--text);
+      color: var(--surface);
+    }
+
     /* 픽셀 탭 */
     .pixel-tools {
       display: flex;
@@ -1851,6 +1885,55 @@
       gap: 2px;
       min-width: 0;
       min-height: 26px;
+    }
+
+    /* v1.5.34: 기본순일 때 조합 카드 제목 줄 맨 왼쪽의 6점 드래그 핸들(폭 12~14px 슬림) */
+    .combo-drag-handle {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 26px;
+      margin: 0 2px 0 -4px;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .combo-drag-handle svg {
+      display: block;
+      width: 10px;
+      height: 16px;
+      pointer-events: none;
+    }
+
+    .combo-drag-handle:active {
+      cursor: grabbing;
+    }
+
+    .combo-drag-handle.disabled {
+      opacity: 0.35;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .card.is-combo-dragging {
+      border-color: var(--text);
+      box-shadow: none;
+      opacity: 0.92;
+    }
+
+    .card.is-combo-dragging .combo-drag-handle {
+      cursor: grabbing;
+      color: var(--text);
     }
 
     .card-title-row .card-title {
@@ -3885,6 +3968,7 @@
         <input type="text" id="searchInput" placeholder="색 코드 · 메모 검색" aria-label="색 코드 · 메모 검색" />
       </div>
       <button class="btn-sort" id="sortBtn" type="button">기본순</button>
+      <button class="btn-sort" id="comboSortBtn" type="button" style="display:none;">기본순</button>
       <button class="btn-gray-toggle" id="paletteGrayBtn" type="button" aria-pressed="false" title="흑백(명도) 미리보기" style="display:none;">흑백</button>
       <button class="btn-star-filter" id="starFilterBtn">★</button>
       <label class="btn-add" id="openPhotoBtn" for="photoInput" role="button" tabindex="0" aria-label="사진에서 색 뽑기" title="사진에서 색 뽑기">
@@ -3911,7 +3995,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.33</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.34</span>
     </footer>
   </div>
 
@@ -4347,7 +4431,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.33';
+    const APP_VERSION = 'v1.5.34';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -4820,6 +4904,144 @@
       return items.map(x => x.color);
     }
 
+    // v1.5.34: 조합 정렬·드래그 순서 도우미
+    // 최신순용 시각 — createdAt/updatedAt(초·밀리초 혼용)과 id(p_<ms>_…) 타임스탬프를 안전하게 합쳐 밀리초로 돌려준다.
+    function comboItemTime(item) {
+      if (!item) return 0;
+      let t = Math.max(Number(item.createdAt) || 0, Number(item.updatedAt) || 0);
+      const m = /^p_(\d{10,})_/.exec(String(item.id || ''));
+      if (m) t = Math.max(t, Number(m[1]) || 0);
+      if (t > 0 && t < 1e12) t *= 1000;
+      return t;
+    }
+
+    function sortComboItems(list, mode) {
+      if (mode === 'recent') {
+        return list.slice().sort((a, b) => (comboItemTime(b) - comboItemTime(a)) || String(b.id || '').localeCompare(String(a.id || '')));
+      }
+      if (mode === 'name') {
+        return list.slice().sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'ko') || (comboItemTime(b) - comboItemTime(a)));
+      }
+      // 기본순: 사용자가 끌어 둔 sortOrder 우선, 아직 없는 카드는 기존 기본 정렬 순서(list 순서)대로 뒤에
+      if (!list.some(x => typeof x.sortOrder === 'number' && isFinite(x.sortOrder))) return list;
+      return list.slice().sort((a, b) => {
+        const ao = typeof a.sortOrder === 'number' && isFinite(a.sortOrder) ? a.sortOrder : Number.MAX_SAFE_INTEGER;
+        const bo = typeof b.sortOrder === 'number' && isFinite(b.sortOrder) ? b.sortOrder : Number.MAX_SAFE_INTEGER;
+        return ao - bo;
+      });
+    }
+
+    // 드래그로 바뀐 카드 순서를 각 조합의 sortOrder 에만 더해 저장한다(기존 속성은 그대로).
+    function saveComboOrder(orderedIds) {
+      const byId = new Map(getAllItems().map(x => [x.id, x]));
+      let changed = false;
+      orderedIds.forEach((id, idx) => {
+        const item = byId.get(id);
+        if (!item || item.sortOrder === idx) return;
+        item.sortOrder = idx;
+        saveItem(item);
+        changed = true;
+      });
+      return changed;
+    }
+
+    function comboOrderFromDom(grid, leftCol, rightCol) {
+      if (!leftCol || !rightCol) return Array.from(grid.querySelectorAll(':scope > .card'));
+      const L = Array.from(leftCol.children);
+      const R = Array.from(rightCol.children);
+      const out = [];
+      const n = Math.max(L.length, R.length);
+      for (let i = 0; i < n; i += 1) {
+        if (L[i]) out.push(L[i]);
+        if (R[i]) out.push(R[i]);
+      }
+      return out;
+    }
+
+    function layoutComboColumns(grid, leftCol, rightCol, cards) {
+      if (!leftCol || !rightCol) return;
+      cards.forEach((card, i) => {
+        const target = i % 2 === 0 ? leftCol : rightCol;
+        if (card.parentNode !== target) target.appendChild(card);
+      });
+    }
+
+    // v1.5.34: 조합 카드 핸들 드래그(마우스·터치 공통 pointer 이벤트) — 끌어 놓으면 카드 순서를 바꾸고 저장한다.
+    function wireComboDrag(grid, leftCol, rightCol, handle, card, item) {
+      handle.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (handle.classList.contains('disabled')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const cards = comboOrderFromDom(grid, leftCol, rightCol);
+        const startOrder = cards.map(c => c.dataset.id);
+        let dragging = false;
+        let active = true;
+
+        const begin = () => {
+          if (dragging) return;
+          dragging = true;
+          card.classList.add('is-combo-dragging');
+          closeComboMenu();
+        };
+
+        const moveTarget = (clientX, clientY) => {
+          const others = cards.filter(c => c !== card);
+          let target = null;
+          let bestScore = Infinity;
+          others.forEach(c => {
+            const r = c.getBoundingClientRect();
+            const dx = clientX < r.left ? r.left - clientX : (clientX > r.right ? clientX - r.right : 0);
+            const dy = clientY < r.top ? r.top - clientY : (clientY > r.bottom ? clientY - r.bottom : 0);
+            const score = dx * 1000 + dy; // 같은 가로줄(열)의 카드를 우선한다
+            if (score < bestScore) { bestScore = score; target = c; }
+          });
+          if (!target) return;
+          const r = target.getBoundingClientRect();
+          const after = clientY > r.top + r.height / 2;
+          const insertAt = others.indexOf(target) + (after ? 1 : 0);
+          if (cards.indexOf(card) === insertAt) return;
+          const next = others.slice();
+          next.splice(insertAt, 0, card);
+          cards.length = 0;
+          cards.push(...next);
+          layoutComboColumns(grid, leftCol, rightCol, cards);
+        };
+
+        const onMove = ev => {
+          if (!active || ev.pointerId !== e.pointerId) return;
+          const dist = Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY);
+          if (!dragging) {
+            if (dist <= 4) return;
+            begin();
+          }
+          ev.preventDefault();
+          moveTarget(ev.clientX, ev.clientY);
+        };
+
+        const finish = (ev, cancelled) => {
+          if (!active || (ev && ev.pointerId !== e.pointerId)) return;
+          active = false;
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onCancel);
+          if (!dragging) return;
+          card.classList.remove('is-combo-dragging');
+          const finalIds = cards.map(c => c.dataset.id);
+          if (!cancelled && finalIds.join(',') !== startOrder.join(',')) {
+            saveComboOrder(finalIds);
+          }
+          render();
+        };
+        const onUp = ev => finish(ev, false);
+        const onCancel = ev => finish(ev, true);
+
+        window.addEventListener('pointermove', onMove, { passive: false });
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onCancel);
+      });
+    }
+
     const SVG_STAR_EMPTY = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.7 12 17.6 6.2 20.7 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>`;
     const SVG_STAR_FULL = `<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><polygon points="12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.7 12 17.6 6.2 20.7 7.3 14.2 2.6 9.6 9.1 8.7 12 2.8"/></svg>`;
     const SVG_EDIT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
@@ -4830,6 +5052,12 @@
     const SVG_UNDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>`;
     const SVG_REDO = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>`;
     const SVG_CHEVRON_DOWN = `<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 4.25L6 7.75L9.5 4.25"/></svg>`;
+    // v1.5.34: 픽셀 도구 아이콘(지우개·채우기·스포이드) — 얇은 선 모노크롬 SVG
+    const SVG_TOOL_ERASER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m7 21-4.3-4.3a1.5 1.5 0 0 1 0-2.1l9.6-9.6a1.5 1.5 0 0 1 2.1 0l5.6 5.6a1.5 1.5 0 0 1 0 2.1L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>`;
+    const SVG_TOOL_FILL = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/><path d="M22 20a2 2 0 1 1-4 0c0-1.6 1.7-2.4 2-4 .3 1.6 2 2.4 2 4Z"/></svg>`;
+    const SVG_TOOL_EYEDROPPER = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m2 22 1-1h3l9-9"/><path d="M3 21v-3l9-9"/><path d="m15 6 3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3l.4.4Z"/></svg>`;
+    // v1.5.34: 조합 카드 드래그 핸들 6점 그립
+    const SVG_DRAG_GRIP = `<svg viewBox="0 0 10 16" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="2.5" cy="3" r="1.05"/><circle cx="7.5" cy="3" r="1.05"/><circle cx="2.5" cy="8" r="1.05"/><circle cx="7.5" cy="8" r="1.05"/><circle cx="2.5" cy="13" r="1.05"/><circle cx="7.5" cy="13" r="1.05"/></svg>`;
 
     let activeTab = 'colors';
     let starOnly = false;
@@ -4857,6 +5085,16 @@
     try {
       const savedCanvasSort = localStorage.getItem(CANVAS_SORT_KEY);
       if (SORT_MODES.includes(savedCanvasSort)) canvasSortMode = savedCanvasSort;
+    } catch (_) {}
+
+    // v1.5.34: 팔레트 탭 조합 정렬 — 기본순(드래그 순서) → 최신순 → 이름순. 색 코드·캔버스 정렬과 완전히 독립.
+    const COMBO_SORT_MODES = ['custom', 'recent', 'name'];
+    const COMBO_SORT_LABELS = { custom: '기본순', recent: '최신순', name: '이름순' };
+    const COMBO_SORT_KEY = 'palette_combo_sort';
+    let comboSortMode = 'custom';
+    try {
+      const savedComboSort = localStorage.getItem(COMBO_SORT_KEY);
+      if (COMBO_SORT_MODES.includes(savedComboSort)) comboSortMode = savedComboSort;
     } catch (_) {}
 
     const contentArea = document.getElementById('contentArea');
@@ -5046,6 +5284,7 @@
       if (searchRowEl) searchRowEl.style.display = pixelMode ? 'none' : 'flex';
       if (pixelMode) hexPreviewBar.classList.remove('show');
       if (sortBtnEl) sortBtnEl.style.display = activeTab === 'colors' ? '' : 'none';
+      if (comboSortBtnEl) comboSortBtnEl.style.display = activeTab === 'combos' ? '' : 'none';
       if (paletteGrayBtn) {
         paletteGrayBtn.style.display = activeTab === 'combos' ? '' : 'none';
         paletteGrayBtn.classList.toggle('active', paletteGrayscale);
@@ -5375,6 +5614,11 @@
         return;
       }
 
+      // v1.5.34: 기본순(드래그 순서) → 최신순 → 이름순. 드래그 핸들은 기본순이고 검색·필터가 없을 때만 동작한다.
+      const sortedItems = sortComboItems(items, comboSortMode);
+      const showComboHandle = comboSortMode === 'custom';
+      const comboCanReorder = showComboHandle && !q && !starOnly && sortedItems.length > 1;
+
       // v1.5.25: comboId 로 조합에 연결된 저장 그림을 찾아 제목 옆 ⌄ 로 펼쳐 보여 준다.
       const allDrawings = getAllCanvasItems();
 
@@ -5390,7 +5634,7 @@
         grid.append(leftCol, rightCol);
       }
 
-      items.forEach((item, index) => {
+      sortedItems.forEach((item, index) => {
         const card = document.createElement('article');
         card.className = 'card';
         card.dataset.id = item.id;
@@ -5455,6 +5699,18 @@
         titleWrap.className = 'card-title-wrap';
         const titleRow = document.createElement('div');
         titleRow.className = 'card-title-row';
+        // v1.5.34: 기본순일 때 제목 줄 맨 왼쪽에 6점 드래그 핸들(최신순·이름순은 숨김)
+        let dragHandle = null;
+        if (showComboHandle) {
+          dragHandle = document.createElement('button');
+          dragHandle.type = 'button';
+          dragHandle.className = 'combo-drag-handle' + (comboCanReorder ? '' : ' disabled');
+          dragHandle.setAttribute('aria-label', `${item.title || '조합'} 순서 바꾸기 핸들`);
+          dragHandle.title = comboCanReorder ? '끌어서 순서 바꾸기' : '검색·필터를 지우면 순서를 바꿀 수 있어요';
+          if (!comboCanReorder) dragHandle.setAttribute('aria-disabled', 'true');
+          dragHandle.innerHTML = SVG_DRAG_GRIP;
+          titleRow.appendChild(dragHandle);
+        }
         const titleEl = document.createElement('h2');
         titleEl.className = 'card-title';
         if (hasDetailContent) {
@@ -5624,6 +5880,7 @@
         }
 
         card.appendChild(body);
+        if (dragHandle && comboCanReorder) wireComboDrag(grid, leftCol, rightCol, dragHandle, card, item);
         if (twoCol) (index % 2 === 0 ? leftCol : rightCol).appendChild(card);
         else grid.appendChild(card);
       });
@@ -5682,6 +5939,12 @@
       btn.setAttribute('aria-expanded', 'true');
       const entries = [
         { key: 'canvas', label: '캔버스로 불러오기', run: () => loadComboToCanvas(item) },
+        { key: 'duplicate', label: '복제', run: () => {
+          if (duplicateComboItem(item)) {
+            render();
+            showShareToast('조합을 복제했어요 ✓');
+          }
+        } },
         { key: 'share', label: '공유 링크 복사', run: () => copyShareUrl(buildShareUrl(item)) },
         { key: 'image', label: '이미지 저장', run: () => exportComboPostcard(item) },
         { key: 'delete', label: '삭제', danger: true, run: () => { pendingDeleteId = (pendingDeleteId === item.id) ? null : item.id; closeComboMenu(); render(); } }
@@ -6445,6 +6708,27 @@
         render();
       });
       syncSortButton();
+    }
+
+    // v1.5.34: 팔레트 탭 조합 정렬 전환 — 기본순 → 최신순 → 이름순 (palette_combo_sort 에 따로 저장)
+    const comboSortBtnEl = document.getElementById('comboSortBtn');
+
+    function syncComboSortButton() {
+      if (!comboSortBtnEl) return;
+      comboSortBtnEl.textContent = COMBO_SORT_LABELS[comboSortMode];
+      comboSortBtnEl.classList.toggle('active', comboSortMode !== 'custom');
+      const nextMode = COMBO_SORT_MODES[(COMBO_SORT_MODES.indexOf(comboSortMode) + 1) % COMBO_SORT_MODES.length];
+      comboSortBtnEl.setAttribute('aria-label', `정렬: ${COMBO_SORT_LABELS[comboSortMode]}. 누르면 ${COMBO_SORT_LABELS[nextMode]}으로 바뀝니다.`);
+    }
+
+    if (comboSortBtnEl) {
+      comboSortBtnEl.addEventListener('click', () => {
+        comboSortMode = COMBO_SORT_MODES[(COMBO_SORT_MODES.indexOf(comboSortMode) + 1) % COMBO_SORT_MODES.length];
+        try { localStorage.setItem(COMBO_SORT_KEY, comboSortMode); } catch (_) {}
+        syncComboSortButton();
+        render();
+      });
+      syncComboSortButton();
     }
 
     const searchInputEl = document.getElementById('searchInput');
@@ -7424,11 +7708,32 @@
         starred: existing ? existing.starred : false,
         updatedAt: Math.floor(Date.now() / 1000)
       };
+      // v1.5.34: 수정해도 드래그로 정한 순서(sortOrder)를 잃지 않게 그대로 이어 받는다.
+      if (existing && typeof existing.sortOrder === 'number' && isFinite(existing.sortOrder)) item.sortOrder = existing.sortOrder;
 
       if (!saveItem(item)) return;
       closeModal();
       render();
     });
+
+    // v1.5.34: 조합 복제 — 수정 창의 [복제]와 카드 ⋯ 메뉴의 '복제'가 같은 규칙을 쓴다.
+    function duplicateComboItem(source) {
+      if (!source) return false;
+      const title = String(source.title || '').trim() || '조합';
+      const item = {
+        id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title: `${title} (복사)`,
+        category: source.category || '조합',
+        colors: (source.colors || []).map(h => (normalizeHex(h) || String(h || '').toLowerCase())),
+        base: source.base || '',
+        accent: source.accent || '',
+        memo: source.memo || '',
+        photo: source.photo || '',
+        starred: false,
+        updatedAt: Math.floor(Date.now() / 1000)
+      };
+      return saveItem(item);
+    }
 
     // 조합 복제: 현재 입력값 그대로 새 조합 저장
     const duplicateModalBtnEl = document.getElementById('duplicateModalBtn');
@@ -7438,19 +7743,16 @@
         const existing = editId ? getAllItems().find(x => x.id === editId) : null;
         const title = document.getElementById('fTitle').value.trim() || (existing && existing.title) || '조합';
         const colors = Array.from(colorRowsEl.querySelectorAll('.color-row input[type="color"]')).map(el => el.value.toLowerCase());
-        const item = {
-          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          title: `${title} (복사)`,
+        const ok = duplicateComboItem({
+          title,
           category: existing ? (existing.category || '조합') : '조합',
           colors,
           base: document.getElementById('fBase').value.trim(),
           accent: document.getElementById('fAccent').value.trim(),
           memo: document.getElementById('fMemo').value.trim(),
-          photo: currentPhotoData,
-          starred: false,
-          updatedAt: Math.floor(Date.now() / 1000)
-        };
-        if (!saveItem(item)) return;
+          photo: currentPhotoData
+        });
+        if (!ok) return;
         closeModal();
         render();
         showShareToast('조합을 복제했어요 ✓');
@@ -8230,7 +8532,9 @@
     const CANVAS_BG = '#fcfcfa';
     const CANVAS_PREFIX = 'canvas_item_';
     const CANVAS_REF_WIDTH = 430;
-    const pixel = { mode: 'free', cols: 12, rows: 12, cells: null, color: '', eraser: false, brush: 10, brushType: 'pen', strokes: [], symmetry: false, updatedAt: 0 };
+    const pixel = { mode: 'free', cols: 12, rows: 12, cells: null, color: '', eraser: false, tool: 'brush', brush: 10, brushType: 'pen', strokes: [], symmetry: false, updatedAt: 0 };
+    // v1.5.34: 픽셀 모드 도구 — 그리기(brush) · 지우개(eraser) · 채우기(fill) · 스포이드(eyedropper)
+    const PIXEL_TOOLS = ['brush', 'eraser', 'fill', 'eyedropper'];
     let pixelSaveTimer = null;
     // 보관함에서 불러온 그림을 수정 중이면 그 id·createdAt 을 기억해 저장 시 덮어쓴다.
     let editingCanvasId = null;
@@ -8239,6 +8543,8 @@
     let canvasNameInput = null;
     let pixelGridEl = null;
     let pixelEraserBtn = null;
+    let pixelFillBtn = null;
+    let pixelEyedropBtn = null;
     let freeCanvas = null;
     let freeCtx = null;
     let pendingCanvasColorPick = false;
@@ -8330,7 +8636,8 @@
         pixel.cells = normalizePixelCells(null, pixel.cols, pixel.rows);
         pixel.strokes = [];
         pixel.color = normalizeHex(raw.color || '') || '';
-        pixel.eraser = Boolean(raw.eraser);
+        pixel.tool = PIXEL_TOOLS.includes(raw.tool) ? raw.tool : (raw.eraser ? 'eraser' : 'brush');
+        pixel.eraser = pixel.tool === 'eraser';
         pixel.brush = normalizePixelBrush(raw.brush);
         pixel.brushType = normalizeBrushType(raw.brushType);
         pixel.symmetry = Boolean(raw.symmetry);
@@ -8352,6 +8659,7 @@
         cells: emptyCells,
         color: pixel.color || '',
         eraser: Boolean(pixel.eraser),
+        tool: normalizePixelTool(pixel.tool),
         brush: pixel.brush,
         brushType: normalizeBrushType(pixel.brushType),
         strokes: [],
@@ -8468,6 +8776,7 @@
       if (draft.color) pixel.color = draft.color;
       pixel.brush = normalizePixelBrush(draft.brush);
       pixel.brushType = normalizeBrushType(draft.brushType);
+      pixel.tool = 'brush';
       pixel.eraser = false;
       editingCanvasId = null;
       editingCanvasCreatedAt = null;
@@ -8502,6 +8811,8 @@
       pixel.brush = normalizePixelBrush(pixel.brush);
       pixel.brushType = normalizeBrushType(pixel.brushType);
       pixel.mode = pixel.mode === 'free' ? 'free' : 'grid';
+      pixel.tool = normalizePixelTool(pixel.tool);
+      pixel.eraser = pixel.tool === 'eraser';
       if (!pixel.color) {
         const firstSaved = getAllColors().map(c => normalizeHex(c.hex)).find(Boolean);
         pixel.color = firstSaved || PIXEL_DEFAULT_COLOR;
@@ -8646,10 +8957,34 @@
       if (canvasNameInput && canvasNameInput.isConnected) canvasNameInput.value = canvasNameDraft || '';
     }
 
+    // v1.5.34: 픽셀 모드 도구 상태 — pixel.eraser 은 tool === 'eraser' 와 항상 같은 값으로 유지한다.
+    function normalizePixelTool(tool) {
+      return PIXEL_TOOLS.includes(tool) ? tool : 'brush';
+    }
+
+    function setPixelTool(tool) {
+      pixel.tool = normalizePixelTool(tool);
+      pixel.eraser = pixel.tool === 'eraser';
+      syncEraserButton();
+    }
+
     function syncEraserButton() {
-      if (!pixelEraserBtn) return;
-      pixelEraserBtn.classList.toggle('active', pixel.eraser);
-      pixelEraserBtn.setAttribute('aria-pressed', pixel.eraser ? 'true' : 'false');
+      const tool = normalizePixelTool(pixel.tool);
+      if (pixelEraserBtn) {
+        const eraserOn = tool === 'eraser';
+        pixelEraserBtn.classList.toggle('active', eraserOn);
+        pixelEraserBtn.setAttribute('aria-pressed', eraserOn ? 'true' : 'false');
+      }
+      if (pixelFillBtn) {
+        const fillOn = tool === 'fill';
+        pixelFillBtn.classList.toggle('active', fillOn);
+        pixelFillBtn.setAttribute('aria-pressed', fillOn ? 'true' : 'false');
+      }
+      if (pixelEyedropBtn) {
+        const dropOn = tool === 'eyedropper';
+        pixelEyedropBtn.classList.toggle('active', dropOn);
+        pixelEyedropBtn.setAttribute('aria-pressed', dropOn ? 'true' : 'false');
+      }
     }
 
     function syncBrushControls() {
@@ -9454,6 +9789,7 @@
         pixel.cells = normalizePixelCells(item.cells, dims.cols, dims.rows);
         resetCellHistory();
       }
+      pixel.tool = 'brush';
       pixel.eraser = false;
       renderPixelTab();
       updatePixelRatio();
@@ -9627,6 +9963,74 @@
       }
     }
 
+    // v1.5.34: 채우기(페인트통) — 클릭한 칸과 상하좌우로 이어진 같은 색(빈 칸 포함) 영역을 현재 색으로 채운다.
+    // BFS 큐 방식이라 같은 칸을 두 번 넣지 않아 무한루프가 없다.
+    function fillPixelRegion(startIdx) {
+      if (!Array.isArray(pixel.cells)) return false;
+      const cols = pixel.cols;
+      const rows = pixel.rows;
+      const total = cols * rows;
+      if (startIdx < 0 || startIdx >= total) return false;
+      const target = pixel.cells[startIdx] || null;
+      const fillColor = pixel.color || PIXEL_DEFAULT_COLOR;
+      if (target === fillColor) return false;
+      const queue = [startIdx];
+      const seen = new Uint8Array(total);
+      seen[startIdx] = 1;
+      let head = 0;
+      let changed = false;
+      while (head < queue.length) {
+        const idx = queue[head];
+        head += 1;
+        if (pixel.cells[idx] !== target) continue;
+        pixel.cells[idx] = fillColor;
+        changed = true;
+        const cell = pixelGridEl ? pixelGridEl.children[idx] : null;
+        if (cell) cell.style.background = fillColor;
+        const r = Math.floor(idx / cols);
+        const c = idx % cols;
+        if (r > 0 && !seen[idx - cols]) { seen[idx - cols] = 1; queue.push(idx - cols); }
+        if (r < rows - 1 && !seen[idx + cols]) { seen[idx + cols] = 1; queue.push(idx + cols); }
+        if (c > 0 && !seen[idx - 1]) { seen[idx - 1] = 1; queue.push(idx - 1); }
+        if (c < cols - 1 && !seen[idx + 1]) { seen[idx + 1] = 1; queue.push(idx + 1); }
+      }
+      if (!changed) return false;
+      updatePixelRatio();
+      pushCellHistory(); // 채우기 직전 상태가 남아 [이전으로]/[다시]가 동작한다.
+      flushPixelSave();
+      writeCanvasDraft();
+      return true;
+    }
+
+    // v1.5.34: 스포이드 — 픽셀 칸의 색을 현재 브러시 색으로 뽑고 기본 그리기 모드로 돌아간다(빈 칸은 무시).
+    function pickPixelColor(idx) {
+      if (!Array.isArray(pixel.cells)) return false;
+      if (idx < 0 || idx >= pixel.cells.length) return false;
+      const picked = normalizeHex(pixel.cells[idx] || '');
+      if (!picked) return false;
+      pixel.color = picked;
+      setPixelTool('brush');
+      renderCanvasPicks();
+      queuePixelSave();
+      setPixelStatus(`${picked} 색을 스포이드로 뽑았어요.`);
+      return true;
+    }
+
+    // 픽셀 칸을 눌렀을 때 도구가 채우기·스포이드면 한 번 처리하고 true 를 돌려줘 그리기 획을 막는다.
+    function handlePixelToolAction(idx) {
+      if (idx < 0) return false;
+      const tool = normalizePixelTool(pixel.tool);
+      if (tool === 'fill') {
+        fillPixelRegion(idx);
+        return true;
+      }
+      if (tool === 'eyedropper') {
+        pickPixelColor(idx);
+        return true;
+      }
+      return false;
+    }
+
     function wirePixelGrid(grid) {
       let strokeOn = false;
       let lastIdx = -1;
@@ -9636,8 +10040,10 @@
         const t = e.touches[0];
         if (!t) return;
         e.preventDefault();
+        const idx = pixelIndexAt(t.clientX, t.clientY);
+        if (handlePixelToolAction(idx)) return;
         strokeOn = true;
-        lastIdx = pixelIndexAt(t.clientX, t.clientY);
+        lastIdx = idx;
         paintPixelIndex(lastIdx);
       }, { passive: false });
 
@@ -9666,8 +10072,10 @@
       grid.addEventListener('pointerdown', e => {
         if (e.pointerType !== 'mouse') return;
         e.preventDefault();
+        const idx = pixelIndexAt(e.clientX, e.clientY);
+        if (handlePixelToolAction(idx)) return;
         mouseOn = true;
-        lastIdx = pixelIndexAt(e.clientX, e.clientY);
+        lastIdx = idx;
         paintPixelIndex(lastIdx);
         try { grid.setPointerCapture(e.pointerId); } catch (_) {}
       });
@@ -9899,6 +10307,7 @@
       canvasCombo = { id: item.id, title, colors: hexes, view: 'combo' };
       if (pixel.eraser || !hexes.includes(pixel.color)) {
         pixel.color = hexes[0];
+        if (pixel.eraser) pixel.tool = 'brush';
         pixel.eraser = false;
         queuePixelSave();
       }
@@ -9967,6 +10376,7 @@
         chip.setAttribute('aria-label', `${hex} 색으로 칠하기`);
         chip.addEventListener('click', () => {
           pixel.color = hex;
+          if (pixel.eraser) pixel.tool = 'brush';
           pixel.eraser = false;
           syncEraserButton();
           renderCanvasPicks();
@@ -9998,6 +10408,7 @@
           temp.title = `${pixel.color} (내 색에 저장하지 않은 색)`;
           temp.setAttribute('aria-label', `${pixel.color} 지금 고른 색`);
           temp.addEventListener('click', () => {
+            if (pixel.eraser) pixel.tool = 'brush';
             pixel.eraser = false;
             syncEraserButton();
             renderCanvasPicks();
@@ -10026,6 +10437,7 @@
       const norm = normalizeHex(hex);
       if (!norm) return;
       pixel.color = norm;
+      if (pixel.eraser) pixel.tool = 'brush';
       pixel.eraser = false;
       syncEraserButton();
       // 조합 모드(예: '레몬 테린느')를 보던 중이면 그 조합 임시 칩 목록에도 함께 보여 준다.
@@ -10468,20 +10880,50 @@
       brushWrap.append(brushBtn, brushMenu);
 
       // v1.5.25: [브러시 ⌄]·[지우개]를 한 묶음으로 오른쪽에 붙인다(픽셀 모드에선 [지우개]만 남아 오른쪽).
+      // v1.5.34: 픽셀 모드는 글자 [지우개] 대신 아이콘 버튼 3개(지우개·채우기·스포이드), 무지 모드는 기존 글자 버튼 그대로.
       const brushTools = document.createElement('div');
       brushTools.className = 'canvas-brush-tools';
+      brushTools.append(brushWrap);
 
-      const eraserBtn = document.createElement('button');
-      eraserBtn.type = 'button';
-      eraserBtn.className = 'pixel-btn' + (pixel.eraser ? ' active' : '');
-      eraserBtn.textContent = '지우개';
-      eraserBtn.setAttribute('aria-pressed', pixel.eraser ? 'true' : 'false');
-      eraserBtn.addEventListener('click', () => {
-        pixel.eraser = !pixel.eraser;
-        syncEraserButton();
-        renderCanvasPicks();
-      });
-      brushTools.append(brushWrap, eraserBtn);
+      let eraserBtn = null;
+      pixelFillBtn = null;
+      pixelEyedropBtn = null;
+      if (pixel.mode === 'free') {
+        eraserBtn = document.createElement('button');
+        eraserBtn.type = 'button';
+        eraserBtn.className = 'pixel-btn' + (pixel.eraser ? ' active' : '');
+        eraserBtn.textContent = '지우개';
+        eraserBtn.setAttribute('aria-pressed', pixel.eraser ? 'true' : 'false');
+        eraserBtn.addEventListener('click', () => {
+          setPixelTool(pixel.tool === 'eraser' ? 'brush' : 'eraser');
+          renderCanvasPicks();
+        });
+        brushTools.appendChild(eraserBtn);
+      } else {
+        const makeToolIconBtn = (id, label, svg, onClick) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.id = id;
+          btn.className = 'pixel-tool-icon';
+          btn.title = label;
+          btn.setAttribute('aria-label', label);
+          btn.setAttribute('aria-pressed', 'false');
+          btn.innerHTML = svg;
+          btn.addEventListener('click', onClick);
+          return btn;
+        };
+        eraserBtn = makeToolIconBtn('pixelToolEraser', '지우개', SVG_TOOL_ERASER, () => {
+          setPixelTool(normalizePixelTool(pixel.tool) === 'eraser' ? 'brush' : 'eraser');
+          renderCanvasPicks();
+        });
+        pixelFillBtn = makeToolIconBtn('pixelToolFill', '채우기', SVG_TOOL_FILL, () => {
+          setPixelTool(normalizePixelTool(pixel.tool) === 'fill' ? 'brush' : 'fill');
+        });
+        pixelEyedropBtn = makeToolIconBtn('pixelToolEyedropper', '스포이드', SVG_TOOL_EYEDROPPER, () => {
+          setPixelTool(normalizePixelTool(pixel.tool) === 'eyedropper' ? 'brush' : 'eyedropper');
+        });
+        brushTools.append(eraserBtn, pixelFillBtn, pixelEyedropBtn);
+      }
       brushRow.appendChild(brushTools);
       wrap.appendChild(brushRow);
 
