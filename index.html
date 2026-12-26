@@ -1749,17 +1749,32 @@
       background: var(--surface-soft);
     }
 
-    /* Palette Grid (조합 Tab) — v1.5.30: 기본 접힘 카드는 같은 높이, 펼친 카드가 옆 카드를 늘리지 않게 start */
+    /* Palette Grid (조합 Tab) — v1.5.33: 데스크톱(680px 이상)은 독립 2열(.grid-col × 2)로, 펼친 카드가 같은 열 아래만 내려간다 */
     .grid {
-      display: grid;
-      grid-template-columns: 1fr;
+      display: flex;
+      flex-direction: column;
       gap: 14px;
-      align-items: start;
+    }
+
+    .grid > .empty {
+      width: 100%;
+    }
+
+    .grid-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
     }
 
     @media (min-width: 680px) {
       .grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        flex-direction: row;
+        align-items: flex-start;
+      }
+
+      .grid-col {
+        flex: 1 1 0;
       }
     }
 
@@ -3896,7 +3911,7 @@
     <div id="contentArea" role="tabpanel" aria-labelledby="tabColors"></div>
 
     <footer class="app-footer" aria-label="앱 문구와 버전">
-      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.32</span>
+      <span class="app-footer-motto">색의 조각을 모아 두는 노트</span><span class="app-footer-sep" aria-hidden="true">·</span><span id="appVersion">v1.5.33</span>
     </footer>
   </div>
 
@@ -4332,7 +4347,7 @@
     // 웹앱은 Firebase module 스크립트가 __pnLoadShare를 붙일 때까지 #s= 링크를 잠깐 기다린다.
     window.__pnShareLoaderExpected = true;
     // 앱 버전 — 업데이트할 때마다 이 값 하나만 올리면 앱 맨 아래 푸터에 표시됩니다.
-    const APP_VERSION = 'v1.5.32';
+    const APP_VERSION = 'v1.5.33';
 
     const ITEM_PREFIX = 'palette_item_';
     const COLOR_PREFIX = 'color_item_';
@@ -5363,7 +5378,19 @@
       // v1.5.25: comboId 로 조합에 연결된 저장 그림을 찾아 제목 옆 ⌄ 로 펼쳐 보여 준다.
       const allDrawings = getAllCanvasItems();
 
-      items.forEach(item => {
+      // v1.5.33: 680px 이상 2열은 독립 2열(왼쪽 0·2·4…, 오른쪽 1·3·5…)로 나눠 펼쳐도 같은 열 아래 카드만 내려가게 한다.
+      const twoCol = Boolean(window.matchMedia && window.matchMedia('(min-width: 680px)').matches);
+      const leftCol = twoCol ? document.createElement('div') : null;
+      const rightCol = twoCol ? document.createElement('div') : null;
+      if (twoCol) {
+        leftCol.className = 'grid-col';
+        leftCol.dataset.col = 'left';
+        rightCol.className = 'grid-col';
+        rightCol.dataset.col = 'right';
+        grid.append(leftCol, rightCol);
+      }
+
+      items.forEach((item, index) => {
         const card = document.createElement('article');
         card.className = 'card';
         card.dataset.id = item.id;
@@ -5597,11 +5624,23 @@
         }
 
         card.appendChild(body);
-        grid.appendChild(card);
+        if (twoCol) (index % 2 === 0 ? leftCol : rightCol).appendChild(card);
+        else grid.appendChild(card);
       });
 
       contentArea.innerHTML = '';
       contentArea.appendChild(grid);
+    }
+
+    // v1.5.33: 화면 폭이 680px 경계를 넘나들 때도 독립 2열/1열 순서가 깨지지 않게 다시 그린다(중복 등록 방지).
+    if (!window.__pnPaletteGridMQ && window.matchMedia) {
+      const paletteGridMQ = window.matchMedia('(min-width: 680px)');
+      window.__pnPaletteGridMQ = paletteGridMQ;
+      const onPaletteGridMQChange = () => {
+        if (activeTab === 'combos') render();
+      };
+      if (paletteGridMQ.addEventListener) paletteGridMQ.addEventListener('change', onPaletteGridMQChange);
+      else if (paletteGridMQ.addListener) paletteGridMQ.addListener(onPaletteGridMQChange);
     }
 
     // --- 조합 카드 ⋯ 더보기 메뉴 (v1.5.22) ---
